@@ -30,6 +30,7 @@ try
     builder.Services.AddInfrastructure(builder.Configuration);
 
     builder.Services.AddHttpContextAccessor();
+    builder.Services.AddMemoryCache();
     builder.Services.AddScoped<ICurrentUserService, CurrentUserService>();
 
     // Scoped, and deliberately registered here rather than in Infrastructure:
