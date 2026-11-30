@@ -96,6 +96,8 @@ CONTENT_RULES=(
   $'GitHub fine-grained token\tgithub_pat_[0-9A-Za-z_]{22,}\t'
   $'Slack token\txox[baprs]-[0-9A-Za-z-]{10,}\t'
   $'JWT with a payload\teyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.\t'
+  # 20+ key characters, so the "sk-ant-..." placeholder in the docs stays quiet.
+  $'Anthropic API key\tsk-ant-[A-Za-z0-9_-]{20,}\t'
 )
 
 fail=0
@@ -206,6 +208,7 @@ self_test() {
     $'GitHub fine-grained token\tgithub_pat_01234567890123456789ab_0123456789'
     $'Slack token\txoxb-0123456789-abcdefghij'
     $'JWT with a payload\teyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NX0.signature'
+    $'Anthropic API key\tsk-ant-api03-0123456789abcdefghijABCDEFGHIJ'
   )
 
   if (( ${#samples[@]} != ${#CONTENT_RULES[@]} )); then

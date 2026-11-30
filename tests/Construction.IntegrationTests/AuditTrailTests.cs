@@ -422,7 +422,7 @@ public class AuditTrailTests : IntegrationTestBase
         // The safety net, asserted across every row the whole suite has
         // written rather than on one entity — the risk is a field added later
         // by somebody who did not read the attribute.
-        var suspicious = new[] { "password", "hash", "token", "secret" };
+        var suspicious = new[] { "password", "hash", "token", "secret", "apikey", "privatekey", "credential" };
 
         var keys = await InScope(async scope =>
         {

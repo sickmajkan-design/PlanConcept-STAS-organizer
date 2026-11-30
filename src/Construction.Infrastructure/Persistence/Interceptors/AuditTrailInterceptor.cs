@@ -65,7 +65,7 @@ public class AuditTrailInterceptor : SaveChangesInterceptor
     /// a table that outlives the account.
     /// </remarks>
     private static readonly string[] NeverRecorded =
-        ["password", "hash", "token", "secret"];
+        ["password", "hash", "token", "secret", "apikey", "privatekey", "credential"];
 
     /// <summary>
     /// Columns the trail already says another way.
