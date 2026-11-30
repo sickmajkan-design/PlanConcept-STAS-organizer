@@ -1,6 +1,5 @@
 using Construction.Application.Common.Exceptions;
 using Construction.Application.Common.Interfaces;
-using Construction.Application.Features.Maintenance.Commands.PurgeOrphanedNotifications;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,16 +12,13 @@ public class GetUnreadCountQueryHandler : IRequestHandler<GetUnreadCountQuery, i
 {
     private readonly IApplicationDbContext _context;
     private readonly ICurrentUserService _currentUserService;
-    private readonly ISender _sender;
 
     public GetUnreadCountQueryHandler(
         IApplicationDbContext context,
-        ICurrentUserService currentUserService,
-        ISender sender)
+        ICurrentUserService currentUserService)
     {
         _context = context;
         _currentUserService = currentUserService;
-        _sender = sender;
     }
 
     public async Task<int> Handle(GetUnreadCountQuery request, CancellationToken cancellationToken)
@@ -30,10 +26,9 @@ public class GetUnreadCountQueryHandler : IRequestHandler<GetUnreadCountQuery, i
         var userId = _currentUserService.UserId
             ?? throw new UnauthorizedException("User is not authenticated.");
 
-        // Drop notifications whose record was deleted first, so the inbox and the
-        // badge never show something that points at nothing.
-        await PurgeOrphanedNotificationsCommand.TryRunAsync(_sender, cancellationToken);
-
+        // No orphan sweep here: the badge is polled all day and the sweep reads
+        // every user's notifications (~100 ms and growing). Sign-in, opening the
+        // inbox and the 15-minute background service already run it.
         return await _context.Notifications
             .CountAsync(n => n.UserId == userId && !n.IsRead, cancellationToken);
     }
