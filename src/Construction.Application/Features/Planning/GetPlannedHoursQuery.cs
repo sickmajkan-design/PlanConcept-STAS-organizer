@@ -14,7 +14,7 @@ namespace Construction.Application.Features.Planning;
 /// </summary>
 /// <remarks>
 /// Planned: every working day a person is posted to the site (leave and public holidays left out) at the assumed length of
-/// a working day. Reported: clocked and entered hours that are not rejected, finished or still running up to now.
+/// a working day. Reported: finished clocked and entered shifts that are not rejected, up to today.
 /// </remarks>
 public record GetPlannedHoursQuery : IRequest<PlannedHoursDto>
 {
@@ -148,7 +148,7 @@ public class GetPlannedHoursQueryHandler : IRequestHandler<GetPlannedHoursQuery,
                 .InBranch(branchId, BranchBasis.Site)
                 .Where(t => DateOnly.FromDateTime(CompanyTime.InZone(t.StartedAt, CompanyTime.ZoneId)) >= from
                     && DateOnly.FromDateTime(CompanyTime.InZone(t.StartedAt, CompanyTime.ZoneId)) <= last)
-                .Select(t => new { ProjectId = t.ProjectId!.Value, Minutes = (int)((t.EndedAt!.Value - t.StartedAt).TotalMinutes - t.BreakMinutes) })
+                .Select(t => new { ProjectId = t.ProjectId!.Value, Minutes = (int)Math.Floor((t.EndedAt!.Value - t.StartedAt).TotalMinutes) - t.BreakMinutes })
                 .ToListAsync(cancellationToken);
 
             foreach (var entry in entries.GroupBy(e => e.ProjectId))

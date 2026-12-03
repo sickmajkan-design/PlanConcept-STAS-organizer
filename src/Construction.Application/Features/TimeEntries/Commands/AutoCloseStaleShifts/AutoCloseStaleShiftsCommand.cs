@@ -7,8 +7,8 @@ using Microsoft.EntityFrameworkCore;
 namespace Construction.Application.Features.TimeEntries.Commands.AutoCloseStaleShifts;
 
 /// <summary>
-/// Closes shifts nobody clocked out of once the calendar day they started on
-/// has passed.
+/// Closes shifts nobody clocked out of: started before today and open for
+/// longer than a shift can be.
 /// </summary>
 /// <remarks>
 /// Before this existed, a forgotten clock-out left an employee stuck: the
@@ -51,9 +51,12 @@ public class AutoCloseStaleShiftsCommandHandler
         // Tracked, not AsNoTracking: each row needs its own computed EndedAt,
         // and the count of these on any given day is small — someone who
         // forgot to clock out, not a bulk export.
+        // A night shift crosses midnight while it is being worked, so the date alone is not enough.
+        var tooLongAgo = _dateTimeProvider.UtcNow - TimeEntryRules.MaxShiftDuration;
+
         var stale = await _context.TimeEntries
             .Where(t => t.EndedAt == null)
-            .Where(t => t.StartedAt < startOfToday)
+            .Where(t => t.StartedAt < startOfToday && t.StartedAt < tooLongAgo)
             .ToListAsync(cancellationToken);
 
         if (stale.Count == 0)
@@ -63,11 +66,8 @@ public class AutoCloseStaleShiftsCommandHandler
 
         foreach (var entry in stale)
         {
-            // A shift is closed no later than the end of the company's day it began on.
-            var startOfNextDay = CompanyTime.StartOfDayUtc(CompanyTime.LocalDate(entry.StartedAt).AddDays(1));
-            var standardEnd = entry.StartedAt.Add(TimeEntryRules.StandardShiftDuration);
-
-            entry.EndedAt = standardEnd < startOfNextDay ? standardEnd : startOfNextDay;
+            // A standard day from when it began, past midnight too: the hours belong to the start day either way.
+            entry.EndedAt = entry.StartedAt.Add(TimeEntryRules.StandardShiftDuration);
             entry.Status = TimeEntryStatus.Submitted;
             entry.AutoClosed = true;
         }

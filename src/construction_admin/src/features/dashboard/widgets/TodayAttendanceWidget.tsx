@@ -1,7 +1,8 @@
 import { PersonName } from '../../../components/PersonName';
 import { AccessTimeOutlined } from '@mui/icons-material';
-import { Avatar, Box, Stack } from '@mui/material';
+import { Avatar, Box, Stack, Typography } from '@mui/material';
 
+import { config } from '../../../config';
 import { useTimeEntrySummaryQuery } from '../../timeEntries/useTimeEntries';
 import { useFormatRelative } from '../../../i18n/useFormatRelative';
 import { useT } from '../../../i18n/useI18n';
@@ -30,9 +31,11 @@ function splitName(fullName: string): [string, string] {
  * `openOnly` query and polling interval the Work Time board itself uses, so
  * this reads as live rather than a stale morning snapshot.
  *
- * The hours are what has been worked today: shifts that are finished (the server's summary, which leaves a running
- * shift out since it has no duration yet) plus how long each running one has run. Today is the local day, from
- * its own midnight to the next, not the UTC date, which is yesterday for two hours after midnight.
+ * The hours are those of the shifts that started today: the finished ones (the server's summary, which leaves a
+ * running shift out since it has no duration yet) plus how long each running one has run. A shift belongs to the day it
+ * started, as in the summary, the book and the costs, so a night shift from yesterday is on the list but not in today's
+ * hours; its running time is shown on a line of its own. Today is the company's day, from its own midnight to the next. Both queries poll together: if only the running
+ * ones did, a clock-out would take its hours off the total until the page was loaded again.
  */
 export function TodayAttendanceWidget({ instanceId: _instanceId, onRemove, onExpandWidth }: DashboardWidgetProps) {
   const t = useT();
@@ -42,7 +45,7 @@ export function TodayAttendanceWidget({ instanceId: _instanceId, onRemove, onExp
   const openQuery = useOpenTimeEntries();
   // Who the ring is measured against: everyone who works here. The same query the key figures use, so one fetch.
   const activeQuery = useActiveEmployeesCount();
-  const summaryQuery = useTimeEntrySummaryQuery({ from: day.from, to: day.to });
+  const summaryQuery = useTimeEntrySummaryQuery({ from: day.from, to: day.to }, true, config.workTimeRefreshMs);
 
   const isLoading = openQuery.isLoading || summaryQuery.isLoading;
   const error = openQuery.error ?? summaryQuery.error;
@@ -51,10 +54,15 @@ export function TodayAttendanceWidget({ instanceId: _instanceId, onRemove, onExp
   const onSiteNow = openQuery.data?.totalCount ?? 0;
   const entries = [...running].sort((a, b) => a.startedAt.localeCompare(b.startedAt)).slice(0, SHOWN);
 
-  const now = Date.now();
-  const totalToday = splitMinutes(
-    (summaryQuery.data?.totalMinutes ?? 0) + running.reduce((sum, entry) => sum + runningMinutes(entry, now), 0),
-  );
+  // The moment of the last poll. Reading it also redraws the widget on every poll, even when the same people are still
+  // clocked in, so the running time keeps moving.
+  const now = openQuery.dataUpdatedAt || Date.now();
+  const startedToday = running.filter((entry) => Date.parse(entry.startedAt) >= Date.parse(day.from));
+  const minutesOf = (entries: typeof running) => entries.reduce((sum, entry) => sum + runningMinutes(entry, now), 0);
+  const totalToday = splitMinutes((summaryQuery.data?.totalMinutes ?? 0) + minutesOf(startedToday));
+  // Running since an earlier day: not in today's hours, so said beside them rather than left out in silence.
+  const earlier = running.filter((entry) => !startedToday.includes(entry));
+  const earlierTime = splitMinutes(minutesOf(earlier));
   const pendingCount = summaryQuery.data?.pendingCount ?? 0;
 
   return (
@@ -74,6 +82,11 @@ export function TodayAttendanceWidget({ instanceId: _instanceId, onRemove, onExp
             <Pill sx={{ fontSize: '0.85rem', px: 1.5, py: 0.25 }}>
               {t('dashboard.todayAttendance.hoursToday', { hours: totalToday.hours, minutes: totalToday.minutes })}
             </Pill>
+            {earlier.length > 0 && (
+              <Typography variant="caption" color="text.secondary">
+                {t('dashboard.todayAttendance.earlier', { count: earlier.length, hours: earlierTime.hours, minutes: earlierTime.minutes })}
+              </Typography>
+            )}
             {pendingCount > 0 && (
               <Pill tone="warn" sx={{ fontSize: '0.85rem', px: 1.5, py: 0.25 }}>
                 {t('dashboard.todayAttendance.pending', { count: pendingCount })}

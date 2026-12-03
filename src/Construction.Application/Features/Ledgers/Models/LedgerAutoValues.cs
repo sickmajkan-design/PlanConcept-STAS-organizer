@@ -99,7 +99,7 @@ public static class LedgerAutoValues
                     t.EmployeeId,
                     ProjectId = t.ProjectId!.Value,
                     Day = DateOnly.FromDateTime(CompanyTime.InZone(t.StartedAt, CompanyTime.ZoneId)),
-                    Minutes = (int)((t.EndedAt!.Value - t.StartedAt).TotalMinutes - t.BreakMinutes),
+                    Minutes = (int)Math.Floor((t.EndedAt!.Value - t.StartedAt).TotalMinutes) - t.BreakMinutes,
                 })
                 .ToListAsync(cancellationToken);
 

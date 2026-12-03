@@ -54,12 +54,14 @@ export function useTimeEntryQuery(id: string | undefined) {
 export function useTimeEntrySummaryQuery(
   query: TimeEntrySummaryQuery,
   enabled = true,
+  refetchInterval?: number,
 ) {
   const scoped = useBranchScoped(query, { people: true });
   return useQuery({
     queryKey: summaryKey(scoped),
     queryFn: () => timeEntriesApi.summary(scoped),
     enabled,
+    refetchInterval,
   });
 }
 

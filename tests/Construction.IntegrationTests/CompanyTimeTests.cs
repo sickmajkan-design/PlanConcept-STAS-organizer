@@ -138,7 +138,7 @@ public class CompanyTimeTests : IntegrationTestBase
     }
 
     [Fact]
-    public async Task A_shift_still_open_when_the_companys_day_ends_is_closed_at_that_midnight()
+    public async Task A_night_shift_is_left_running_past_midnight_and_closed_only_when_it_is_too_long()
     {
         await OnBelgradeClockAsync(async () =>
         {
@@ -164,14 +164,22 @@ public class CompanyTimeTests : IntegrationTestBase
                 await scope.Db.SaveChangesAsync();
             });
 
-            var closed = await InScope(scope => scope.Send(new AutoCloseStaleShiftsCommand()));
+            await InScope(scope => scope.Send(new AutoCloseStaleShiftsCommand()));
 
-            // At least this one: other tests in the shared database may have left shifts open that are stale by this clock too.
-            Assert.True(closed >= 1);
+            // Half an hour past midnight and two and a half hours in: someone is at work.
+            var running = await InScope(scope => scope.Db.TimeEntries.AsNoTracking().SingleAsync(t => t.EmployeeId == employee));
+            Assert.Null(running.EndedAt);
+
+            await InScope(scope =>
+            {
+                scope.Clock.FreezeAt(new DateTime(2026, 10, 19, 13, 0, 0, DateTimeKind.Utc));
+                return Task.CompletedTask;
+            });
+            await InScope(scope => scope.Send(new AutoCloseStaleShiftsCommand()));
 
             var entry = await InScope(scope => scope.Db.TimeEntries.AsNoTracking().SingleAsync(t => t.EmployeeId == employee));
-            // Closed at the company's midnight (22:00 UTC), not left open because the UTC date had not changed yet.
-            Assert.Equal(new DateTime(2026, 10, 18, 22, 0, 0, DateTimeKind.Utc), entry.EndedAt);
+            // A standard eight hours from its start, not cut at the midnight it crossed.
+            Assert.Equal(new DateTime(2026, 10, 19, 4, 0, 0, DateTimeKind.Utc), entry.EndedAt);
             Assert.True(entry.AutoClosed);
         });
     }

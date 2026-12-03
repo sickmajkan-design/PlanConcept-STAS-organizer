@@ -429,7 +429,12 @@ function EmployeeShiftDetail({
     );
   }
 
-  if (isError || !data || data.items.length === 0) {
+  // The list returns every shift that touches the period; the total counts those that started in it and were not sent back.
+  const shifts = data?.items.filter(
+    (entry) => Date.parse(entry.startedAt) >= Date.parse(query.from) && entry.status !== 'Rejected',
+  ) ?? [];
+
+  if (isError || shifts.length === 0) {
     return (
       <Typography variant="body2" color="text.secondary" sx={{ py: 1.5, px: 1 }}>
         {isError ? t('common.somethingWentWrong') : t('timeEntries.summaryEmpty')}
@@ -450,7 +455,7 @@ function EmployeeShiftDetail({
         </TableRow>
       </TableHead>
       <TableBody>
-        {data.items.map((entry) => (
+        {shifts.map((entry) => (
           <TableRow key={entry.id}>
             <TableCell width={40} />
             <TableCell>{entry.projectName ? <ProjectLabel name={entry.projectName} projectId={entry.projectId} /> : t('timeEntries.noProject')}</TableCell>

@@ -372,7 +372,7 @@ public class GetLedgerChecksQueryHandler
                 {
                     t.EmployeeId,
                     ProjectId = t.ProjectId!.Value,
-                    Minutes = (int)((t.EndedAt!.Value - t.StartedAt).TotalMinutes - t.BreakMinutes),
+                    Minutes = (int)Math.Floor((t.EndedAt!.Value - t.StartedAt).TotalMinutes) - t.BreakMinutes,
                 })
                 .ToListAsync(cancellationToken);
 
@@ -392,7 +392,7 @@ public class GetLedgerChecksQueryHandler
                     {
                         t.EmployeeId,
                         ProjectId = t.ProjectId!.Value,
-                        Minutes = (int)((t.EndedAt!.Value - t.StartedAt).TotalMinutes - t.BreakMinutes),
+                        Minutes = (int)Math.Floor((t.EndedAt!.Value - t.StartedAt).TotalMinutes) - t.BreakMinutes,
                     })
                     .ToListAsync(cancellationToken);
 

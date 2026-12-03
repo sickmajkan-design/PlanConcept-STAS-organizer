@@ -96,6 +96,8 @@ public class DailyReminderService : BackgroundService
 
         do
         {
+            await CloseStaleShiftsAsync(stoppingToken);
+
             try
             {
                 using var scope = _scopeFactory.CreateScope();
@@ -122,6 +124,34 @@ public class DailyReminderService : BackgroundService
             }
         }
         while (await timer.WaitForNextTickAsync(stoppingToken));
+    }
+
+    // Hourly: a shift becomes stale by its age, and until it is closed its owner cannot clock in again.
+    private async Task CloseStaleShiftsAsync(CancellationToken cancellationToken)
+    {
+        try
+        {
+            using var scope = _scopeFactory.CreateScope();
+
+            var closed = await scope.ServiceProvider.GetRequiredService<ISender>()
+                .Send(new AutoCloseStaleShiftsCommand(), cancellationToken);
+
+            _metrics.RemindersSent("shift-auto-close", closed);
+
+            if (closed > 0)
+            {
+                _logger.LogInformation("Auto-closed {Count} shift(s) nobody clocked out of.", closed);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
+        catch (Exception exception)
+        {
+            _metrics.JobFailed("shift-auto-close");
+            _logger.LogError(exception, "Closing stale shifts failed; the next hour will retry it.");
+        }
     }
 
     private async Task RunOnceAsync(CancellationToken cancellationToken)
@@ -221,17 +251,6 @@ public class DailyReminderService : BackgroundService
             {
                 _logger.LogInformation(
                     "Sent deadline reminders for {Count} work item(s).", work);
-            }
-
-            var closed = await mediator.Send(
-                new AutoCloseStaleShiftsCommand(), cancellationToken);
-
-            _metrics.RemindersSent("shift-auto-close", closed);
-
-            if (closed > 0)
-            {
-                _logger.LogInformation(
-                    "Auto-closed {Count} shift(s) left open past their day.", closed);
             }
 
             // The costs that come back on their own are entered by the same daily pass. A second instance

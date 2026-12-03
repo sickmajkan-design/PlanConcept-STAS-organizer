@@ -207,8 +207,11 @@ public class ExportTimeEntriesQueryHandler
                 r.BreakMinutes,
                 // Truncated the same way WorkedMinutes is, so a row here and
                 // the same row on the timesheet screen cannot disagree by a
-                // minute of rounding.
-                (int)(r.EndedAt - r.StartedAt).TotalMinutes - r.BreakMinutes,
+                // minute of rounding. A rejected shift is listed but left blank,
+                // so that adding the column up gives the hours that count.
+                r.Status == TimeEntryStatus.Rejected
+                    ? (int?)null
+                    : (int)(r.EndedAt - r.StartedAt).TotalMinutes - r.BreakMinutes,
                 r.WorkType.ToString(),
                 r.Status.ToString(),
                 r.Note,

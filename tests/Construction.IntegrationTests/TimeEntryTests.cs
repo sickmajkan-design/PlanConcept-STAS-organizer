@@ -1,4 +1,5 @@
 using Construction.Application.Common.Exceptions;
+using Construction.Application.Features.Costs.Queries.GetProjectCosts;
 using Construction.Application.Features.TimeEntries.Commands.ClockIn;
 using Construction.Application.Features.TimeEntries.Commands.ClockOut;
 using Construction.Application.Features.TimeEntries.Commands.CreateTimeEntry;
@@ -985,6 +986,55 @@ public class TimeEntryTests : IntegrationTestBase
         });
 
         Assert.Equal(0, summary.TotalMinutes);
+    }
+
+    /// <summary>docs/PRAVILA_SATI.md: the same shifts give the same minutes wherever they are added up.</summary>
+    [Fact]
+    public async Task Hours_are_floored_per_shift_belong_to_the_start_day_and_leave_rejected_ones_out()
+    {
+        var employee = await InScope(scope => TestData.SeedEmployeeAsync(scope));
+        var project = await InScope(scope => TestData.SeedProjectAsync(scope));
+        var admin = await InScope(scope => TestData.SeedUserAsync(scope, UserRole.Admin));
+        var day = DateTime.UtcNow.Date.AddDays(-6);
+
+        TimeEntry Shift(DateTime start, TimeSpan length, TimeEntryStatus status) => new()
+        {
+            EmployeeId = employee.Id,
+            ProjectId = project.Id,
+            StartedAt = start,
+            EndedAt = start + length,
+            Status = status,
+            WorkType = WorkType.Regular,
+        };
+
+        // 45 seconds over eight hours, twice: 960 minutes, where rounding would make 962.
+        var length = new TimeSpan(8, 0, 45);
+        await InScope(async scope =>
+        {
+            scope.Db.TimeEntries.AddRange(
+                Shift(day.AddHours(1), length, TimeEntryStatus.Approved),
+                // Starts on this day, ends on the next: all of it is this day's.
+                Shift(day.AddHours(22), length, TimeEntryStatus.Approved),
+                Shift(day.AddHours(12), TimeSpan.FromHours(5), TimeEntryStatus.Rejected));
+            await scope.Db.SaveChangesAsync();
+        });
+
+        Task<Construction.Application.Features.TimeEntries.Models.TimeEntrySummaryDto> SummaryOf(DateTime from) =>
+            InScope(scope =>
+            {
+                ActAs(scope, admin, null);
+                return scope.Send(new GetTimeEntrySummaryQuery { From = from, To = from.AddDays(1), EmployeeId = employee.Id });
+            });
+
+        var summary = await SummaryOf(day);
+        Assert.Equal(960, summary.TotalMinutes);
+        Assert.Equal(960, summary.ApprovedMinutes);
+        Assert.Equal(2, Assert.Single(summary.Rows).EntryCount);
+        Assert.Equal(0, (await SummaryOf(day.AddDays(1))).TotalMinutes);
+
+        var start = DateOnly.FromDateTime(day);
+        var priced = await InScope(scope => ProjectLabourPricing.LoadAsync(scope.Db, start, start, project.Id, CancellationToken.None));
+        Assert.Equal(960, priced.Sum(p => p.Minutes));
     }
 
     private async Task<(Construction.Application.Features.TimeEntries.Models.TimeEntryDto Entry, User Reviewer)>

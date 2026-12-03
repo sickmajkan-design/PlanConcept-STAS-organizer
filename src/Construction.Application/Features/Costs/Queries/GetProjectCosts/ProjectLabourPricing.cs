@@ -52,9 +52,8 @@ public enum LabourBasis
 /// shift whose project's country matches the calendar row's own. A project
 /// with no country set never gets the holiday rate.
 ///
-/// The day is taken from the shift's start in UTC. A shift beginning after
-/// midnight local time therefore prices against the previous day, which only
-/// matters right at a boundary.
+/// The day is the one on the company's clock when the shift started, and the
+/// whole shift is priced on it (docs/PRAVILA_SATI.md).
 /// </remarks>
 public static class ProjectLabourPricing
 {
@@ -91,8 +90,8 @@ public static class ProjectLabourPricing
                 ProjectCountryCode = t.Project!.CountryCode,
                 Day = DateOnly.FromDateTime(CompanyTime.InZone(t.StartedAt, CompanyTime.ZoneId)),
                 t.WorkType,
-                Minutes = (int)((t.EndedAt!.Value - t.StartedAt).TotalMinutes
-                    - t.BreakMinutes),
+                Minutes = (int)Math.Floor((t.EndedAt!.Value - t.StartedAt).TotalMinutes)
+                    - t.BreakMinutes,
                 Rate = context.EmployeeRates
                     .Where(r => r.EmployeeId == t.EmployeeId
                         && r.StartDate <= DateOnly.FromDateTime(CompanyTime.InZone(t.StartedAt, CompanyTime.ZoneId))

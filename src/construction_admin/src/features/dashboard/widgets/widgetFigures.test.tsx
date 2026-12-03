@@ -156,6 +156,34 @@ describe('who is on site', () => {
   }, SCREEN_TIMEOUT);
 });
 
+describe('hours today', () => {
+  it('leaves out a shift still running from yesterday: it belongs to the day it started', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 9, 18, 9, 0));
+    vi.spyOn(timeEntriesApi, 'list').mockImplementation(async () =>
+      page(
+        2,
+        [
+          { id: 'n', employeeName: 'Noć Radnik', startedAt: new Date(2026, 9, 17, 22, 0).toISOString(), breakMinutes: 0 },
+          { id: 'd', employeeName: 'Dan Radnik', startedAt: new Date(2026, 9, 18, 8, 0).toISOString(), breakMinutes: 0 },
+        ] as never[],
+        1,
+        100,
+      ),
+    );
+    vi.spyOn(employeesApi, 'list').mockImplementation(async () => page(10));
+    network.reply('/timeentries/summary', 200, { totalMinutes: 0, pendingCount: 0 });
+
+    const { TodayAttendanceWidget } = await import('./TodayAttendanceWidget');
+    renderScreen(<TodayAttendanceWidget {...widgetProps} />, { user: signedIn('Admin') });
+
+    expect(await screen.findByText('1h 0m today')).toBeDefined();
+    expect(screen.getByText('2 on site now')).toBeDefined();
+    // Yesterday's 22:00 to now is eleven hours: not in the total, but not hidden either.
+    expect(screen.getByText(/Still running from an earlier day \(1\): 11h 0m/)).toBeDefined();
+  }, SCREEN_TIMEOUT);
+});
+
 describe('realization of the contracts', () => {
   it('draws the share of the contract as a percentage: a project at 98% is a nearly full bar', async () => {
     network.reply('/projects/annual-realization', 200, {

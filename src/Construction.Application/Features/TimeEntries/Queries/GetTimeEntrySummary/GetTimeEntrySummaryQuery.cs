@@ -1,3 +1,4 @@
+using Construction.Application.Common;
 using Construction.Application.Common.Interfaces;
 using Construction.Application.Features.Branches;
 using Construction.Application.Features.TimeEntries.Models;
@@ -71,11 +72,14 @@ public class GetTimeEntrySummaryQueryHandler
 {
     private readonly IApplicationDbContext _context;
     private readonly ICurrentUserService _currentUserService;
+    private readonly IDateTimeProvider _clock;
 
     public GetTimeEntrySummaryQueryHandler(
         IApplicationDbContext context,
-        ICurrentUserService currentUserService)
+        ICurrentUserService currentUserService,
+        IDateTimeProvider clock)
     {
+        _clock = clock;
         _context = context;
         _currentUserService = currentUserService;
     }
@@ -91,7 +95,11 @@ public class GetTimeEntrySummaryQueryHandler
             .AsNoTracking()
             // A running shift has no duration to add up yet.
             .Where(t => t.EndedAt != null)
-            .Where(t => t.StartedAt < to && t.EndedAt > from);
+            // Sent back is not worked until it is corrected and submitted again.
+            .Where(t => t.Status != TimeEntryStatus.Rejected)
+            // A shift belongs, whole, to the period it started in. Counting every shift that merely touches
+            // the period would add a night shift to both days, and to both months.
+            .Where(t => t.StartedAt >= from && t.StartedAt < to);
 
         if (TimeEntryAccess.IsRestrictedToOwnEntries(_currentUserService.Role))
         {
@@ -119,6 +127,13 @@ public class GetTimeEntrySummaryQueryHandler
             query = query.Where(t => t.ProjectId == projectId);
         }
 
+        // The same rule as the list of shifts: a foreman or project manager adds up their own sites and themselves.
+        if (await SiteScope.OwnProjectIdsAsync(_context, _currentUserService, _clock.Today, cancellationToken) is { } own)
+        {
+            var self = _currentUserService.EmployeeId;
+            query = query.Where(t => own.ToList().Contains(t.ProjectId!.Value) || (self != null && t.EmployeeId == self));
+        }
+
         query = query.InBranch(request.BranchId, request.Basis);
 
         if (request.ApprovedOnly)
@@ -127,9 +142,9 @@ public class GetTimeEntrySummaryQueryHandler
         }
 
         // Spelled out here instead of reused from TimeEntryDto because this
-        // has to become SQL. PostgreSQL gives an interval for the subtraction;
-        // EXTRACT(EPOCH) turns it into seconds, which Npgsql produces from
-        // TotalMinutes on the resulting TimeSpan.
+        // has to become SQL. Each shift is floored to whole minutes before it
+        // is added, as WorkedMinutes does: a bare cast to int rounds in
+        // PostgreSQL, and the total would drift from the rows under it.
         // Grouped by employee AND project, so a crew member split across two
         // sites in the period shows up as two rows — one per site — rather
         // than one row that hides which site the hours were actually worked on.
@@ -149,11 +164,11 @@ public class GetTimeEntrySummaryQueryHandler
                 ProjectId = g.Key.ProjectId,
                 ProjectName = g.Key.ProjectName,
                 EntryCount = g.Count(),
-                TotalMinutes = (int)g.Sum(t =>
-                    (t.EndedAt!.Value - t.StartedAt).TotalMinutes - t.BreakMinutes),
-                ApprovedMinutes = (int)g
+                TotalMinutes = g.Sum(t =>
+                    (int)Math.Floor((t.EndedAt!.Value - t.StartedAt).TotalMinutes) - t.BreakMinutes),
+                ApprovedMinutes = g
                     .Where(t => t.Status == TimeEntryStatus.Approved)
-                    .Sum(t => (t.EndedAt!.Value - t.StartedAt).TotalMinutes - t.BreakMinutes),
+                    .Sum(t => (int)Math.Floor((t.EndedAt!.Value - t.StartedAt).TotalMinutes) - t.BreakMinutes),
                 PendingCount = g.Count(t => t.Status == TimeEntryStatus.Submitted)
             })
             .OrderBy(r => r.EmployeeName)
