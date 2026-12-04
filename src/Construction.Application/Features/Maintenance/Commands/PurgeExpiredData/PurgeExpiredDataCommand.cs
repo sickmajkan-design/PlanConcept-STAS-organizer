@@ -33,6 +33,9 @@ public record PurgeResult(
     /// <summary>Refused sign-in attempts removed once past their retention window.</summary>
     public int FailedLogins { get; init; }
 
+    /// <summary>Records of refused requests removed once past their retention window.</summary>
+    public int DeniedRequests { get; init; }
+
     /// <summary>Records of sent announcements removed once past their retention window.</summary>
     public int Broadcasts { get; init; }
 
@@ -42,7 +45,7 @@ public record PurgeResult(
     public int Total =>
         RefreshTokens + PasswordResetTokens + LocationRecords + OutboxMessages
         + AuditEntries + TimeEntryCoordinates + IdempotencyRecords + UserSessions + FailedLogins + Broadcasts
-        + MfaChallenges;
+        + MfaChallenges + DeniedRequests;
 }
 
 /// <summary>
@@ -133,6 +136,9 @@ public record PurgeExpiredDataCommand : IRequest<PurgeResult>
 
     /// <summary>How long a refused sign-in attempt is kept. Null keeps them forever.</summary>
     public TimeSpan? FailedLoginRetention { get; init; } = TimeSpan.FromDays(30);
+
+    /// <summary>How long a refused request (403) is kept. Null keeps them forever.</summary>
+    public TimeSpan? DeniedRequestRetention { get; init; } = TimeSpan.FromDays(90);
 
     /// <summary>
     /// How long a shift's clock-in and clock-out coordinates are kept. Null —
@@ -371,6 +377,16 @@ public class PurgeExpiredDataCommandHandler
                 cancellationToken);
         }
 
+        var deniedRequests = 0;
+
+        if (request.DeniedRequestRetention is { } deniedRetention)
+        {
+            deniedRequests = await DeleteInBatchesAsync(
+                _context.DeniedRequests.Where(d => d.OccurredAt < utcNow - deniedRetention),
+                request,
+                cancellationToken);
+        }
+
         var broadcasts = 0;
 
         if (request.BroadcastRetention is { } broadcastRetention)
@@ -392,6 +408,7 @@ public class PurgeExpiredDataCommandHandler
             LocationPartitionsDropped = partitionsDropped,
             UserSessions = sessions,
             FailedLogins = failedLogins,
+            DeniedRequests = deniedRequests,
             Broadcasts = broadcasts,
             MfaChallenges = mfaChallenges,
         };

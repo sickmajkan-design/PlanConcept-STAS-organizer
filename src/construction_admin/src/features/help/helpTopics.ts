@@ -484,6 +484,50 @@ export const helpTopics: HelpTopic[] = [
     },
   },
   {
+    id: 'aktivnost',
+    group: 'account',
+    path: paths.activity,
+    audience: (user) => isSuperAdmin(user),
+    content: {
+      sr: {
+        title: 'Aktivnost: ko je šta radio',
+        summary: 'Na jednom mjestu prijave, izmjene i odbijeni pokušaji, po ulozi, osobi i periodu. Vidi je samo Super Admin.',
+        steps: [
+          'Otvorite Aktivnost u grupi Super admin ili kroz Ctrl+K.',
+          'Izaberite ulogu i period. Dugme Dnevnik uz osobu prikazuje samo njene zapise.',
+          'Dnevnik niže prijave, izmjene, otvorene osjetljive dokumente i odbijene pokušaje, od najnovijeg.',
+          'Odbijeni pokušaji pokazuju šta je neko pokušao, a nije smio, i koliko puta.',
+          'Upozorenje se pojavi kad ima deset ili više odbijenih pokušaja u deset minuta. Sistem ništa sam ne ograničava; ako treba, nalog uredite u Korisničkim nalozima.',
+        ],
+        example: 'Želite znati šta su poslovođe radile ove sedmice: Uloga Poslovođa, period zadnjih 7 dana, pa Dnevnik.',
+        tips: [
+          'Odbijen pokušaj ne znači zlu namjeru: može nastati zbog starog linka ili ekrana koji traži nešto što uloga nema.',
+          'Prijave se čuvaju 30 dana, odbijeni pokušaji 90 dana, izmjene trajno (vrijednosti su u Tragu izmjena).',
+          'Radnike treba unaprijed obavijestiti da se aktivnost bilježi.',
+        ],
+        keywords: ['aktivnost', 'ko je šta radio', 'praćenje', 'odbijeno', 'pokušaj', 'uloga', 'rola', 'dnevnik', 'nadzor'],
+      },
+      en: {
+        title: 'Activity: who did what',
+        summary: 'Sign-ins, changes and refused attempts in one place, by role, person and period. Only a Super Admin sees it.',
+        steps: [
+          'Open Activity in the Super admin group, or through Ctrl+K.',
+          'Choose a role and a period. The Journal button beside a person shows only their entries.',
+          'The journal lists sign-ins, changes, opened sensitive documents and refused attempts, newest first.',
+          'Refused attempts show what somebody tried without being allowed, and how many times.',
+          'A warning appears when there are ten or more refused attempts within ten minutes. Nothing is restricted automatically; change the account under User accounts if needed.',
+        ],
+        example: 'To see what foremen did this week: role Foreman, last 7 days, then Journal.',
+        tips: [
+          'A refused attempt does not mean bad intent: an old link or a screen asking for something the role lacks causes one too.',
+          'Sign-ins are kept for 30 days, refused attempts for 90, changes for good (the values are in the audit trail).',
+          'Staff should be told beforehand that activity is recorded.',
+        ],
+        keywords: ['activity', 'who did what', 'monitoring', 'refused', 'attempt', 'role', 'journal'],
+      },
+    },
+  },
+  {
     id: 'server-stanje',
     group: 'account',
     path: paths.system,

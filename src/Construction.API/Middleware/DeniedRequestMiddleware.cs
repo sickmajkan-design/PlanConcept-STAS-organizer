@@ -1,0 +1,79 @@
+using System.Text.RegularExpressions;
+using Construction.Application.Common.Exceptions;
+using Construction.Application.Common.Interfaces;
+using Construction.Domain.Entities;
+
+namespace Construction.API.Middleware;
+
+/// <summary>
+/// Records every refusal (403) of a signed-in account, whether the policy said no or a handler did.
+/// </summary>
+public partial class DeniedRequestMiddleware
+{
+    private readonly RequestDelegate _next;
+    private readonly IServiceScopeFactory _scopes;
+    private readonly ILogger<DeniedRequestMiddleware> _logger;
+
+    public DeniedRequestMiddleware(RequestDelegate next, IServiceScopeFactory scopes, ILogger<DeniedRequestMiddleware> logger)
+    {
+        _next = next;
+        _scopes = scopes;
+        _logger = logger;
+    }
+
+    [GeneratedRegex(@"^/?api/(v\{version:apiVersion\}/)?")]
+    private static partial Regex ApiPrefix();
+
+    public async Task InvokeAsync(HttpContext context, ICurrentUserService currentUser, IDateTimeProvider clock)
+    {
+        try
+        {
+            await _next(context);
+        }
+        catch (ForbiddenAccessException)
+        {
+            await RecordAsync(context, currentUser, clock);
+            throw;
+        }
+
+        if (context.Response.StatusCode == StatusCodes.Status403Forbidden)
+        {
+            await RecordAsync(context, currentUser, clock);
+        }
+    }
+
+    private async Task RecordAsync(HttpContext context, ICurrentUserService currentUser, IDateTimeProvider clock)
+    {
+        if (currentUser.UserId is not { } userId)
+        {
+            return;
+        }
+
+        var route = (context.GetEndpoint() as RouteEndpoint)?.RoutePattern.RawText ?? "(no route)";
+        // Lower-cased: the controller part of a pattern carries the class name's capital.
+        route = ApiPrefix().Replace(route, string.Empty).ToLowerInvariant();
+
+        try
+        {
+            // A scope of its own: the refused handler may have left half-made changes in the request's context.
+            using var scope = _scopes.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<IApplicationDbContext>();
+
+            db.DeniedRequests.Add(new DeniedRequest
+            {
+                UserId = userId,
+                OccurredAt = clock.UtcNow,
+                Method = context.Request.Method,
+                Route = route.Length > 200 ? route[..200] : route,
+                IpAddress = currentUser.IpAddress,
+            });
+
+            await db.SaveChangesAsync(CancellationToken.None);
+        }
+        catch (Exception exception)
+        {
+            // The refusal itself must reach the caller whatever happens to the record of it.
+            _logger.LogError(exception, "Could not record a refused request for {Route}", route);
+        }
+    }
+}

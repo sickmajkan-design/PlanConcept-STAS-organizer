@@ -338,6 +338,9 @@ const ServerStatusPage = lazy(() =>
     default: m.ServerStatusPage,
   })),
 );
+const ActivityPage = lazy(() =>
+  import('./pages/activity/ActivityPage').then((m) => ({ default: m.ActivityPage })),
+);
 const AuditPage = lazy(() =>
   import('./pages/audit/AuditPage').then((m) => ({
     default: m.AuditPage,
@@ -619,6 +622,7 @@ function Layout() {
               <Route path={paths.bookImport} element={<BookImportPage />} />
               <Route path={paths.bookSettlement} element={<BookSettlementPage />} />
               <Route path={paths.system} element={<ServerStatusPage />} />
+              <Route path={paths.activity} element={<ActivityPage />} />
               <Route path={`${paths.ledgers}/:id`} element={<LedgerDetailPage />} />
             </Route>
 

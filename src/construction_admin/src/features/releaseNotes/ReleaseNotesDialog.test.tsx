@@ -55,7 +55,7 @@ describe('ReleaseNotesDialog', () => {
   it('tells an administrator about everything meant for administrators', async () => {
     renderScreen(<ReleaseNotesDialog />, { user: signedIn('SuperAdmin') });
 
-    await screen.findByText('QPlan: the platform has a new name');
+    await screen.findByText('Activity: who did what');
     expect(screen.getByText('Working hours: more exact totals')).toBeDefined();
   }, SCREEN_TIMEOUT);
 

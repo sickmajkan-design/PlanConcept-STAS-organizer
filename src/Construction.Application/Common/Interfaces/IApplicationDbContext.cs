@@ -13,6 +13,8 @@ public interface IApplicationDbContext
 
     DbSet<FailedLogin> FailedLogins { get; }
 
+    DbSet<DeniedRequest> DeniedRequests { get; }
+
     DbSet<ServiceOutage> ServiceOutages { get; }
 
     DbSet<ServiceHeartbeat> ServiceHeartbeats { get; }

@@ -105,6 +105,7 @@ public class DataRetentionService : BackgroundService
                     AuditEntryRetention = _settings.AuditRetention,
                     UserSessionRetention = _settings.UserSessionRetention,
                     FailedLoginRetention = _settings.FailedLoginRetention,
+                    DeniedRequestRetention = _settings.DeniedRequestRetention,
                     TimeEntryCoordinateRetention = _settings.TimeEntryCoordinateRetention,
                     SentOutboxMessageRetention =
                         TimeSpan.FromDays(_settings.SentOutboxMessageDays),

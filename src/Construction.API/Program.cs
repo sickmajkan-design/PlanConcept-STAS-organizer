@@ -209,6 +209,9 @@ try
 
     app.UseMiddleware<PresenceMiddleware>();
 
+    // Around authorization and the controllers, so a refusal by either one is recorded.
+    app.UseMiddleware<DeniedRequestMiddleware>();
+
     app.UseAuthorization();
 
     app.MapControllers();

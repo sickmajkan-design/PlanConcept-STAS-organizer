@@ -10,6 +10,7 @@ const KEYWORDS: Record<string, string> = {
   [paths.documentRequests]:
     'zahtjev dokument traži novi radnik paket za provjeru prihvati vrati pasoš request document new worker package check accept return passport',
   [paths.audit]: 'revizija trag izmjena ko je otvorio osjetljivo audit trail history who opened sensitive',
+  [paths.activity]: 'aktivnost ko je šta radio praćenje prijave odbijeni pokušaji role dnevnik activity who did what sign-ins refused attempts monitoring',
   [paths.organization]: 'firma poslovne jedinice filijala predstavništvo organizacija logo glavna jedinica company branch business units logo main unit',
   [paths.schedule]: 'raspored planiranje planer smjena zamjena odsutni ekipa potreba kasne nepokriveno kapacitet sedmica schedule planning planner shift replacement crew late uncovered capacity week',
   [paths.bookOverview]: 'knjiga evidencija novac dobit prihod trošak ulaz izlaz book money profit income cost',

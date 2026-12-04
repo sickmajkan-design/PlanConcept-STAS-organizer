@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<title>Aktivnost</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#b34000}a:hover{color:#8a3100}
+button{font:inherit;cursor:pointer;transition:transform 140ms cubic-bezier(0.23,1,0.32,1)}
+button:active{transform:scale(0.97)}
+@media (prefers-reduced-motion:reduce){button{transition:none}button:active{transform:none}}
+</style>
+</helmet>
+<div style="font-family:-apple-system,BlinkMacSystemFont,Inter,'Segoe UI',Roboto,sans-serif; color:#1d1d1f; background:#f5f5f7; min-height:100vh; padding:24px; box-sizing:border-box">
+<div style="max-width:1180px; margin:0 auto; display:flex; flex-direction:column; gap:16px">
+<div style="display:flex; flex-direction:column; gap:4px">
+<div style="font-size:13px; color:#5f5f66">Super admin · vidi samo Super admin · primjer podataka, imena su izmišljena</div>
+<h1 style="margin:0; font-size:30px; letter-spacing:-0.02em">Aktivnost</h1>
+<div style="color:#5f5f66">Ko je šta radio, gdje se zadržavao i šta mu je sistem odbio.</div>
+</div>
+<div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center">
+<label style="display:flex; gap:8px; align-items:center; font-size:14px">Rola
+<select onChange="{{ setRole }}" style="min-height:44px; border:0; border-radius:12px; background:#ffffff; padding:0 14px; font:inherit; color:#1d1d1f; box-shadow:0 0 0 1px rgba(0,0,0,0.12)"><option value="">Sve role</option><option>Super admin</option><option>Admin</option><option>Voditelj projekta</option><option>Poslovođa</option><option>Radnik</option></select></label>
+<label style="display:flex; gap:8px; align-items:center; font-size:14px">Period
+<select style="min-height:44px; border:0; border-radius:12px; background:#ffffff; padding:0 14px; font:inherit; color:#1d1d1f; box-shadow:0 0 0 1px rgba(0,0,0,0.12)"><option>Zadnjih 7 dana</option><option>Danas</option><option>Zadnjih 30 dana</option><option>Odabrani datumi</option></select></label>
+<sc-if value="{{ person }}" hint-placeholder-val="{{ false }}"><button onClick="{{ clearPerson }}" aria-label="Ukloni filter osobe" style="min-height:44px; border:0; border-radius:999px; padding:0 18px; font-weight:600; background:#fde7d9; color:#8a3100">{{ person }} ✕</button></sc-if>
+</div>
+<sc-if value="{{ alert }}" hint-placeholder-val="{{ true }}">
+<div style="background:#fff4d6; border-radius:16px; padding:16px 20px; display:flex; flex-wrap:wrap; gap:12px; align-items:center">
+<div style="flex:1 1 360px"><div style="font-weight:700">Upozorenje: 14 odbijenih pokušaja za 10 minuta</div><div style="font-size:14px; color:#5c4300">Radnik D (Poslovođa), danas 09:12–09:21, pokušavao otvoriti finansije i naloge. Sistem je sve odbio. Ništa nije automatski ugašeno.</div></div>
+<button onClick="{{ showDenied }}" style="min-height:44px; border:0; border-radius:999px; padding:0 18px; font-weight:600; background:#ffffff; color:#1d1d1f">Pogledaj pokušaje</button>
+<button onClick="{{ openLimit }}" style="min-height:44px; border:0; border-radius:999px; padding:0 18px; font-weight:600; background:#b34000; color:#ffffff">Ograniči nalog</button>
+</div></sc-if>
+<sc-if value="{{ limit }}" hint-placeholder-val="{{ false }}">
+<div style="background:#ffffff; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.04),0 8px 24px rgba(0,0,0,0.05); padding:20px; display:flex; flex-direction:column; gap:12px">
+<div style="font-weight:700; font-size:17px">Ograniči nalog: Radnik D</div>
+<label style="display:flex; gap:10px; align-items:center; min-height:44px"><input type="radio" name="o" checked> Ukloni dodatne dozvole (finansije, Evidencija, planiranje, poreski podaci)</label>
+<label style="display:flex; gap:10px; align-items:center; min-height:44px"><input type="radio" name="o"> Deaktiviraj nalog dok ga ponovo ne uključiš</label>
+<div style="display:flex; gap:10px; flex-wrap:wrap"><button onClick="{{ closeLimit }}" style="min-height:44px; border:0; border-radius:999px; padding:0 18px; font-weight:600; background:#b34000; color:#ffffff">Potvrdi</button><button onClick="{{ closeLimit }}" style="min-height:44px; border:0; border-radius:999px; padding:0 18px; font-weight:600; background:#e9e9ec; color:#1d1d1f">Odustani</button></div>
+</div></sc-if>
+<div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px">
+<sc-for list="{{ stats }}" as="s" hint-placeholder-count="4"><div style="background:#ffffff; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.04),0 8px 24px rgba(0,0,0,0.05); padding:16px 20px"><div style="font-size:13px; color:#5f5f66">{{ s.label }}</div><div style="font-size:28px; font-weight:700; letter-spacing:-0.02em">{{ s.value }}</div></div></sc-for>
+</div>
+<div style="display:flex; gap:4px; flex-wrap:wrap; background:rgba(118,118,128,0.12); border-radius:14px; padding:4px; align-self:flex-start">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4"><button onClick="{{ t.pick }}" aria-pressed="{{ t.on }}" style="{{ t.style }}">{{ t.label }}</button></sc-for>
+</div>
+<div style="background:#ffffff; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.04),0 8px 24px rgba(0,0,0,0.05); padding:6px 0">
+<sc-if value="{{ isPeople }}" hint-placeholder-val="{{ true }}"><div style="overflow-x:auto"><div style="min-width:880px">
+<div style="display:grid; grid-template-columns:1.4fr 1.2fr 1fr 1fr 0.7fr 0.7fr 110px; gap:12px; padding:10px 20px; font-size:13px; font-weight:600; color:#5f5f66"><div>Osoba</div><div>Rola</div><div>Zadnja prijava</div><div>Aktivno vrijeme</div><div>Izmjene</div><div>Odbijeno</div><div></div></div>
+<sc-for list="{{ people }}" as="r" hint-placeholder-count="4">
+<div style="display:grid; grid-template-columns:1.4fr 1.2fr 1fr 1fr 0.7fr 0.7fr 110px; gap:12px; padding:12px 20px; align-items:center; border-top:1px solid rgba(0,0,0,0.08); font-size:14px"><div style="font-weight:600">{{ r.name }}</div><div>{{ r.role }}</div><div>{{ r.login }}</div><div>{{ r.time }}</div><div>{{ r.changes }}</div><div><span style="{{ r.tag }}">{{ r.denied }}</span></div><button onClick="{{ r.open }}" style="min-height:44px; border:0; border-radius:999px; padding:0 18px; font-weight:600; background:#e9e9ec; color:#1d1d1f">Dnevnik</button></div>
+</sc-for></div></div></sc-if>
+<sc-if value="{{ isLog }}" hint-placeholder-val="{{ false }}"><div style="overflow-x:auto"><div style="min-width:720px">
+<div style="display:grid; grid-template-columns:110px 140px 130px 1fr; gap:12px; padding:10px 20px; font-size:13px; font-weight:600; color:#5f5f66"><div>Vrijeme</div><div>Osoba</div><div>Vrsta</div><div>Šta se desilo</div></div>
+<sc-for list="{{ log }}" as="r" hint-placeholder-count="4">
+<div style="display:grid; grid-template-columns:110px 140px 130px 1fr; gap:12px; padding:12px 20px; align-items:center; border-top:1px solid rgba(0,0,0,0.08); font-size:14px"><div>{{ r.t }}</div><div style="font-weight:600">{{ r.name }}</div><div><span style="{{ r.tag }}">{{ r.kind }}</span></div><div>{{ r.what }}</div></div>
+</sc-for></div></div></sc-if>
+<sc-if value="{{ isDenied }}" hint-placeholder-val="{{ false }}"><div style="overflow-x:auto"><div style="min-width:720px">
+<div style="display:grid; grid-template-columns:110px 140px 140px 1fr 110px; gap:12px; padding:10px 20px; font-size:13px; font-weight:600; color:#5f5f66"><div>Vrijeme</div><div>Osoba</div><div>Rola</div><div>Šta je pokušano</div><div>Koliko puta</div></div>
+<sc-for list="{{ denied }}" as="r" hint-placeholder-count="4">
+<div style="display:grid; grid-template-columns:110px 140px 140px 1fr 110px; gap:12px; padding:12px 20px; align-items:center; border-top:1px solid rgba(0,0,0,0.08); font-size:14px"><div>{{ r.t }}</div><div style="font-weight:600">{{ r.name }}</div><div>{{ r.role }}</div><div>{{ r.what }}</div><div><span style="{{ r.tag }}">{{ r.n }}</span></div></div>
+</sc-for></div></div></sc-if>
+<sc-if value="{{ isScreens }}" hint-placeholder-val="{{ false }}">
+<div style="padding:14px 20px; display:flex; flex-direction:column; gap:14px">
+<sc-for list="{{ screens }}" as="r" hint-placeholder-count="5"><div style="display:flex; flex-wrap:wrap; gap:6px 12px; align-items:center; font-size:14px"><div style="flex:0 0 180px; font-weight:600">{{ r.name }}</div><div style="flex:1 1 200px; height:10px; border-radius:99px; background:#e9e9ec"><div style="{{ r.bar }}"></div></div><div style="flex:0 0 150px; color:#5f5f66">{{ r.time }}</div></div></sc-for>
+<div style="font-size:13px; color:#5f5f66">Vrijeme se broji samo dok je kartica vidljiva i osoba je koristila miš ili tastaturu u zadnjih 5 minuta. Mobilna aplikacija u prvoj verziji ne ulazi u ovaj prikaz.</div>
+</div></sc-if>
+</div>
+<div style="font-size:13px; color:#5f5f66">Prate se sve role, i Super admin. Zapisi o pokušajima i ekranima brišu se poslije 90 dana (prijedlog). Radnike treba unaprijed obavijestiti o praćenju.</div>
+</div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.state || {}; const tab = s.tab || 'people'; const role = s.role || ''; const person = s.person || '';
+const pill = (bg, fg) => 'display:inline-block; padding:3px 10px; border-radius:99px; font-size:13px; font-weight:600; background:' + bg + '; color:' + fg;
+const quiet = pill('#e9e9ec', '#3a3a3c'), warn = pill('#fde2e0', '#8c1d18'), ok = pill('#e3f1e5', '#1e5b2a'), acc = pill('#fde7d9', '#8a3100');
+const keep = (r) => (!role || r.role === role) && (!person || r.name === person);
+const people = [['Osoba A','Super admin','danas 07:58','11 h 20 min',64,0],['Osoba B','Admin','danas 08:15','23 h 05 min',182,1],['Radnik C','Voditelj projekta','jučer 16:40','6 h 10 min',27,0],['Radnik D','Poslovođa','danas 09:10','4 h 45 min',9,14],['Radnik E','Radnik','danas 06:02','0 h 35 min',5,0]]
+.map(([name, role, login, time, changes, n]) => ({ name, role, login, time, changes, denied: n, tag: n > 5 ? warn : quiet, open: () => this.setState({ person: name, tab: 'log' }) }));
+const roleOf = (n) => people.find((p) => p.name === n).role;
+const log = [['danas 09:21','Radnik D','Odbijeno','Pokušaj: otvaranje korisničkih naloga',warn],['danas 09:10','Radnik D','Prijava','Web, Chrome',quiet],['danas 08:40','Osoba B','Izmjena','Raspored: Radnik E dodan na projekat Primjer 1',acc],['danas 08:22','Osoba B','Pregled','Otvoren osjetljiv dokument radnika Radnik C',quiet],['danas 08:03','Osoba A','Izmjena','Odobreno 12 smjena',ok],['jučer 16:44','Radnik C','Izmjena','Projekat Primjer 2: promijenjen rok',acc]]
+.map(([t, name, kind, what, tag]) => ({ t, name, kind, what, tag, role: roleOf(name) }));
+const denied = [['danas 09:21','Radnik D','Korisnički nalozi: otvaranje liste',6,warn],['danas 09:17','Radnik D','Finansije: pregled troškova',5,warn],['danas 09:12','Radnik D','Plate: izvoz u Excel',3,warn],['03.12 14:02','Osoba B','Evidencija: otvaranje (nema dozvolu)',1,quiet]]
+.map(([t, name, what, n, tag]) => ({ t, name, what, n: n + ' ×', tag, role: roleOf(name) }));
+const screens = [['Raspored',100,'18 h 40 min · 41%'],['Radni sati',52,'9 h 45 min · 21%'],['Radnici',38,'7 h 05 min · 15%'],['Projekti',29,'5 h 25 min · 12%'],['Ostalo',27,'5 h 00 min · 11%']]
+.map(([name, w, time]) => ({ name, time, bar: 'height:10px; border-radius:99px; background:#e65100; width:' + w + '%' }));
+const tabs = [['people','Po osobama'],['log','Dnevnik'],['denied','Odbijeni pokušaji'],['screens','Po ekranima']]
+.map(([id, label]) => ({ label, on: tab === id, pick: () => this.setState({ tab: id }), style: 'min-height:44px; border:0; border-radius:10px; padding:0 16px; font-weight:600; color:#1d1d1f; background:' + (tab === id ? '#ffffff; box-shadow:0 1px 3px rgba(0,0,0,0.14)' : 'transparent') }));
+return { person, tabs, screens, people: people.filter(keep), log: log.filter(keep), denied: denied.filter(keep),
+stats: [{ label: 'Aktivnih osoba', value: '5' }, { label: 'Izmjena', value: '287' }, { label: 'Prijava / neuspjelih', value: '41 / 3' }, { label: 'Odbijenih pokušaja', value: '15' }],
+isPeople: tab === 'people', isLog: tab === 'log', isDenied: tab === 'denied', isScreens: tab === 'screens',
+alert: !role || role === 'Poslovođa', limit: !!s.limit,
+setRole: (e) => this.setState({ role: e.target.value, person: '' }), clearPerson: () => this.setState({ person: '' }),
+showDenied: () => this.setState({ tab: 'denied', person: 'Radnik D', role: '' }), openLimit: () => this.setState({ limit: true }), closeLimit: () => this.setState({ limit: false }) };
+}
+}
+</script>
+</body>
+</html>

@@ -70,6 +70,13 @@ public class RetentionSettings
     public TimeSpan? FailedLoginRetention =>
         FailedLoginDays > 0 ? TimeSpan.FromDays(FailedLoginDays) : null;
 
+    /// <summary>Days a refused request is kept. Zero or less keeps them forever.</summary>
+    public int DeniedRequestDays { get; set; } = 90;
+
+    /// <summary><see cref="DeniedRequestDays"/> as a period, or null for "keep everything".</summary>
+    public TimeSpan? DeniedRequestRetention =>
+        DeniedRequestDays > 0 ? TimeSpan.FromDays(DeniedRequestDays) : null;
+
     /// <summary>Days a delivered outbox message is kept.</summary>
     /// <remarks>
     /// Enough to answer "was that email sent, and when?" after somebody asks.

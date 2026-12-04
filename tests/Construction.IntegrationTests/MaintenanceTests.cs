@@ -133,6 +133,31 @@ public class MaintenanceTests : IntegrationTestBase
     }
 
     [Fact]
+    public async Task A_refused_request_is_kept_for_ninety_days()
+    {
+        var user = Guid.NewGuid();
+        var now = DateTime.UtcNow;
+
+        await InScope(async scope =>
+        {
+            foreach (var age in new[] { 91, 89 })
+            {
+                scope.Db.DeniedRequests.Add(new Construction.Domain.Entities.DeniedRequest
+                {
+                    UserId = user, OccurredAt = now.AddDays(-age), Method = "GET", Route = "users",
+                });
+            }
+
+            await scope.Db.SaveChangesAsync();
+        });
+
+        await InScope(scope => scope.Send(Sweep()));
+
+        var left = await InScope(scope => scope.Db.DeniedRequests.Where(d => d.UserId == user).Select(d => d.OccurredAt).ToListAsync());
+        Assert.True(Assert.Single(left) > now.AddDays(-90));
+    }
+
+    [Fact]
     public async Task An_expired_two_step_challenge_is_removed_and_an_open_one_stays()
     {
         var user = await InScope(scope => TestData.SeedUserAsync(scope));

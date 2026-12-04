@@ -35,6 +35,7 @@ import {
   EventNoteOutlined,
   HomeWorkOutlined,
   TableChartOutlined,
+  TimelineOutlined,
   ScheduleSendOutlined,
   AdminPanelSettingsOutlined,
   SecurityOutlined,
@@ -466,6 +467,7 @@ export function buildNavEntries(user: User, t: ReturnType<typeof useT>): NavEntr
             icon: <SecurityOutlined />,
             items: [
               { label: t('nav.ledgers'), path: paths.ledgers, icon: <TableChartOutlined /> },
+              { label: t('nav.activity'), path: paths.activity, icon: <TimelineOutlined /> },
             ],
           } satisfies NavGroup,
         ]

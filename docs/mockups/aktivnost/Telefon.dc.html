@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<title>Aktivnost na telefonu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#b34000}a:hover{color:#8a3100}
+button{font:inherit;cursor:pointer;transition:transform 140ms cubic-bezier(0.23,1,0.32,1)}
+button:active{transform:scale(0.97)}
+@media (prefers-reduced-motion:reduce){button{transition:none}button:active{transform:none}}
+</style>
+</helmet>
+<div style="font-family:-apple-system,BlinkMacSystemFont,Inter,'Segoe UI',Roboto,sans-serif; color:#1d1d1f; background:#f5f5f7; width:390px; height:844px; box-sizing:border-box; padding:20px 16px; display:flex; flex-direction:column; gap:12px; overflow:hidden">
+<div style="font-size:12px; color:#5f5f66">Super admin · primjer podataka</div>
+<h1 style="margin:0; font-size:26px; letter-spacing:-0.02em">Aktivnost</h1>
+<div style="display:flex; gap:8px"><button style="min-height:44px; border:0; border-radius:12px; background:#ffffff; padding:0 14px; font:inherit; color:#1d1d1f; box-shadow:0 0 0 1px rgba(0,0,0,0.12); flex:1">Sve role</button><button style="min-height:44px; border:0; border-radius:12px; background:#ffffff; padding:0 14px; font:inherit; color:#1d1d1f; box-shadow:0 0 0 1px rgba(0,0,0,0.12); flex:1">Zadnjih 7 dana</button></div>
+<div style="background:#fff4d6; border-radius:16px; padding:14px 16px; display:flex; flex-direction:column; gap:10px"><div style="font-weight:700">14 odbijenih pokušaja za 10 minuta</div><div style="font-size:14px; color:#5c4300">Radnik D, danas 09:12–09:21. Sve je odbijeno.</div><div style="display:flex; gap:8px"><button style="min-height:44px; border:0; border-radius:999px; padding:0 18px; font-weight:600; flex:1; background:#ffffff; color:#1d1d1f">Pogledaj</button><button style="min-height:44px; border:0; border-radius:999px; padding:0 18px; font-weight:600; flex:1; background:#b34000; color:#ffffff">Ograniči</button></div></div>
+<div style="background:#ffffff; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.04),0 8px 24px rgba(0,0,0,0.05); padding:14px 16px; display:flex; flex-direction:column; gap:4px"><div style="display:flex; justify-content:space-between; gap:8px; align-items:center"><div style="font-weight:700">Radnik D</div><span style="background:#fde2e0; color:#8c1d18; border-radius:99px; padding:3px 10px; font-size:13px; font-weight:600">14 odbijeno</span></div><div style="font-size:13px; color:#5f5f66">Poslovođa · prijava danas 09:10</div><div style="font-size:14px">4 h 45 min aktivno · 9 izmjena</div></div>
+<div style="background:#ffffff; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.04),0 8px 24px rgba(0,0,0,0.05); padding:14px 16px; display:flex; flex-direction:column; gap:4px"><div style="display:flex; justify-content:space-between; gap:8px; align-items:center"><div style="font-weight:700">Osoba B</div><span style="background:#fde2e0; color:#8c1d18; border-radius:99px; padding:3px 10px; font-size:13px; font-weight:600">1 odbijeno</span></div><div style="font-size:13px; color:#5f5f66">Admin · prijava danas 08:15</div><div style="font-size:14px">23 h 05 min aktivno · 182 izmjene</div></div>
+<div style="background:#ffffff; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.04),0 8px 24px rgba(0,0,0,0.05); padding:14px 16px; display:flex; flex-direction:column; gap:4px"><div style="display:flex; justify-content:space-between; gap:8px; align-items:center"><div style="font-weight:700">Osoba A</div></div><div style="font-size:13px; color:#5f5f66">Super admin · prijava danas 07:58</div><div style="font-size:14px">11 h 20 min aktivno · 64 izmjene</div></div>
+<div style="background:#ffffff; border-radius:16px; box-shadow:0 1px 2px rgba(0,0,0,0.04),0 8px 24px rgba(0,0,0,0.05); padding:14px 16px; display:flex; flex-direction:column; gap:4px"><div style="display:flex; justify-content:space-between; gap:8px; align-items:center"><div style="font-weight:700">Radnik C</div></div><div style="font-size:13px; color:#5f5f66">Voditelj projekta · prijava jučer 16:40</div><div style="font-size:14px">6 h 10 min aktivno · 27 izmjena</div></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic { renderVals() { return {}; } }
+</script>
+</body>
+</html>
