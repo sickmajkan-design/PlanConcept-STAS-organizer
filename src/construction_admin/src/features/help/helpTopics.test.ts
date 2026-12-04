@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'vitest';
 
+import mobileTexts from '../../../../construction_mobile/lib/l10n/app_sr.arb?raw';
 import type { User } from '../../api/types';
+import serverBase from '../../i18n/serverMessages.sr.ts?raw';
 import serverMore from '../../i18n/serverMessages.more.sr.ts?raw';
+import panelTexts from '../../i18n/sr.ts?raw';
+import releaseNotes from '../releaseNotes/releaseNotes.ts?raw';
 import topicsSource from './helpTopics.ts?raw';
 import { helpGroups, helpMatches, helpTopicById, helpTopics, helpTopicsFor } from './helpTopics';
 
@@ -62,27 +66,38 @@ describe('help topics', () => {
 });
 
 /**
- * The platform is in Serbian, ijekavian. These are the forms that give away Croatian or ekavian text; the
- * existing texts have none, and a new one that does fails here instead of reaching the client.
+ * The platform is in Serbian, ijekavian. These are the forms that give away Bosnian, Croatian or ekavian text;
+ * the existing texts have none, and a new one that does fails here instead of reaching the client.
  */
 describe('Serbian text', () => {
   const forbidden: [RegExp, string][] = [
-    [/\btko\b/i, 'tko (ko)'],
-    [/\btjed(an|na|ni|nu)\b/i, 'tjedan (sedmica)'],
+    [/historij/i, 'historija (istorija)'],
+    [/povijest/i, 'povijest (istorija)'],
+    [/\bzadnj/i, 'zadnji (poslednji)'],
+    [/\b(tko|netko|nitko)\b/i, 'tko (ko)'],
+    [/\btjed(an|n)/i, 'tjedan (sedmica)'],
     [/\bposlužitelj/i, 'poslužitelj (server)'],
     [/\bkruh\b/i, 'kruh'],
     [/\bizvješć/i, 'izvješće (izvještaj)'],
     [/\btisuć/i, 'tisuća (hiljada)'],
-    [/\bzdravstven/i, 'zdravstveni (ne mora, ali provjeriti)'],
     [/\bmleko\b|\bvreme\b|\bmesec\b|\blepo\b|\bposle\b|\bdete\b/i, 'ekavski oblik'],
   ];
 
+  const docs = import.meta.glob<string>('../../../../../docs/*.md', { query: '?raw', import: 'default', eager: true });
+
   const files: [string, string][] = [
+    ['serverMessages.sr.ts', serverBase],
     ['serverMessages.more.sr.ts', serverMore],
     ['helpTopics.ts', topicsSource],
+    ['sr.ts', panelTexts],
+    ['releaseNotes.ts', releaseNotes],
+    ['app_sr.arb', mobileTexts],
+    ...Object.entries(docs),
   ];
 
-  it('has no Croatian or ekavian forms in the guides and the server messages', () => {
+  it('has no Bosnian, Croatian or ekavian forms in the texts and docs', () => {
+    expect(Object.keys(docs).length).toBeGreaterThan(20);
+
     const problems: string[] = [];
 
     for (const [file, text] of files) {

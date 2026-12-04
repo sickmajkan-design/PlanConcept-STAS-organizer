@@ -11,7 +11,7 @@ import type { MessageKey } from '../../i18n/en';
  * what changed recently, not a changelog: when a release is added, drop the
  * sections older than the fifth (and their `releaseNotes.*` keys in i18n).
  */
-export const RELEASE_ID = '2026-12-04.99';
+export const RELEASE_ID = '2026-12-04.100';
 
 /** The day of the release, `YYYY-MM-DD`, read from {@link RELEASE_ID}. */
 export const RELEASE_DATE = RELEASE_ID.slice(0, 10);
@@ -25,12 +25,6 @@ export interface ReleaseSection {
 }
 
 export const releaseSections: ReleaseSection[] = [
-  {
-    id: 'server1127',
-    titleKey: 'releaseNotes.server1127.title',
-    itemKeys: ['releaseNotes.server1127.copy'],
-    audience: (user) => user.role === 'SuperAdmin',
-  },
   {
     id: 'defects1128',
     titleKey: 'releaseNotes.defects1128.title',
@@ -53,6 +47,12 @@ export const releaseSections: ReleaseSection[] = [
     id: 'security1204',
     titleKey: 'releaseNotes.security1204.title',
     itemKeys: ['releaseNotes.security1204.history', 'releaseNotes.security1204.notice', 'releaseNotes.security1204.keep'],
+    audience: (user) => user.role === 'SuperAdmin',
+  },
+  {
+    id: 'refusals1204',
+    titleKey: 'releaseNotes.refusals1204.title',
+    itemKeys: ['releaseNotes.refusals1204.branches'],
     audience: (user) => user.role === 'SuperAdmin',
   },
 ];

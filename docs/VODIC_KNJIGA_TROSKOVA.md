@@ -32,9 +32,9 @@ U aplikaciji: izbornik **Knjiga troškova**, stranica **Kako radi** (ista objaš
 
 Naslovni ekran: **ulaz, izlaz i dobit** za izabrani period, s prikazom „od sati do dobiti“, grafikonom po mjesecima i statistikom troškova.
 
-- Period birate dugmadima (npr. *Zadnja 3 mjeseca*) ili ručno **Od** i **Do**. Svi brojači i grafikoni prate izabrani period; klik na mjesec u grafikonu bira baš taj mjesec.
+- Period birate dugmadima (npr. *Poslednja 3 mjeseca*) ili ručno **Od** i **Do**. Svi brojači i grafikoni prate izabrani period; klik na mjesec u grafikonu bira baš taj mjesec.
 - **Tok novca u narednim danima:** redoslijed očekivanih uplata i isplata. Pokazuje kad plata radnika izlazi prije naplate klijenta i da li stanje pada ispod nule. Upišite koliko imate na računu i vidite najnižu tačku.
-- **Procjena sljedećeg mjeseca:** predviđa ulaz, izlaz i dobit iz prosjeka zadnja tri zaključana mjeseca. Sate možete mijenjati: „Šta ako u novembru radimo 3.500 sati?“
+- **Procjena sljedećeg mjeseca:** predviđa ulaz, izlaz i dobit iz prosjeka poslednja tri zaključana mjeseca. Sate možete mijenjati: „Šta ako u novembru radimo 3.500 sati?“
 
 ---
 

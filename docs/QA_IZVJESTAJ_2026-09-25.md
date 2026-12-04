@@ -50,7 +50,7 @@ Ozbiljnost: Kritična = korisnik ne može obaviti osnovni posao ili se gube poda
 | OPEN-02 | Niska | Donja navigacija za Predradnika (5 kartica): „Radno vrijeme“ se lomi u dva reda, a „Obavještenja“ dodiruje ivicu | Skratiti oznake |
 | OPEN-03 | Niska | Svi korisnici vide poruku „Slanje push obavještenja nije podešeno u ovoj verziji“ | Nestaje kad se podesi Firebase |
 | OPEN-04 | Niska | Greške servera (npr. „Invalid email or password.“) su na engleskom u srpskoj aplikaciji | Poznato ograničenje: API nije lokalizovan |
-| OPEN-05 | Niska | Na listi odsustva dugme „Zatraži odsustvo“ prekriva zadnju karticu; oznaka „Čeka odgovor“ na vrhu nije jasna | Dodati donji razmak; pojasniti oznaku |
+| OPEN-05 | Niska | Na listi odsustva dugme „Zatraži odsustvo“ prekriva poslednju karticu; oznaka „Čeka odgovor“ na vrhu nije jasna | Dodati donji razmak; pojasniti oznaku |
 | OPEN-06 | Niska | Tekst „Nisi tražio nijedno odsustvo“ je u muškom rodu za sve korisnike | Rodno neutralna formulacija |
 | OPEN-07 | ~~Info~~ | ~~Radnik može čitati postavke firme (PDV/porezni broj, telefon, e-pošta…)~~ | **Ispravljeno po odluci vlasnika:** samo poslovođa i iznad; radnik je odbijen na svim ostalim provjerenim `{id}` i listama, osim vlastitog rasporeda i oglasne ploče. Javni naziv i logo ostaju |
 | OPEN-08 | Info | Moguća je smjena od nula minuta (prijava pa odmah odjava) | Razmotriti minimalno trajanje |

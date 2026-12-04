@@ -12,7 +12,7 @@ Direktor u 10 sekundi treba da odgovori na tri pitanja:
 2. **Da li zarađujemo** — prihod minus rashod, ukupno i po projektu?
 3. **Kako se to kreće** — dnevno, sedmično, mjesečno, ili za period koji sam izabere.
 
-Danas imamo dva widgeta (`CompanyKpi` sa troškom tekućeg mjeseca i `CostTrend` sa zadnjih 6 mjeseci). Oba su **fiksna**: period se ne bira, prihoda nema, projekti se ne razdvajaju.
+Danas imamo dva widgeta (`CompanyKpi` sa troškom tekućeg mjeseca i `CostTrend` sa poslednjih 6 mjeseci). Oba su **fiksna**: period se ne bira, prihoda nema, projekti se ne razdvajaju.
 
 ## 2. Pojmovi (da svi isto govorimo)
 

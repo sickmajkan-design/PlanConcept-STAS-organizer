@@ -19,7 +19,7 @@ Interaktivna maketa (izmišljeni podaci): [mockups/obracun-mjeseca.html](mockups
 ### Faza 2 (urađeno lokalno)
 
 - **Sati iz radnog vremena po sedmici.** Kolone sedmica se zovu po kalendarskim sedmicama mjeseca (KW36…KW40) i pune se iz **odobrenih** unosa radnog vremena radnika, i to samo na gradilištu te sekcije (radnik podijeljen na dva gradilišta u svakoj sekciji pokazuje svoj dio). Šest kolona sedmica, jer mjesec može dotaknuti šest sedmica; neiskorištena je prazna.
-- **Cijena rada iz sistema:** važeća satnica radnika na zadnji dan mjeseca (iz cijena rada).
+- **Cijena rada iz sistema:** važeća satnica radnika na poslednji dan mjeseca (iz cijena rada).
 - **Ručni upis preko automatske vrijednosti** je ručna korekcija (označena), ali se prijavljuje u "Za provjeru" samo ako se **razlikuje** od radnog vremena; sati upisani za nekoga čije je radno vrijeme prazno ništa ne dovode u pitanje. Za redove bez radnika (kooperanti, kancelarija) upis je običan unos, ne korekcija.
 - **Nova provjera:** sati poslani ali neodobreni (ne računaju se, lako se zaborave).
 - **Kopiranje mjeseca** sada prenosi cijene radnika, cijene za klijenta, doprinose i regres (isto su i sljedeći mjesec), prevezuje kolone sedmica na sedmice novog mjeseca i preimenuje ih; sati i ostali iznosi kreću prazni.

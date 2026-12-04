@@ -2,6 +2,8 @@ import { employeesApi } from '../../api/employees';
 import { useQuery } from '@tanstack/react-query';
 
 import { branchesApi } from '../../api/branches';
+import { canViewDirectory } from '../../auth/authHelpers';
+import { useAuth } from '../../auth/useAuth';
 import { rasterizeSvg } from './rasterizeSvg';
 import type { BranchInput } from '../../api/types';
 import { createResourceKeys, useResourceMutation } from '../resourceQueries';
@@ -10,6 +12,8 @@ export const branchKeys = createResourceKeys<never>('branches');
 
 /** All business units. Cached for a minute: they change rarely and every list screen's filter reads them. */
 export function useBranchesQuery(enabled = true) {
+  const { user } = useAuth();
+
   return useQuery({
     queryKey: branchKeys.all,
     // Always a list: a screen under test, or a proxy answering with something else, must not take a form down.
@@ -18,7 +22,8 @@ export function useBranchesQuery(enabled = true) {
       return Array.isArray(branches) ? branches : [];
     },
     staleTime: 60_000,
-    enabled,
+    // Asking without the right is recorded by the server as an attempt at something forbidden.
+    enabled: enabled && canViewDirectory(user),
   });
 }
 

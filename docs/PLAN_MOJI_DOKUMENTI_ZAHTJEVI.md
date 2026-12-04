@@ -34,7 +34,7 @@ pošalje iz aplikacije (kamera / galerija / datoteka) bez ikakvog drugog dodira 
 | # | Odluka | Preporuka |
 |---|---|---|
 | D1 | Što radnik vidi? | Samo dokumente označene "Podijeljeno s radnikom". Novi stupac `SharedWithEmployee`, **default false**, postojeći ostaju nevidljivi dok uprava ne podijeli (jedna akcija "Podijeli sve ugovore/…"). Privacy by default. |
-| D2 | Tko može tražiti dokument? | Admin i Super Admin (Foreman danas ne smije ni čitati dokumente zaposlenika). Voditelj projekta/predradnik: kasnije, ako kupac traži. |
+| D2 | Ko može tražiti dokument? | Admin i Super Admin (Foreman danas ne smije ni čitati dokumente zaposlenika). Voditelj projekta/predradnik: kasnije, ako kupac traži. |
 | D3 | Treba li pregled nakon slanja? | Da: statusi Otvoren → Poslan → Prihvaćen / Vraćen (s razlogom). Slika doktorskog nalaza koja je mutna mora imati put natrag. |
 | D4 | Može li radnik poslati dokument bez zahtjeva? | Ne u fazi 1. Faza 3 opcionalno ("Pošalji upravi"), uz isti uski put. |
 | D5 | Što vidi radnik od dokumenata vezanih uz plaću (`EmployeeRate`, `FinanceEntry`)? | Ništa u fazi 1 (drugi owner type, drugi sloj osjetljivosti). Odluka s kupcem. |
@@ -108,7 +108,7 @@ Uprava:
 **Osjetljivi podaci (GDPR čl. 9 — zdravstveni podaci)**
 - S10. Ljekarski nalaz = posebna kategorija. Dodati u `docs/PRIVACY.md` i DPIA listu (MUST-DO prije LIVE
   već postoji u `security-hardening`). Pravna osnova: zakonska obveza poslodavca (medicina rada) — potvrditi s kupcem.
-- S11. Audit log: tko je i kada otvorio dokument kategorije `MedicalCheck` (postoji `Features/Audit`).
+- S11. Audit log: ko je i kada otvorio dokument kategorije `MedicalCheck` (postoji `Features/Audit`).
 - S12. Push/e-mail tekst bez vrste dokumenta (D6). Polje `Note` ima upozorenje "ne upisuj zdravstvene detalje".
 - S13. Mobilno: preuzeti bajtovi idu u privremenu mapu aplikacije, brišu se pri zatvaranju previewa i
   pri odjavi; na Androidu `FLAG_SECURE` na previewu medicinskih dokumenata (spriječiti screenshot) — odluka s kupcem.
@@ -119,7 +119,7 @@ Uprava:
 **Zlouporaba**
 - S16. Uprava ne smije zahtjevima spamati: max N otvorenih po radniku (npr. 5), duplikat istog
   (radnik+kategorija+Open) se odbija.
-- S17. Sve akcije uprave nad zahtjevom idu u audit (tko je zatražio/vratio/prihvatio).
+- S17. Sve akcije uprave nad zahtjevom idu u audit (ko je zatražio/vratio/prihvatio).
 
 ## 7. Tokovi (flows)
 
@@ -188,7 +188,7 @@ Načelo: **svaka promjena statusa zahtjeva = jedan događaj** koji u istoj trans
 status, (b) upisuje zapis u istoriju zahtjeva, (c) kreira `Notification` za drugu stranu i šalje push.
 Nema stanja bez obavijesti i nema obavijesti bez stanja.
 
-| Akcija | Tko je radi | Obavijest prima | Što vidi druga strana odmah |
+| Akcija | Ko je radi | Obavijest prima | Što vidi druga strana odmah |
 |---|---|---|---|
 | Uprava kreira zahtjev | Uprava | **Radnik** (push + in-app): "Uprava ti je poslala zahtjev za dokument" | Kartica zahtjeva "Otvoren" s rokom i napomenom |
 | Radnik pošalje dokument | Radnik | **Uprava** (zahtjevatelj + ostali admini s pravom): "Marko H. je poslao dokument" | Zahtjev "Poslano — čeka provjeru", dokument za preview |
@@ -202,7 +202,7 @@ Nema stanja bez obavijesti i nema obavijesti bez stanja.
 ("Zahtjev vraćen radniku — razlog poslan") + red u tablici odmah dobiva novi status bez ručnog osvježavanja
 (optimistično ažuriranje, pa usklađivanje s odgovorom servera; kod greške vraća staro i prikazuje poruku).
 Uprava ne dobiva push za vlastitu akciju, nego **potvrdu u UI-u** — a druga uprava (kolega) dobiva obavijest
-da je netko već obradio, da dvoje ne rade isti posao (status "Obrađuje X" nije potreban; dovoljno je da
+da je neko već obradio, da dvoje ne rade isti posao (status "Obrađuje X" nije potreban; dovoljno je da
 drugi vidi novi status, a drugi klik na zastarjelo stanje daje 409 "Već obrađeno").
 
 **Kako je to "odmah" bez WebSocket-a:** u kodu nema realtime kanala, postoji FCM push + spremljena obavijest.
@@ -238,7 +238,7 @@ Ljekarski pregled
 - *Infrastruktura postoji:* `IEmailSender` (SMTP) i `Outbox` (pouzdana isporuka s ponavljanjem) — nema novog servisa.
 - *Opt-in po korisniku:* postavka "Obavijesti o dokumentima e-mailom" (default **isključeno**); radnik je
   uključuje u profilu, uprava također. Uz to uprava pri kreiranju zahtjeva može označiti
-  "Pošalji i e-mailom" za radnika koji ne koristi push — tada se radnikov pristanak bilježi (tko/kada).
+  "Pošalji i e-mailom" za radnika koji ne koristi push — tada se radnikov pristanak bilježi (ko/kada).
 - *Što se šalje:* samo generička poruka + poveznica: "Imaš novi zahtjev za dokument. Otvori aplikaciju."
   **Nikad** vrsta dokumenta, razlog vraćanja ni privitak (e-mail nije siguran kanal, S12).
   Poveznica vodi na prijavu pa na zahtjev (deep link, bez tokena u URL-u).
@@ -282,7 +282,7 @@ dalje ima pravo pregleda (uloga se ponovno provjerava pri slanju).
   e-mail radniku bez aplikacije, predlošci zahtjeva ("Standardni paket novog radnika"), Foreman kao zahtjevatelj.
 
 Svaka priča ide po utvrđenoj metodi: implement → test → `npx tsc -b` → push + deploy →
-FirstUseHint + release note (RELEASE_ID, zadnjih 5).
+FirstUseHint + release note (RELEASE_ID, poslednjih 5).
 
 ## 9. Plan istraživanja (kratak, pokriva /design:user-research)
 
@@ -294,11 +294,11 @@ Pretpostavke za provjeriti:
 3. Danas se dokumenti traže usmeno/WhatsApp-om i gube; uprava ne zna što fali.
 4. Što uprava mora vidjeti da bi povjerovala da je dokument "u redu".
 
-Pitanja radnicima: Kad ste zadnji put morali poslati dokument poslodavcu? Kako? Što je bilo teško?
+Pitanja radnicima: Kad ste poslednji put morali poslati dokument poslodavcu? Kako? Što je bilo teško?
 Gdje držite svoje dokumente? Biste li htjeli vidjeti svoj ugovor/certifikate na mobitelu? Što vas brine
-(tko vidi, zdravlje)? Pokažite kako biste poslali sliku nalaza (promatrati, ne objašnjavati).
-Pitanja upravi: Kako danas pratite što fali? Tko i koliko često traži? Što se desi kad nalaz ne valja?
-Koji su dokumenti obavezni po zakonu i tko je odgovoran?
+(ko vidi, zdravlje)? Pokažite kako biste poslali sliku nalaza (promatrati, ne objašnjavati).
+Pitanja upravi: Kako danas pratite što fali? Ko i koliko često traži? Što se desi kad nalaz ne valja?
+Koji su dokumenti obavezni po zakonu i ko je odgovoran?
 
 Mjera uspjeha: ≥80% zahtjeva ispunjeno u roku bez ručnog podsjećanja; medijan vremena
 zahtjev→prihvaćeno < 3 dana; 0 sigurnosnih incidenata (IDOR testovi zeleni).
@@ -306,10 +306,10 @@ zahtjev→prihvaćeno < 3 dana; 0 sigurnosnih incidenata (IDOR testovi zeleni).
 ## 10. Otvorena pitanja za kupca (Darijo)
 
 1. Smije li radnik vidjeti sve svoje dokumente, ili samo ono što uprava podijeli? (D1)
-2. Tko u upravi treba moći tražiti dokumente? Predradnici? (D2)
+2. Ko u upravi treba moći tražiti dokumente? Predradnici? (D2)
 3. Treba li provjera (prihvati/vrati) ili je dovoljno "poslano"? (D3)
 4. Plaćeni dokumenti (platne liste, ugovor o plaći) — da ili ne u aplikaciji radnika? (D5)
-5. Zdravstveni nalazi: tko ih smije vidjeti uz upravu? Treba li zabrana screenshota? Koliko ih čuvati?
+5. Zdravstveni nalazi: ko ih smije vidjeti uz upravu? Treba li zabrana screenshota? Koliko ih čuvati?
 6. Hoće li svi radnici imati račun u aplikaciji, ili dio radi samo preko papira?
 7. Na kojem jeziku radnici rade (HR/BS/RO/…)? Treba li lokalizacija zahtjeva?
 

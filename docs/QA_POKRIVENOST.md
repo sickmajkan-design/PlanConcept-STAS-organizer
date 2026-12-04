@@ -75,7 +75,7 @@ Format: Vitest / E2E. Prikazani su samo grupisani ekrani. 83 putanje ukupno, od 
 | Odsustva | lista | ✗ | telefon (1) | ◐ |
 | Smještaj | lista, forma, uvoz | ✗ | ✗ | ✗ |
 | Raspored | `/schedule` | ✗ | telefon (1) | ◐ |
-| Narudžbe artikala, povrati, računi, tjedni izvještaji | po jedna stranica | ✅ (po 1) | povrati, računi | ◐ |
+| Narudžbe artikala, povrati, računi, sedmični izvještaji | po jedna stranica | ✅ (po 1) | povrati, računi | ◐ |
 | Knjiga troškova | 9 ekrana (pregled, unosi, kategorije, potraživanja, isplate, ponavljajući, uvoz, obračun, vodič) | ✗ | ✅ (1-6 spec. po ekranu) | ◐ (nema Vitest, E2E dobar) |
 | Troškovi | 12 ekrana (zalihe, vozila, alati, opšti, smještaj, gorivo, DKV, cijene, praznici, finans. unosi, Costs, prihodi) | ✗ | zalihe | ✗ |
 | Knjigovodstvo | Ledgers | ✗ | ✅ (2) | ◐ |
