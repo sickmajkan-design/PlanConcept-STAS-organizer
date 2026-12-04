@@ -24,7 +24,7 @@ namespace Construction.Domain.Entities;
 /// holiday) is still just a row here, scoped to whichever country's crew it
 /// applies to.
 /// </remarks>
-public class PublicHoliday : BaseEntity
+public class PublicHoliday : BaseEntity, IAuditable
 {
     public DateOnly Date { get; set; }
 

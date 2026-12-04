@@ -44,7 +44,7 @@ public class GetToolByIdQueryHandler : IRequestHandler<GetToolByIdQuery, ToolDto
             && (tool.AssignedProjectId is not { } projectId || !ownProjects.Contains(projectId))
             && tool.AssignedEmployeeId != _currentUserService.EmployeeId)
         {
-            throw new NotFoundException(nameof(Tool), request.Id);
+            throw new HiddenRecordException(nameof(Tool), request.Id);
         }
 
         return tool;

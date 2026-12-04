@@ -34,7 +34,7 @@ public class GetActivityQueryValidator : AbstractValidator<GetActivityQuery>
 public record ActivityPersonDto(
     Guid UserId, string Name, string Email, UserRole Role, DateTime? LastLoginAt, int Changes, int Denied);
 
-/// <summary><see cref="Kind"/> is Login, Change, Viewed or Denied.</summary>
+/// <summary><see cref="Kind"/> is Login, Change, Viewed, Export or Denied.</summary>
 public record ActivityEventDto(
     DateTime OccurredAt, Guid UserId, string Name, string Kind,
     string? Action = null, string? Entity = null, string? Subject = null, IReadOnlyList<string>? Fields = null,
@@ -126,7 +126,7 @@ public class GetActivityQueryHandler : IRequestHandler<GetActivityQuery, Activit
         var denied = _context.DeniedRequests.AsNoTracking().Where(d => d.OccurredAt >= from && d.OccurredAt <= to);
 
         var changeCounts = await audit
-            .Where(a => a.Action != AuditAction.Viewed && inRole.Contains(a.UserId!.Value))
+            .Where(a => a.Action != AuditAction.Viewed && a.Action != AuditAction.Exported && inRole.Contains(a.UserId!.Value))
             .GroupBy(a => a.UserId!.Value)
             .Select(g => new { g.Key, Count = g.Count() })
             .ToDictionaryAsync(x => x.Key, x => x.Count, cancellationToken);
@@ -141,7 +141,7 @@ public class GetActivityQueryHandler : IRequestHandler<GetActivityQuery, Activit
             .Select(g => new { g.Key, Count = g.Count() })
             .ToDictionaryAsync(x => x.Key, x => x.Count, cancellationToken);
         var viewers = await audit
-            .Where(a => a.Action == AuditAction.Viewed && inRole.Contains(a.UserId!.Value))
+            .Where(a => (a.Action == AuditAction.Viewed || a.Action == AuditAction.Exported) && inRole.Contains(a.UserId!.Value))
             .Select(a => a.UserId!.Value)
             .Distinct()
             .ToListAsync(cancellationToken);
@@ -184,8 +184,9 @@ public class GetActivityQueryHandler : IRequestHandler<GetActivityQuery, Activit
         var log = entries
             .Select(e => new ActivityEventDto(
                 e.OccurredAt, e.UserId, NameOf(e.UserId),
-                e.Action == AuditAction.Viewed ? "Viewed" : "Change",
-                e.Action.ToString(), e.EntityName, subjects.GetValueOrDefault(e.EntityId),
+                e.Action switch { AuditAction.Viewed => "Viewed", AuditAction.Exported => "Export", _ => "Change" },
+                e.Action.ToString(), e.EntityName,
+                e.Action == AuditAction.Exported ? FileOf(e.ChangesJson) : subjects.GetValueOrDefault(e.EntityId),
                 e.Action == AuditAction.Updated ? FieldsOf(e.ChangesJson) : null))
             .Concat(signIns.Select(s => new ActivityEventDto(
                 s.StartedAt, s.UserId, NameOf(s.UserId), "Login",
@@ -274,6 +275,12 @@ public class GetActivityQueryHandler : IRequestHandler<GetActivityQuery, Activit
             .Select(x => (x.Id, $"{x.Name} → {x.Project}")));
 
         return names;
+    }
+
+    private static string? FileOf(string json)
+    {
+        using var document = JsonDocument.Parse(json);
+        return document.RootElement.TryGetProperty("File", out var file) ? file.GetProperty("to").GetString() : null;
     }
 
     /// <summary>The names of the changed fields; the values stay in the audit trail.</summary>

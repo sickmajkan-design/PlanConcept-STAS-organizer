@@ -6,7 +6,7 @@ using Construction.Domain.Entities;
 namespace Construction.API.Middleware;
 
 /// <summary>
-/// Records every refusal (403) of a signed-in account, whether the policy said no or a handler did.
+/// Records every refusal of a signed-in account: a 403 from a policy or a handler, and a record hidden behind "not found".
 /// </summary>
 public partial class DeniedRequestMiddleware
 {
@@ -30,7 +30,7 @@ public partial class DeniedRequestMiddleware
         {
             await _next(context);
         }
-        catch (ForbiddenAccessException)
+        catch (Exception exception) when (exception is ForbiddenAccessException or HiddenRecordException)
         {
             await RecordAsync(context, currentUser, clock);
             throw;

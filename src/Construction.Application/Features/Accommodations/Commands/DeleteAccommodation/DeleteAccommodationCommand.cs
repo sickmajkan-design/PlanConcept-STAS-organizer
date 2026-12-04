@@ -1,6 +1,8 @@
 using Construction.Application.Common.Exceptions;
 using Construction.Application.Common.Interfaces;
+using Construction.Application.Features.Audit;
 using Construction.Domain.Entities;
+using Construction.Domain.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -13,9 +15,14 @@ public class DeleteAccommodationCommandHandler : IRequestHandler<DeleteAccommoda
 {
     private readonly IApplicationDbContext _context;
 
-    public DeleteAccommodationCommandHandler(IApplicationDbContext context)
+    private readonly ICurrentUserService _currentUser;
+    private readonly IDateTimeProvider _clock;
+
+    public DeleteAccommodationCommandHandler(IApplicationDbContext context, ICurrentUserService currentUser, IDateTimeProvider clock)
     {
         _context = context;
+        _currentUser = currentUser;
+        _clock = clock;
     }
 
     public async Task Handle(DeleteAccommodationCommand request, CancellationToken cancellationToken)
@@ -28,6 +35,16 @@ public class DeleteAccommodationCommandHandler : IRequestHandler<DeleteAccommoda
         // "one place at a time" rule would still count them and block the same
         // person from being housed anywhere else. The stays are not kept for
         // history; the rate history and the deletion itself are.
+        var stays = await _context.AccommodationStays.AsNoTracking()
+            .Where(s => s.AccommodationId == request.Id)
+            .ToListAsync(cancellationToken);
+
+        foreach (var stay in stays)
+        {
+            AuditNote.Add(_context, _currentUser, _clock, AuditAction.Deleted, nameof(AccommodationStay), stay.Id,
+                ("EmployeeId", stay.EmployeeId.ToString()), ("AccommodationId", stay.AccommodationId.ToString()));
+        }
+
         await _context.AccommodationStays
             .Where(s => s.AccommodationId == request.Id)
             .ExecuteDeleteAsync(cancellationToken);

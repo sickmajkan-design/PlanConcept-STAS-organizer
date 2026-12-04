@@ -103,7 +103,7 @@ public class SiteScopeAbsenceTests : IntegrationTestBase
 
         await AsForeman(s, scope => scope.Send(Leave(s.Crew.Id, AbsenceType.SickLeave, 1, 2)));
 
-        await Assert.ThrowsAsync<NotFoundException>(() =>
+        await Assert.ThrowsAnyAsync<NotFoundException>(() =>
             AsForeman(s, scope => scope.Send(Leave(s.Stranger.Id, AbsenceType.SickLeave, 1, 2))));
     }
 

@@ -62,6 +62,8 @@ public class GetWorkItemByIdQueryHandler : IRequestHandler<GetWorkItemByIdQuery,
         return await query
             .Select(WorkItemMapping.Projection)
             .FirstOrDefaultAsync(cancellationToken)
-            ?? throw new NotFoundException(nameof(WorkItem), request.Id);
+            ?? throw (await _context.WorkItems.AnyAsync(x => x.Id == request.Id, cancellationToken)
+                ? new HiddenRecordException(nameof(WorkItem), request.Id)
+                : new NotFoundException(nameof(WorkItem), request.Id));
     }
 }

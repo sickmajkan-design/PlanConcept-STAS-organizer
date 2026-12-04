@@ -55,6 +55,11 @@ public class GetEmployeeByIdQueryHandler : IRequestHandler<GetEmployeeByIdQuery,
 
         if (employee is null)
         {
+            if (await _context.Employees.AnyAsync(e => e.Id == request.Id, cancellationToken))
+            {
+                throw new HiddenRecordException(nameof(Employee), request.Id);
+            }
+
             throw new NotFoundException(nameof(Employee), request.Id);
         }
 

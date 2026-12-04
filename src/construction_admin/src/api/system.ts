@@ -204,6 +204,8 @@ export interface LoginAttempts {
 }
 
 export type ServerAlertKey =
+  | 'securityDenied'
+  | 'securityRights'
   | 'disk'
   | 'outage'
   | 'backupMissing'

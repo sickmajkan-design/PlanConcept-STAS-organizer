@@ -21,10 +21,12 @@ public static class ServerAlertKeys
     public const string ScannerDown = "scannerDown";
     public const string OutboxAbandoned = "outboxAbandoned";
     public const string Certificate = "certificate";
+    public const string SecurityDenied = "securityDenied";
+    public const string SecurityRights = "securityRights";
 
     /// <summary>In the order the settings are shown.</summary>
     public static readonly string[] All =
-        [Disk, Outage, BackupMissing, BackupOld, ScannerDown, OutboxAbandoned, Certificate, RestoreNotChecked];
+        [SecurityDenied, SecurityRights, Disk, Outage, BackupMissing, BackupOld, ScannerDown, OutboxAbandoned, Certificate, RestoreNotChecked];
 
     /// <summary>
     /// What a kind does before anybody changes it. The restore rehearsal is off: until the first Sunday it has never run,
@@ -32,7 +34,7 @@ public static class ServerAlertKeys
     /// </summary>
     public static (bool Email, bool Push) Default(string key) => key switch
     {
-        Disk or Outage => (true, true),
+        Disk or Outage or SecurityDenied or SecurityRights => (true, true),
         BackupMissing or BackupOld or ScannerDown or Certificate => (true, false),
         OutboxAbandoned => (false, true),
         _ => (false, false),

@@ -1,6 +1,7 @@
 using Construction.API.Authorization;
 using Construction.Application.Features.Exports.Queries;
 using Microsoft.AspNetCore.Authorization;
+using Construction.API.Filters;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Construction.API.Controllers;
@@ -17,6 +18,7 @@ namespace Construction.API.Controllers;
 /// screen would have withheld.
 /// </remarks>
 [Authorize(Policy = Policies.ForemanAndAbove)]
+[RecordsExport]
 public class ExportsController : ApiControllerBase
 {
     /// <summary>The hours, row by row. Refused to workers.</summary>

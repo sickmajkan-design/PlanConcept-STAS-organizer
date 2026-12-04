@@ -13,7 +13,7 @@ namespace Construction.Domain.Entities;
 /// A newer invitation for the same employee replaces any earlier open one, so
 /// there is only ever one link that works per person.
 /// </remarks>
-public class EmployeeInvitation : BaseEntity
+public class EmployeeInvitation : BaseEntity, IAuditable
 {
     public Guid EmployeeId { get; set; }
 

@@ -16,5 +16,8 @@ public enum AuditAction
     /// A document of a sensitive kind was opened by somebody other than the person it is about. Reading
     /// leaves no change to compare, so the entry carries what was opened and how.
     /// </summary>
-    Viewed = 4
+    Viewed = 4,
+
+    /// <summary>A spreadsheet or archive was taken out of the system. The entry says which, and with what filters.</summary>
+    Exported = 5
 }

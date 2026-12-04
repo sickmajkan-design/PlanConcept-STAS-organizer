@@ -132,6 +132,7 @@ export function ActivityPage() {
   const what = (event: ActivityEvent): string => {
     if (event.kind === 'Login') return event.client === 'app' ? t('presence.clientApp') : t('presence.clientWeb');
     if (event.kind === 'Denied') return deniedLabel(t, event.method ?? '', event.route ?? '');
+    if (event.kind === 'Export') return `${enumLabel('auditAction', 'Exported')}: ${event.subject ?? ''}`;
 
     const parts = [enumLabel('auditEntity', event.entity)];
     if (event.subject) parts.push(event.subject);

@@ -48,6 +48,11 @@ public class GetProjectByIdQueryHandler : IRequestHandler<GetProjectByIdQuery, P
                 .Select(ProjectDetailMapping.Projection)
                 .FirstOrDefaultAsync(cancellationToken);
 
+        if (ownProjects is not null && !ownProjects.Contains(request.Id))
+        {
+            throw new HiddenRecordException(nameof(Project), request.Id);
+        }
+
         if (project is null)
         {
             throw new NotFoundException(nameof(Project), request.Id);

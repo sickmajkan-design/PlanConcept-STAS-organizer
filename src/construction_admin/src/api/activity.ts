@@ -14,7 +14,7 @@ export interface ActivityEvent {
   occurredAt: string;
   userId: string;
   name: string;
-  kind: 'Login' | 'Change' | 'Viewed' | 'Denied';
+  kind: 'Login' | 'Change' | 'Viewed' | 'Export' | 'Denied';
   action: string | null;
   entity: string | null;
   subject: string | null;

@@ -82,7 +82,7 @@ public class AttachmentSharingTests : IntegrationTestBase
         Assert.Empty(listed);
 
         // Closed by id as well, and indistinguishable from a file that does not exist.
-        await Assert.ThrowsAsync<NotFoundException>(() => InScope(scope =>
+        await Assert.ThrowsAnyAsync<NotFoundException>(() => InScope(scope =>
         {
             ActAs(scope, worker, employee.Id);
             return scope.Send(new GetAttachmentContentQuery(uploaded.Id));
@@ -134,14 +134,14 @@ public class AttachmentSharingTests : IntegrationTestBase
             await content.Content.DisposeAsync();
         });
 
-        await Assert.ThrowsAsync<NotFoundException>(() => InScope(scope =>
+        await Assert.ThrowsAnyAsync<NotFoundException>(() => InScope(scope =>
         {
             ActAs(scope, worker, employee.Id);
             return scope.Send(new GetAttachmentContentQuery(hidden.Id));
         }));
 
         // A colleague gets neither the shared one nor the list of someone else's card.
-        await Assert.ThrowsAsync<NotFoundException>(() => InScope(scope =>
+        await Assert.ThrowsAnyAsync<NotFoundException>(() => InScope(scope =>
         {
             ActAs(scope, colleagueUser, colleague.Id);
             return scope.Send(new GetAttachmentContentQuery(shared.Id));
@@ -158,7 +158,7 @@ public class AttachmentSharingTests : IntegrationTestBase
         // Taking the sharing back closes it again.
         await ShareAsync(admin, false, shared.Id);
 
-        await Assert.ThrowsAsync<NotFoundException>(() => InScope(scope =>
+        await Assert.ThrowsAnyAsync<NotFoundException>(() => InScope(scope =>
         {
             ActAs(scope, worker, employee.Id);
             return scope.Send(new GetAttachmentContentQuery(shared.Id));
@@ -251,7 +251,7 @@ public class AttachmentSharingTests : IntegrationTestBase
 
         Assert.Equal(policy.Id, Assert.Single(listed).Id);
 
-        await Assert.ThrowsAsync<NotFoundException>(() => InScope(scope =>
+        await Assert.ThrowsAnyAsync<NotFoundException>(() => InScope(scope =>
         {
             ActAs(scope, driver, driverEmployee.Id);
             return scope.Send(new GetAttachmentContentQuery(internalDoc.Id));
@@ -275,7 +275,7 @@ public class AttachmentSharingTests : IntegrationTestBase
             await scope.Db.SaveChangesAsync();
         });
 
-        await Assert.ThrowsAsync<NotFoundException>(() => InScope(scope =>
+        await Assert.ThrowsAnyAsync<NotFoundException>(() => InScope(scope =>
         {
             ActAs(scope, driver, driverEmployee.Id);
             return scope.Send(new GetAttachmentContentQuery(policy.Id));
@@ -318,7 +318,7 @@ public class AttachmentSharingTests : IntegrationTestBase
 
         Assert.False(after);
 
-        await Assert.ThrowsAsync<NotFoundException>(() => ShareAsync(admin, true, Guid.NewGuid()));
+        await Assert.ThrowsAnyAsync<NotFoundException>(() => ShareAsync(admin, true, Guid.NewGuid()));
     }
 
     [Theory]

@@ -125,6 +125,11 @@ public class RequestAbsenceCommandHandler : IRequestHandler<RequestAbsenceComman
 
         if (!employeeExists)
         {
+            if (await _context.Employees.AnyAsync(e => e.Id == employeeId, cancellationToken))
+            {
+                throw new HiddenRecordException(nameof(Employee), employeeId);
+            }
+
             throw new NotFoundException(nameof(Employee), employeeId);
         }
 

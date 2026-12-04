@@ -83,6 +83,7 @@ public class ResetPasswordCommandHandler : IRequestHandler<ResetPasswordCommand>
         }
 
         resetToken.User.PasswordHash = _passwordHasher.Hash(request.NewPassword);
+        resetToken.User.PassChangedAt = utcNow;
 
         // Proving control of the mailbox clears any lockout, so the recovery
         // path still works for someone an attacker has locked out.

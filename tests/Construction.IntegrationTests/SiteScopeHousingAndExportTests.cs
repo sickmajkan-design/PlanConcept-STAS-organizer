@@ -87,7 +87,7 @@ public class SiteScopeHousingAndExportTests : IntegrationTestBase
         Assert.Null(seen.CurrentMonthlyAmount);
         Assert.Null(seen.DepositAmount);
 
-        await Assert.ThrowsAsync<NotFoundException>(() =>
+        await Assert.ThrowsAnyAsync<NotFoundException>(() =>
             AsForeman(s, scope => scope.Send(new GetAccommodationByIdQuery(foreign.Id))));
 
         // The office still sees the amounts.
@@ -106,7 +106,7 @@ public class SiteScopeHousingAndExportTests : IntegrationTestBase
         var s = await SeedAsync();
         var housing = await HousingAsync(s, null);
 
-        await Assert.ThrowsAsync<NotFoundException>(() =>
+        await Assert.ThrowsAnyAsync<NotFoundException>(() =>
             AsForeman(s, scope => scope.Send(new AddAccommodationStayCommand
             {
                 AccommodationId = housing.Id,
@@ -140,9 +140,9 @@ public class SiteScopeHousingAndExportTests : IntegrationTestBase
         var s = await SeedAsync();
         var material = await InScope(scope => TestData.SeedMaterialAsync(scope, 10));
 
-        await Assert.ThrowsAsync<NotFoundException>(() =>
+        await Assert.ThrowsAnyAsync<NotFoundException>(() =>
             AsForeman(s, scope => scope.Send(new Construction.Application.Features.Projects.Commands.UpdateProject.UpdateProjectCommand { Id = s.Other.Id, Name = "x" })));
-        await Assert.ThrowsAsync<NotFoundException>(() =>
+        await Assert.ThrowsAnyAsync<NotFoundException>(() =>
             AsForeman(s, scope => scope.Send(new Construction.Application.Features.Costs.Commands.RecordMaterialMovement.RecordMaterialMovementCommand
             {
                 MaterialId = material.Id,

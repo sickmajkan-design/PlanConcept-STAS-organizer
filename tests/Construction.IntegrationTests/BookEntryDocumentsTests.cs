@@ -135,7 +135,7 @@ public class BookEntryDocumentsTests : IntegrationTestBase
         }));
 
         // The file itself answers as if it were not there.
-        await Assert.ThrowsAsync<NotFoundException>(() => InScope(scope =>
+        await Assert.ThrowsAnyAsync<NotFoundException>(() => InScope(scope =>
         {
             ActAs(scope, outsider);
             return scope.Send(new GetAttachmentContentQuery(attachmentId));

@@ -49,7 +49,7 @@ public class GetEmployeeLastLocationQueryHandler
 
         if (!visible)
         {
-            throw new NotFoundException(nameof(Employee), request.EmployeeId);
+            throw new HiddenRecordException(nameof(Employee), request.EmployeeId);
         }
 
         var location = await _context.LocationRecords

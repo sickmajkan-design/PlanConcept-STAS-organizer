@@ -76,6 +76,7 @@ public class SetUserPasswordCommandHandler : IRequestHandler<SetUserPasswordComm
         var utcNow = _dateTimeProvider.UtcNow;
 
         user.PasswordHash = _passwordHasher.Hash(request.NewPassword);
+        user.PassChangedAt = utcNow;
 
         // A password the holder did not choose should not leave older sessions
         // running, and it clears a lockout so they can actually sign in.

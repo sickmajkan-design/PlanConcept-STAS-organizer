@@ -19,4 +19,7 @@ public class DeniedRequest
     public string Route { get; set; } = null!;
 
     public string? IpAddress { get; set; }
+
+    /// <summary>Already part of a notice to the Super Admins.</summary>
+    public bool Alerted { get; set; }
 }

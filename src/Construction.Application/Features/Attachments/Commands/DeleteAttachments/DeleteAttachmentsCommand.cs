@@ -1,5 +1,8 @@
 using Construction.Application.Common.Exceptions;
 using Construction.Application.Common.Interfaces;
+using Construction.Application.Features.Audit;
+using Construction.Domain.Entities;
+using Construction.Domain.Enums;
 using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
@@ -122,6 +125,17 @@ public class DeleteAttachmentsCommandHandler : IRequestHandler<DeleteAttachments
         {
             await _storage.DeleteAsync(document.Key, cancellationToken);
         }
+
+        // Removed by a statement the trail does not see, so each one is written down by hand first.
+        var doomed = removable.Select(d => d.Id).ToHashSet();
+
+        foreach (var row in rows.Where(r => doomed.Contains(r.Id)))
+        {
+            AuditNote.Add(_context, _currentUser, _clock, AuditAction.Deleted, nameof(Attachment), row.Id,
+                ("FileName", row.FileName), ("Category", row.Category.ToString()), ("EmployeeId", row.EmployeeId?.ToString()));
+        }
+
+        await _context.SaveChangesAsync(cancellationToken);
 
         var removed = 0;
 

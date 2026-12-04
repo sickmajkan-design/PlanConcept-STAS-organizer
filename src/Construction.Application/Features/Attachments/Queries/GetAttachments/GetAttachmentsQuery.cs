@@ -93,7 +93,7 @@ public class GetAttachmentsQueryHandler
         if (!await AttachmentSiteScope.AllowsOwnerAsync(
                 _context, ownSites, _currentUserService.EmployeeId, request.OwnerType, request.OwnerId, cancellationToken))
         {
-            throw new NotFoundException(request.OwnerType.ToString(), request.OwnerId);
+            throw new HiddenRecordException(request.OwnerType.ToString(), request.OwnerId);
         }
 
         // The documents of the book are behind its own grant, on top of the role.

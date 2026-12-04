@@ -8,7 +8,7 @@ namespace Construction.Domain.Entities;
 /// of the existing exports on a schedule and mail the result, instead of
 /// someone having to remember to click Export.
 /// </summary>
-public class ScheduledReportSubscription : BaseEntity
+public class ScheduledReportSubscription : BaseEntity, IAuditable
 {
     public Guid CreatedByUserId { get; set; }
 
@@ -43,5 +43,6 @@ public class ScheduledReportSubscription : BaseEntity
     /// success or failure, so a broken subscription is retried on its next
     /// occurrence rather than every sweep forever.
     /// </summary>
+    [NotAudited]
     public DateTime NextRunAtUtc { get; set; }
 }

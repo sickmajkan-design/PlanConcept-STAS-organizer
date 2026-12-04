@@ -31,6 +31,7 @@ public class BookController : ApiControllerBase
 
     /// <summary>The filtered book as a spreadsheet for the accountant.</summary>
     [HttpGet("entries/export")]
+    [RecordsExport]
     [ProducesResponseType(typeof(FileContentResult), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> Export(
@@ -44,6 +45,7 @@ public class BookController : ApiControllerBase
 
     /// <summary>The filtered book as one ZIP: the spreadsheet and the documents filed on its lines.</summary>
     [HttpGet("entries/package")]
+    [RecordsExport]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> Package(

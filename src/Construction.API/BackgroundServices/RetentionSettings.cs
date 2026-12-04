@@ -57,21 +57,21 @@ public class RetentionSettings
     /// Days a sign-in session (who signed in when, from where) is kept. Zero or
     /// less keeps them forever.
     /// </summary>
-    public int UserSessionDays { get; set; } = 30;
+    public int UserSessionDays { get; set; } = 365;
 
     /// <summary><see cref="UserSessionDays"/> as a period, or null for "keep everything".</summary>
     public TimeSpan? UserSessionRetention =>
         UserSessionDays > 0 ? TimeSpan.FromDays(UserSessionDays) : null;
 
     /// <summary>Days a refused sign-in attempt is kept. Zero or less keeps them forever.</summary>
-    public int FailedLoginDays { get; set; } = 30;
+    public int FailedLoginDays { get; set; } = 365;
 
     /// <summary><see cref="FailedLoginDays"/> as a period, or null for "keep everything".</summary>
     public TimeSpan? FailedLoginRetention =>
         FailedLoginDays > 0 ? TimeSpan.FromDays(FailedLoginDays) : null;
 
     /// <summary>Days a refused request is kept. Zero or less keeps them forever.</summary>
-    public int DeniedRequestDays { get; set; } = 90;
+    public int DeniedRequestDays { get; set; } = 365;
 
     /// <summary><see cref="DeniedRequestDays"/> as a period, or null for "keep everything".</summary>
     public TimeSpan? DeniedRequestRetention =>

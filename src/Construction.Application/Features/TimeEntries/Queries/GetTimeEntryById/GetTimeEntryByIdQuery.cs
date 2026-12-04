@@ -53,6 +53,8 @@ public class GetTimeEntryByIdQueryHandler : IRequestHandler<GetTimeEntryByIdQuer
         return await query
             .Select(TimeEntryMapping.Projection)
             .FirstOrDefaultAsync(cancellationToken)
-            ?? throw new NotFoundException(nameof(TimeEntry), request.Id);
+            ?? throw (await _context.TimeEntries.AnyAsync(x => x.Id == request.Id, cancellationToken)
+                ? new HiddenRecordException(nameof(TimeEntry), request.Id)
+                : new NotFoundException(nameof(TimeEntry), request.Id));
     }
 }

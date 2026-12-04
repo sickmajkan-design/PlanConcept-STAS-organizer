@@ -19,6 +19,7 @@ using Construction.Application.Features.Ledgers.Queries.GetLedgerUnlinkedRows;
 using Construction.Application.Features.Ledgers.Queries.GetLedgers;
 using Construction.Application.Features.Ledgers.Queries.GetLedgerSummary;
 using Microsoft.AspNetCore.Authorization;
+using Construction.API.Filters;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Construction.API.Controllers;
@@ -83,6 +84,7 @@ public class LedgersController : ApiControllerBase
 
     /// <summary>The month as a spreadsheet, section by section, with totals and the summary on a second sheet.</summary>
     [HttpGet("{id:guid}/export")]
+    [RecordsExport]
     [Produces("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]

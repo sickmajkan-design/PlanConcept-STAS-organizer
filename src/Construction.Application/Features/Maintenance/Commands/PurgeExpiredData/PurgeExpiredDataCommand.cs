@@ -126,7 +126,7 @@ public record PurgeExpiredDataCommand : IRequest<PurgeResult>
     /// How long a sign-in session (who signed in when, from where) is kept.
     /// Null keeps them forever.
     /// </summary>
-    public TimeSpan? UserSessionRetention { get; init; } = TimeSpan.FromDays(30);
+    public TimeSpan? UserSessionRetention { get; init; } = TimeSpan.FromDays(365);
 
     /// <summary>
     /// How long the record of a sent announcement (what was said, to whom, who read it) is kept. The inbox rows of the
@@ -135,10 +135,10 @@ public record PurgeExpiredDataCommand : IRequest<PurgeResult>
     public TimeSpan? BroadcastRetention { get; init; } = TimeSpan.FromDays(365);
 
     /// <summary>How long a refused sign-in attempt is kept. Null keeps them forever.</summary>
-    public TimeSpan? FailedLoginRetention { get; init; } = TimeSpan.FromDays(30);
+    public TimeSpan? FailedLoginRetention { get; init; } = TimeSpan.FromDays(365);
 
     /// <summary>How long a refused request (403) is kept. Null keeps them forever.</summary>
-    public TimeSpan? DeniedRequestRetention { get; init; } = TimeSpan.FromDays(90);
+    public TimeSpan? DeniedRequestRetention { get; init; } = TimeSpan.FromDays(365);
 
     /// <summary>
     /// How long a shift's clock-in and clock-out coordinates are kept. Null —

@@ -77,7 +77,7 @@ public class GetLocationHistoryQueryHandler
 
         if (!visible)
         {
-            throw new NotFoundException(nameof(Employee), request.EmployeeId);
+            throw new HiddenRecordException(nameof(Employee), request.EmployeeId);
         }
 
         var query = _context.LocationRecords

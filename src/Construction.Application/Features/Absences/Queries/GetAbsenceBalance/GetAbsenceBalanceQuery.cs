@@ -72,7 +72,9 @@ public class GetAbsenceBalanceQueryHandler : IRequestHandler<GetAbsenceBalanceQu
                     || e.ProjectAssignments.Any(pa => own.Contains(pa.ProjectId) && (pa.EndDate == null || pa.EndDate > today))))
             .Select(e => new { e.AnnualLeaveDaysAllowance, e.EmploymentDate })
             .FirstOrDefaultAsync(cancellationToken)
-            ?? throw new NotFoundException(nameof(Employee), employeeId);
+            ?? throw (await _context.Employees.AnyAsync(e => e.Id == employeeId, cancellationToken)
+                ? new HiddenRecordException(nameof(Employee), employeeId)
+                : new NotFoundException(nameof(Employee), employeeId));
 
         var firstYear = Math.Max(employee.EmploymentDate.Year, year - LeaveCalculator.MaxCarryYears);
         firstYear = Math.Min(firstYear, year);

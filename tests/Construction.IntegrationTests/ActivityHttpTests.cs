@@ -55,6 +55,30 @@ public class ActivityHttpTests
     }
 
     [Fact]
+    public async Task A_record_hidden_behind_not_found_is_still_recorded()
+    {
+        var foreman = _api.UserIds[UserRole.Foreman];
+        var before = await RefusalsAsync(foreman, "projects/{id:guid}");
+
+        Assert.Equal(HttpStatusCode.NotFound, (await _api.ClientAs(UserRole.Foreman).GetAsync($"/api/v1/projects/{Guid.NewGuid()}")).StatusCode);
+
+        Assert.Equal(before + 1, await RefusalsAsync(foreman, "projects/{id:guid}"));
+    }
+
+    [Fact]
+    public async Task Taking_a_spreadsheet_out_is_recorded()
+    {
+        var owner = _api.UserIds[UserRole.SuperAdmin];
+        Task<int> ExportsAsync() => _api.InScope(db => db.AuditEntries.CountAsync(a => a.UserId == owner && a.Action == AuditAction.Exported));
+        var before = await ExportsAsync();
+
+        var response = await _api.ClientAs(UserRole.SuperAdmin).GetAsync("/api/v1/exports/employees");
+        Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync());
+
+        Assert.Equal(before + 1, await ExportsAsync());
+    }
+
+    [Fact]
     public async Task A_request_that_is_allowed_or_not_signed_in_is_not_recorded()
     {
         var total = await _api.InScope(db => db.DeniedRequests.CountAsync());

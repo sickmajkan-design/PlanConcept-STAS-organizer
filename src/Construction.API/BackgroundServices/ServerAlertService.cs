@@ -48,7 +48,9 @@ public class ServerAlertService : BackgroundService
         try
         {
             using var scope = _scopeFactory.CreateScope();
-            var sent = await scope.ServiceProvider.GetRequiredService<ISender>().Send(new SendServerAlertsCommand(), cancellationToken);
+            var sender = scope.ServiceProvider.GetRequiredService<ISender>();
+            var sent = await sender.Send(new SendSecurityAlertsCommand(), cancellationToken)
+                + await sender.Send(new SendServerAlertsCommand(), cancellationToken);
 
             if (sent > 0)
             {

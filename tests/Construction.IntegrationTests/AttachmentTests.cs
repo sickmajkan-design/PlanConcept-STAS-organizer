@@ -130,7 +130,7 @@ public class AttachmentTests : IntegrationTestBase
     {
         var admin = await InScope(scope => TestData.SeedUserAsync(scope, UserRole.Admin));
 
-        await Assert.ThrowsAsync<NotFoundException>(() => InScope(scope =>
+        await Assert.ThrowsAnyAsync<NotFoundException>(() => InScope(scope =>
         {
             ActAs(scope, admin);
             return UploadAsync(scope, AttachmentOwnerType.Employee, Guid.NewGuid());
@@ -146,7 +146,7 @@ public class AttachmentTests : IntegrationTestBase
             ? Directory.GetFiles(Fixture.StorageRoot, "*", SearchOption.AllDirectories).Length
             : 0;
 
-        await Assert.ThrowsAsync<NotFoundException>(() => InScope(scope =>
+        await Assert.ThrowsAnyAsync<NotFoundException>(() => InScope(scope =>
         {
             ActAs(scope, admin);
             return UploadAsync(scope, AttachmentOwnerType.Tool, Guid.NewGuid());
@@ -313,7 +313,7 @@ public class AttachmentTests : IntegrationTestBase
             return UploadAsync(scope, AttachmentOwnerType.Employee, employee.Id);
         });
 
-        await Assert.ThrowsAsync<NotFoundException>(() => InScope(scope =>
+        await Assert.ThrowsAnyAsync<NotFoundException>(() => InScope(scope =>
         {
             ActAs(scope, worker, otherEmployee.Id);
             return scope.Send(new GetAttachmentContentQuery(uploaded.Id));
@@ -709,7 +709,7 @@ public class AttachmentTests : IntegrationTestBase
         var foreman = await InScope(scope =>
             TestData.SeedUserAsync(scope, UserRole.Foreman));
 
-        await Assert.ThrowsAsync<NotFoundException>(() => InScope(scope =>
+        await Assert.ThrowsAnyAsync<NotFoundException>(() => InScope(scope =>
         {
             ActAs(scope, foreman);
             return UploadAsync(scope, AttachmentOwnerType.WorkItem, Guid.NewGuid());

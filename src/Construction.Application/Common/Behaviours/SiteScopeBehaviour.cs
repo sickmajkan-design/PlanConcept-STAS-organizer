@@ -168,7 +168,7 @@ public class SiteScopeBehaviour<TRequest, TResponse> : IPipelineBehavior<TReques
 
                 if (!mine)
                 {
-                    throw new NotFoundException(target.Entity, target.Key);
+                    throw new HiddenRecordException(target.Entity, target.Key);
                 }
             }
         }

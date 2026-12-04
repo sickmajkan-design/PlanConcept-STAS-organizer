@@ -210,7 +210,7 @@ public class DocumentRequestTests : IntegrationTestBase
         Assert.Empty(theirs);
 
         // By id: not found, which does not confirm that the id is real.
-        await Assert.ThrowsAsync<NotFoundException>(() => InScope(scope =>
+        await Assert.ThrowsAnyAsync<NotFoundException>(() => InScope(scope =>
         {
             ActAs(scope, w.OtherWorker, w.Other.Id);
             return scope.Send(new GetDocumentRequestQuery(asked.Id));
@@ -269,7 +269,7 @@ public class DocumentRequestTests : IntegrationTestBase
         Assert.Empty(mine.Documents);
 
         // A colleague cannot open it.
-        await Assert.ThrowsAsync<NotFoundException>(() => InScope(scope =>
+        await Assert.ThrowsAnyAsync<NotFoundException>(() => InScope(scope =>
         {
             ActAs(scope, w.OtherWorker, w.Other.Id);
             return scope.Send(new GetAttachmentContentQuery(file.Id));
@@ -292,14 +292,14 @@ public class DocumentRequestTests : IntegrationTestBase
         var w = await SeedAsync();
         var asked = await AskAsync(w);
 
-        await Assert.ThrowsAsync<NotFoundException>(() => InScope(scope =>
+        await Assert.ThrowsAnyAsync<NotFoundException>(() => InScope(scope =>
         {
             ActAs(scope, w.OtherWorker, w.Other.Id);
             return scope.Send(Answer(asked.Id));
         }));
 
         // The office cannot answer on their behalf either: it is not their request.
-        await Assert.ThrowsAsync<NotFoundException>(() => InScope(scope =>
+        await Assert.ThrowsAnyAsync<NotFoundException>(() => InScope(scope =>
         {
             ActAs(scope, w.Admin);
             return scope.Send(Answer(asked.Id));
@@ -732,7 +732,7 @@ public class DocumentRequestTests : IntegrationTestBase
         });
         Assert.Empty(mine);
 
-        await Assert.ThrowsAsync<NotFoundException>(() => InScope(scope =>
+        await Assert.ThrowsAnyAsync<NotFoundException>(() => InScope(scope =>
         {
             ActAs(scope, w.Admin);
             return scope.Send(new DeleteDocumentRequestCommand(asked.Id));

@@ -133,14 +133,14 @@ public class MaintenanceTests : IntegrationTestBase
     }
 
     [Fact]
-    public async Task A_refused_request_is_kept_for_ninety_days()
+    public async Task A_refused_request_is_kept_for_a_year()
     {
         var user = Guid.NewGuid();
         var now = DateTime.UtcNow;
 
         await InScope(async scope =>
         {
-            foreach (var age in new[] { 91, 89 })
+            foreach (var age in new[] { 366, 364 })
             {
                 scope.Db.DeniedRequests.Add(new Construction.Domain.Entities.DeniedRequest
                 {
@@ -154,7 +154,7 @@ public class MaintenanceTests : IntegrationTestBase
         await InScope(scope => scope.Send(Sweep()));
 
         var left = await InScope(scope => scope.Db.DeniedRequests.Where(d => d.UserId == user).Select(d => d.OccurredAt).ToListAsync());
-        Assert.True(Assert.Single(left) > now.AddDays(-90));
+        Assert.True(Assert.Single(left) > now.AddDays(-365));
     }
 
     [Fact]

@@ -76,9 +76,9 @@ public class SiteWriteScopeTests : IntegrationTestBase
         var foreign = await TimeEntryAsync(s, s.Other.Id);
         var own = await TimeEntryAsync(s, s.Mine.Id);
 
-        await Assert.ThrowsAsync<NotFoundException>(() =>
+        await Assert.ThrowsAnyAsync<NotFoundException>(() =>
             AsForeman(s, async scope => { await scope.Send(new DeleteTimeEntryCommand(foreign)); return 0; }));
-        await Assert.ThrowsAsync<NotFoundException>(() =>
+        await Assert.ThrowsAnyAsync<NotFoundException>(() =>
             AsForeman(s, scope => scope.Send(new GetTimeEntryByIdQuery(foreign))));
 
         Assert.Equal(own, (await AsForeman(s, scope => scope.Send(new GetTimeEntryByIdQuery(own)))).Id);
@@ -100,12 +100,12 @@ public class SiteWriteScopeTests : IntegrationTestBase
             return (m, t, f);
         });
 
-        await Assert.ThrowsAsync<NotFoundException>(() =>
+        await Assert.ThrowsAnyAsync<NotFoundException>(() =>
             AsForeman(s, scope => scope.Send(new AdjustMaterialQuantityCommand { Id = material.Id, Change = -5, Reason = "x" })));
-        await Assert.ThrowsAsync<NotFoundException>(() =>
+        await Assert.ThrowsAnyAsync<NotFoundException>(() =>
             AsForeman(s, scope => scope.Send(new AssignToolToProjectCommand(tool.Id, s.Mine.Id))));
         // Free equipment is nobody's site: a foreman may post it to their own project, but not to another one.
-        await Assert.ThrowsAsync<NotFoundException>(() =>
+        await Assert.ThrowsAnyAsync<NotFoundException>(() =>
             AsForeman(s, scope => scope.Send(new AssignToolToProjectCommand(freeTool.Id, s.Other.Id))));
 
         var posted = await AsForeman(s, scope => scope.Send(new AssignToolToProjectCommand(freeTool.Id, s.Mine.Id)));
@@ -126,7 +126,7 @@ public class SiteWriteScopeTests : IntegrationTestBase
             return (a.Id, b.Id);
         });
 
-        await Assert.ThrowsAsync<NotFoundException>(() =>
+        await Assert.ThrowsAnyAsync<NotFoundException>(() =>
             AsForeman(s, scope => scope.Send(new ChangeWorkItemStatusCommand { Id = foreign, Status = WorkItemStatus.Resolved })));
 
         var changed = await AsForeman(s, scope => scope.Send(new ChangeWorkItemStatusCommand { Id = own, Status = WorkItemStatus.Resolved }));
@@ -159,9 +159,9 @@ public class SiteWriteScopeTests : IntegrationTestBase
         var other = await UploadTo(s.Other.Id);
 
         Assert.Single(await AsForeman(s, scope => scope.Send(new GetAttachmentsQuery { OwnerType = AttachmentOwnerType.Project, OwnerId = s.Mine.Id })));
-        await Assert.ThrowsAsync<NotFoundException>(() =>
+        await Assert.ThrowsAnyAsync<NotFoundException>(() =>
             AsForeman(s, scope => scope.Send(new GetAttachmentsQuery { OwnerType = AttachmentOwnerType.Project, OwnerId = s.Other.Id })));
-        await Assert.ThrowsAsync<NotFoundException>(() =>
+        await Assert.ThrowsAnyAsync<NotFoundException>(() =>
             AsForeman(s, scope => scope.Send(new GetAttachmentContentQuery(other))));
         Assert.NotNull(await AsForeman(s, scope => scope.Send(new GetAttachmentContentQuery(mine))));
     }

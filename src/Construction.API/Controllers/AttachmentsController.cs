@@ -15,6 +15,7 @@ using Construction.Application.Features.Attachments.Queries.GetExpiringDocuments
 using Construction.Application.Features.Attachments.Queries.GetMyDocuments;
 using Construction.Domain.Enums;
 using Microsoft.AspNetCore.Authorization;
+using Construction.API.Filters;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Construction.API.Extensions;
@@ -111,6 +112,7 @@ public class AttachmentsController : ApiControllerBase
     /// for it. Nothing is changed. Each document is read-checked individually.
     /// </remarks>
     [HttpPost("export")]
+    [RecordsExport]
     [Authorize(Policy = Policies.AllEmployees)]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]

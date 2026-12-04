@@ -66,6 +66,7 @@ public class ChangePasswordCommandHandler : IRequestHandler<ChangePasswordComman
         }
 
         user.PasswordHash = _passwordHasher.Hash(request.NewPassword);
+        user.PassChangedAt = _dateTimeProvider.UtcNow;
 
         await RevokeAllActiveTokensAsync(user.Id, cancellationToken);
 

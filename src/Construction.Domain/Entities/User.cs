@@ -14,6 +14,12 @@ public class User : BaseEntity, IAuditable
     [NotAudited]
     public string PasswordHash { get; set; } = null!;
 
+    /// <summary>
+    /// When the password was last set by a person. The hash is never recorded; this is how the audit trail says who set
+    /// whose password. Not named "password...": the trail drops any column that is.
+    /// </summary>
+    public DateTime? PassChangedAt { get; set; }
+
     public UserRole Role { get; set; }
 
     public bool IsActive { get; set; } = true;

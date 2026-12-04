@@ -47,7 +47,7 @@ public class GetVehicleByIdQueryHandler : IRequestHandler<GetVehicleByIdQuery, V
             && (vehicle.AssignedProjectId is not { } projectId || !ownProjects.Contains(projectId))
             && vehicle.AssignedEmployeeId != _currentUserService.EmployeeId)
         {
-            throw new NotFoundException(nameof(Vehicle), request.Id);
+            throw new HiddenRecordException(nameof(Vehicle), request.Id);
         }
 
         return vehicle;

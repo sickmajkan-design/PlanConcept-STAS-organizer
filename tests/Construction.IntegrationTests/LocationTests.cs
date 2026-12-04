@@ -558,7 +558,7 @@ public class LocationTests : IntegrationTestBase
         var (_, foremanUser) = await SeedForemanOnAsync(mySite.Id);
         var theirs = await SeedCrewMemberOnAsync(otherSite.Id);
 
-        await Assert.ThrowsAsync<NotFoundException>(() => InScope(scope =>
+        await Assert.ThrowsAnyAsync<NotFoundException>(() => InScope(scope =>
         {
             ActAs(scope, foremanUser, foremanUser.EmployeeId);
             return scope.Send(new GetEmployeeLastLocationQuery(theirs.Id));
@@ -576,7 +576,7 @@ public class LocationTests : IntegrationTestBase
         var (_, foremanUser) = await SeedForemanOnAsync(mySite.Id);
         var theirs = await SeedCrewMemberOnAsync(otherSite.Id);
 
-        await Assert.ThrowsAsync<NotFoundException>(() => InScope(scope =>
+        await Assert.ThrowsAnyAsync<NotFoundException>(() => InScope(scope =>
         {
             ActAs(scope, foremanUser, foremanUser.EmployeeId);
             return scope.Send(new GetLocationHistoryQuery { EmployeeId = theirs.Id });
@@ -624,7 +624,7 @@ public class LocationTests : IntegrationTestBase
 
         var crew = await SeedCrewMemberOnAsync(site.Id);
 
-        await Assert.ThrowsAsync<NotFoundException>(() => InScope(scope =>
+        await Assert.ThrowsAnyAsync<NotFoundException>(() => InScope(scope =>
         {
             ActAs(scope, foremanUser, foreman.Id);
             return scope.Send(new GetEmployeeLastLocationQuery(crew.Id));
@@ -849,7 +849,7 @@ public class LocationTests : IntegrationTestBase
     [Fact]
     public async Task Asking_where_a_stranger_is_reports_not_found()
     {
-        await Assert.ThrowsAsync<NotFoundException>(() =>
+        await Assert.ThrowsAnyAsync<NotFoundException>(() =>
             InScope(scope =>
             {
                 AsOffice(scope);
@@ -865,7 +865,7 @@ public class LocationTests : IntegrationTestBase
         // that has not sent anything yet.
         var employee = await InScope(scope => TestData.SeedEmployeeAsync(scope));
 
-        var error = await Assert.ThrowsAsync<NotFoundException>(() =>
+        var error = await Assert.ThrowsAnyAsync<NotFoundException>(() =>
             InScope(scope =>
             {
                 AsOffice(scope);
@@ -1010,7 +1010,7 @@ public class LocationTests : IntegrationTestBase
     {
         // Rather than an empty page, which reads as "this employee went
         // nowhere" instead of "there is no such employee".
-        await Assert.ThrowsAsync<NotFoundException>(() => InScope(scope =>
+        await Assert.ThrowsAnyAsync<NotFoundException>(() => InScope(scope =>
         {
             AsOffice(scope);
             return scope.Send(new GetLocationHistoryQuery { EmployeeId = Guid.NewGuid() });

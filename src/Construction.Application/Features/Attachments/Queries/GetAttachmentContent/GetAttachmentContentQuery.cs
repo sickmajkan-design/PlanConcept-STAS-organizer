@@ -73,7 +73,7 @@ public class GetAttachmentContentQueryHandler
         {
             // 404 rather than 403: the id is a guess either way, and a 403
             // would confirm the guess landed on a real document.
-            throw new NotFoundException(nameof(Attachment), request.Id);
+            throw new HiddenRecordException(nameof(Attachment), request.Id);
         }
 
         var content = await _storage.OpenReadAsync(attachment.StorageKey, cancellationToken)
