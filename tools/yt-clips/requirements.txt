@@ -1,0 +1,11 @@
+# Obavezno
+anthropic>=0.40
+# Prepis govora (ako nemaš gotov transkript)
+faster-whisper>=1.0
+# YouTube upload
+google-api-python-client>=2.100
+google-auth-oauthlib>=1.2
+# Thumbnail
+pillow>=10
+# Testovi
+pytest>=8
