@@ -8,6 +8,7 @@ from pathlib import Path
 
 from . import highlights as hl
 from . import render as rd
+from . import thumbnail as th
 from . import transcript as tr
 from . import upload as up
 
@@ -45,9 +46,22 @@ def cmd_render(a, transcript: Path | None = None, highlights: Path | None = None
     out_dir = Path(a.work) / "clips"
     for i, h in enumerate(found, 1):
         print(f"Renderujem klip {i}/{len(found)} ({h.duration:.0f}s)…")
+        if a.crop_x is not None:  # opšti kadar za sve klipove koji nemaju svoj
+            h.crop_x = a.crop_x if h.crop_x == 0.5 else h.crop_x
         rd.render_clip(Path(a.video), out_dir, i, h, segs, captions=not a.no_captions)
+        if not a.no_thumbnails:
+            rd.render_clip_thumbnail(Path(a.video), out_dir, i, h, h.title[a.lang])
     print(f"Klipovi: {out_dir}")
     return out_dir
+
+
+def cmd_thumbnail(a) -> Path:
+    """Thumbnail 1280x720 za dugi video (glavni kanal)."""
+    w, h = (int(x) for x in a.size.lower().split("x"))
+    out = Path(a.output)
+    th.make_thumbnail(Path(a.video), a.title, out, a.start, a.end, a.at, (w, h), a.focus_x)
+    print(f"Thumbnail: {out} ({out.stat().st_size // 1024} KB)")
+    return out
 
 
 def cmd_upload(a, highlights: Path | None = None) -> None:
@@ -61,10 +75,11 @@ def cmd_upload(a, highlights: Path | None = None) -> None:
                 desc += f"\n\n[{l.upper()}] {h.description[l]}"
         body = up.build_body(h.title[a.lang], desc, h.hashtags, a.lang, a.privacy)
         video = clips / f"clip_{i:02}.mp4"
+        thumb = clips / f"clip_{i:02}.jpg"
         if not a.execute:
-            print(f"[probni rad] {video.name}: {body['snippet']['title']} ({a.privacy})")
+            print(f"[probni rad] {video.name}: {body['snippet']['title']} ({a.privacy}){' + thumbnail' if thumb.exists() else ''}")
             continue
-        video_id = up.upload_video(video, body, Path(a.client_secret), Path(a.token))
+        video_id = up.upload_video(video, body, Path(a.client_secret), Path(a.token), thumb)
         print(f"Poslato: https://youtu.be/{video_id} ({a.privacy})")
     if not a.execute:
         print("Ništa nije poslato. Dodaj --execute da stvarno pošalješ.")
@@ -98,6 +113,12 @@ def build_parser() -> argparse.ArgumentParser:
         s.add_argument("--client-secret", default="client_secret.json")
         s.add_argument("--token", default="token.json")
 
+    def render_opts(s, lang=True):
+        s.add_argument("--crop-x", type=float, help="opšti vodoravni položaj kadra 0–1 (0 lijevo, 1 desno); pojedinačno u highlights.json")
+        s.add_argument("--no-thumbnails", action="store_true")
+        if lang:
+            s.add_argument("--lang", choices=LANGS, default="sr", help="jezik naslova na thumbnailu")
+
     s = sub.add_parser("transcribe", help="prepis govora (faster-whisper)")
     common(s, video=True)
     s.add_argument("--lang", choices=LANGS)
@@ -112,7 +133,19 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("render", help="rezanje u vertikalne klipove sa titlovima")
     common(s, video=True, transcript=True, highlights=True)
     s.add_argument("--no-captions", action="store_true")
+    render_opts(s)
     s.set_defaults(fn=cmd_render)
+
+    s = sub.add_parser("thumbnail", help="thumbnail 1280x720 za dugi video")
+    s.add_argument("video")
+    s.add_argument("--title", required=True, help="kratak naslov preko slike")
+    s.add_argument("--at", type=float, help="sekunda kadra (bez ovoga se bira najbolji u intervalu)")
+    s.add_argument("--start", type=float, default=0, help="početak intervala za automatski izbor")
+    s.add_argument("--end", type=float, default=60, help="kraj intervala za automatski izbor")
+    s.add_argument("--size", default="1280x720")
+    s.add_argument("--focus-x", type=float, default=0.5)
+    s.add_argument("-o", "--output", default="thumbnail.jpg")
+    s.set_defaults(fn=cmd_thumbnail)
 
     s = sub.add_parser("upload", help="upload na YouTube (podrazumijevano probni rad)")
     common(s, highlights=True)
@@ -125,6 +158,7 @@ def build_parser() -> argparse.ArgumentParser:
     up_opts(s)
     s.add_argument("--whisper-model", default="small")
     s.add_argument("--no-captions", action="store_true")
+    render_opts(s, lang=False)
     s.add_argument("--skip-review", action="store_true", help="ne zaustavljaj se prije rendera radi pregleda")
     s.set_defaults(fn=cmd_run)
     return p

@@ -40,6 +40,15 @@ class Highlight:
     title: dict[str, str]
     description: dict[str, str]
     hashtags: list[str] = field(default_factory=list)
+    # Kadar: 0 = sasvim lijevo, 0.5 = sredina, 1 = sasvim desno. Ako je `crop_x_end` zadat, kadar klizi od `crop_x` do `crop_x_end`.
+    crop_x: float = 0.5
+    crop_x_end: float | None = None
+    thumb_time: float | None = None  # sekunda u izvornom snimku za thumbnail (None = automatski izbor)
+
+    def __post_init__(self) -> None:
+        self.crop_x = min(max(float(self.crop_x), 0.0), 1.0)
+        if self.crop_x_end is not None:
+            self.crop_x_end = min(max(float(self.crop_x_end), 0.0), 1.0)
 
     @property
     def duration(self) -> float:

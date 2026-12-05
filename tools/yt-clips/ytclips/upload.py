@@ -37,13 +37,19 @@ def _service(client_secret: Path, token: Path):  # pragma: no cover - mrežni po
     return build("youtube", "v3", credentials=creds)
 
 
-def upload_video(video: Path, body: dict, client_secret: Path, token: Path) -> str:  # pragma: no cover
+def upload_video(video: Path, body: dict, client_secret: Path, token: Path, thumbnail: Path | None = None) -> str:  # pragma: no cover
     from googleapiclient.http import MediaFileUpload
 
-    request = _service(client_secret, token).videos().insert(
+    service = _service(client_secret, token)
+    request = service.videos().insert(
         part="snippet,status", body=body, media_body=MediaFileUpload(str(video), chunksize=-1, resumable=True)
     )
     response = None
     while response is None:
         _, response = request.next_chunk()
+    if thumbnail is not None and thumbnail.exists():
+        try:  # Shorts i neprovjereni kanali ponekad ne dozvoljavaju sopstveni thumbnail; video je već poslat
+            service.thumbnails().set(videoId=response["id"], media_body=MediaFileUpload(str(thumbnail))).execute()
+        except Exception as exc:
+            print(f"Upozorenje: thumbnail nije postavljen ({exc}).")
     return response["id"]

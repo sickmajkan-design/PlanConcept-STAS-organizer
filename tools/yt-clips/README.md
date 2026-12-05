@@ -35,6 +35,31 @@ python -m ytclips upload --lang sr --highlights work/highlights.json --execute  
 
 Ako već imaš transkript (SRT, VTT ili JSON), daj ga sa `--transcript` i preskoči prepis govora.
 
+## Pomjeranje kadra
+
+Snimak 16:9 se kropuje na 9:16, pa treba odlučiti koji dio ostaje. Podrazumijevano je sredina. Za svaki klip u
+`work/highlights.json` možeš zadati:
+
+```json
+{ "crop_x": 0.0, "crop_x_end": 1.0, "thumb_time": 123.4 }
+```
+
+- `crop_x`: vodoravni položaj kadra, od 0 (sasvim lijevo) do 1 (sasvim desno).
+- `crop_x_end`: ako je zadat, kadar klizi od `crop_x` do `crop_x_end` tokom klipa (korisno kad se radnja pomjera sa lijeve na desnu stranu ekrana).
+- Za sve klipove odjednom: `render --crop-x 0.3` (važi za klipove koji nemaju svoj `crop_x`).
+
+Poslije izmjene ponovo pokreni samo `render`; transkript i izbor trenutaka se ne ponavljaju.
+
+## Thumbnail
+
+- **Klipovi:** `render` uz svaki `clip_NN.mp4` pravi `clip_NN.jpg` (1080×1920). Kadar se bira automatski (preskače crne i prazne
+  kadrove), prati isti položaj kao klip, a naslov je na jeziku govora (`--lang`). Isključuje se sa `--no-thumbnails`;
+  `thumb_time` u `highlights.json` bira tačnu sekundu.
+- **Dugi video (glavni kanal):** `python -m ytclips thumbnail snimak.mp4 --title "Kratak naslov" --start 120 --end 600 -o thumbnail.jpg`
+  daje 1280×720 JPEG ispod 2 MB. Sa `--at 305.5` uzima tačno tu sekundu.
+- Upload postavlja thumbnail poslije videa. Ako YouTube to odbije (Shorts ili neprovjeren kanal), klip je već poslat, a ispiše se
+  upozorenje.
+
 ## Šta pipeline garantuje
 
 - **Klipovi počinju i završavaju na granici rečenice.** Vremena koja predloži model se poravnavaju na transkript.
