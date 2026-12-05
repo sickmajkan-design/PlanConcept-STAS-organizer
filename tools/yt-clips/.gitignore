@@ -1,0 +1,5 @@
+work/
+client_secret.json
+token.json
+__pycache__/
+.pytest_cache/
