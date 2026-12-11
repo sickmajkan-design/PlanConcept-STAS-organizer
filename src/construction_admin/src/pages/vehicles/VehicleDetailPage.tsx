@@ -105,7 +105,7 @@ import {
 import { useDeleteWithConfirm } from '../../hooks/useDeleteWithConfirm';
 import { useEnumLabel } from '../../i18n/enumLabels';
 import { useI18n, useT } from '../../i18n/useI18n';
-import { canAdministerAccounts } from '../../auth/authHelpers';
+import { canAdministerAccounts, canSeeSpending } from '../../auth/authHelpers';
 import { useAuth } from '../../auth/useAuth';
 import { SiblingNavButtons } from '../../components/SiblingNavButtons';
 import { useSiblingNavigation } from '../../hooks/useSiblingNavigation';
@@ -489,9 +489,11 @@ export function VehicleDetailPage() {
           </Grid>
         )}
 
-        <Grid size={12}>
-          <VehicleCostsCard vehicleId={vehicle.id} />
-        </Grid>
+        {canSeeSpending(user) && (
+          <Grid size={12}>
+            <VehicleCostsCard vehicleId={vehicle.id} />
+          </Grid>
+        )}
 
         {canAdministerAccounts(user) && (
           <Grid size={12}>
@@ -1212,6 +1214,7 @@ function AddFuelCardDialog({
 
 /** The rent/lease history for this vehicle, add a new rate to close off the one in force. */
 function VehicleRentalCard({ vehicleId }: { vehicleId: string }) {
+  const canRead = canSeeSpending(useAuth().user);
   const t = useT();
   const { locale } = useI18n();
   const [adding, setAdding] = useState(false);
@@ -1246,7 +1249,7 @@ function VehicleRentalCard({ vehicleId }: { vehicleId: string }) {
 
         {rows.length === 0 ? (
           <Typography color="text.secondary" sx={{ mt: 1 }}>
-            {t('vehicleRentalRates.empty')}
+            {t(canRead ? 'vehicleRentalRates.empty' : 'common.amountsHidden')}
           </Typography>
         ) : (
           <TableContainer sx={{ mt: 1 }}>
@@ -1503,6 +1506,7 @@ function VehicleRentalOutCard({
   vehicleId: string;
   vehicleStatus: string;
 }) {
+  const canRead = canSeeSpending(useAuth().user);
   const t = useT();
   const { locale } = useI18n();
   const [adding, setAdding] = useState(false);
@@ -1560,7 +1564,7 @@ function VehicleRentalOutCard({
 
         {rows.length === 0 ? (
           <Typography color="text.secondary" sx={{ mt: 1 }}>
-            {t('vehicleRentalsOut.empty')}
+            {t(canRead ? 'vehicleRentalsOut.empty' : 'common.amountsHidden')}
           </Typography>
         ) : (
           <TableContainer sx={{ mt: 1 }}>

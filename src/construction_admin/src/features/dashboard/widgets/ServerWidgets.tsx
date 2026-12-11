@@ -10,6 +10,7 @@ import { useT } from '../../../i18n/useI18n';
 import { paths } from '../../../routes/paths';
 import { formatRelative } from '../../../utils/formatting';
 import { formatSize } from '../../system/formatSize';
+import { offsiteText } from '../../system/offsiteText';
 import { cpuPercent, memoryUsedPercent, toneAt } from '../../system/overviewMath';
 import { serverAlerts, worstTone } from '../../system/serverStatusAlerts';
 import { Ring, StatusDot, type Tone } from '../../system/serverUi';
@@ -182,7 +183,7 @@ export function ServerBackupsWidget({ onRemove, onExpandWidth }: DashboardWidget
   const rows: { key: string; label: string; value: string; tone?: Tone }[] = data
     ? [
         { key: 'last', label: t('serverStatus.backupLast'), value: last ? `${formatRelative(last.takenAtUtc)} · ${formatSize(last.sizeBytes)}` : t('serverStatus.backupsNone'), tone: lastTone },
-        { key: 'offsite', label: t('serverStatus.backupOffsite'), value: last?.offsite ? t('serverStatus.backupYes') : t('serverStatus.backupNo'), tone: last?.offsite ? 'success' : 'warning' },
+        { key: 'offsite', label: t('serverStatus.backupOffsite'), value: last?.offsite ? offsiteText(last, t, formatRelative) : t('serverStatus.backupNo'), tone: last?.offsite ? 'success' : 'warning' },
         {
           key: 'restore',
           label: t('serverStatus.backupRestore'),

@@ -1,10 +1,27 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { loadOps, saveOps, viewShift, type OutboxOp } from './shiftOutbox';
+import { ApiError } from '../../api/apiError';
+import { alreadyDone, loadOps, noAnswer, saveOps, viewShift, type OutboxOp } from './shiftOutbox';
 
 const none = () => null;
 const op = (kind: 'in' | 'out', at: string, projectId?: string): OutboxOp => ({ id: `${kind}-${at}`, kind, occurredAt: at, input: kind === 'in' ? { projectId } : { breakMinutes: 0 } });
+
+describe('what the server answered', () => {
+  const refusal = (status: number, message: string) => new ApiError(message, status);
+
+  it('keeps what nobody decided on', () => {
+    for (const status of [401, 408, 429, 500, 503]) expect(noAnswer(refusal(status, 'x'))).toBe(true);
+    expect(noAnswer(refusal(409, 'A request with this idempotency key is still being processed. Retry shortly.'))).toBe(true);
+    expect(noAnswer(refusal(409, 'You are already clocked in.'))).toBe(false);
+  });
+
+  it('is silent only about "already / not clocked in", and tells about every other 409', () => {
+    expect(alreadyDone(refusal(409, 'You are already clocked in.'))).toBe(true);
+    expect(alreadyDone(refusal(409, 'You are not clocked in.'))).toBe(true);
+    expect(alreadyDone(refusal(409, 'This shift overlaps one already recorded.'))).toBe(false);
+  });
+});
 
 describe('shift outbox', () => {
   beforeEach(() => localStorage.clear());

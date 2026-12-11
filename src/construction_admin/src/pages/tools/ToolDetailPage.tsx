@@ -79,7 +79,7 @@ import {
 } from '../../features/tools/useTools';
 import { useEnumLabel } from '../../i18n/enumLabels';
 import { useI18n, useT } from '../../i18n/useI18n';
-import { canAdministerAccounts } from '../../auth/authHelpers';
+import { canAdministerAccounts, canSeeSpending } from '../../auth/authHelpers';
 import { useAuth } from '../../auth/useAuth';
 import { SiblingNavButtons } from '../../components/SiblingNavButtons';
 import { useSiblingNavigation } from '../../hooks/useSiblingNavigation';
@@ -395,9 +395,11 @@ export function ToolDetailPage() {
           <ToolRentalOutCard toolId={tool.id} toolStatus={tool.status} />
         </Grid>
 
-        <Grid size={12}>
-          <ToolCostsCard toolId={tool.id} />
-        </Grid>
+        {canSeeSpending(user) && (
+          <Grid size={12}>
+            <ToolCostsCard toolId={tool.id} />
+          </Grid>
+        )}
 
         {canAdministerAccounts(user) && (
           <Grid size={12}>
@@ -555,6 +557,7 @@ function ToolCostsCard({ toolId }: { toolId: string }) {
 
 /** The rent/lease history for this tool, add a new rate to close off the one in force. */
 function ToolRentalCard({ toolId }: { toolId: string }) {
+  const canRead = canSeeSpending(useAuth().user);
   const t = useT();
   const { locale } = useI18n();
   const [adding, setAdding] = useState(false);
@@ -593,7 +596,7 @@ function ToolRentalCard({ toolId }: { toolId: string }) {
 
         {rows.length === 0 ? (
           <Typography color="text.secondary" sx={{ mt: 1 }}>
-            {t('toolRentalRates.empty')}
+            {t(canRead ? 'toolRentalRates.empty' : 'common.amountsHidden')}
           </Typography>
         ) : (
           <TableContainer sx={{ mt: 1 }}>
@@ -840,6 +843,7 @@ function ToolRentalRateDialog({
 
 /** Loan-out history for this tool — the revenue direction. Record a new loan, return the open one. */
 function ToolRentalOutCard({ toolId, toolStatus }: { toolId: string; toolStatus: string }) {
+  const canRead = canSeeSpending(useAuth().user);
   const t = useT();
   const { locale } = useI18n();
   const [adding, setAdding] = useState(false);
@@ -897,7 +901,7 @@ function ToolRentalOutCard({ toolId, toolStatus }: { toolId: string; toolStatus:
 
         {rows.length === 0 ? (
           <Typography color="text.secondary" sx={{ mt: 1 }}>
-            {t('toolRentalsOut.empty')}
+            {t(canRead ? 'toolRentalsOut.empty' : 'common.amountsHidden')}
           </Typography>
         ) : (
           <TableContainer sx={{ mt: 1 }}>

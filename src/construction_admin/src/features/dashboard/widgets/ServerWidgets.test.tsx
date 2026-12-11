@@ -63,6 +63,16 @@ describe('server widgets', () => {
     expect(screen.getByText('Off the server')).toBeDefined();
   });
 
+  it('says when the copy on a laptop was made', async () => {
+    const onLaptop = status();
+    Object.assign(onLaptop.backups.items[0], { offsiteKind: 'laptop', offsiteAtUtc: new Date(Date.now() - 2 * 3_600_000).toISOString() });
+    network.reply('/system/status', 200, onLaptop);
+
+    renderScreen(<ServerBackupsWidget instanceId="a" />, { user: signedIn('SuperAdmin') });
+
+    expect(await screen.findByText(/Yes, on a laptop · 2 h ago/)).toBeDefined();
+  });
+
   it('shows failed sign-ins, blocked SSH addresses and errors today', async () => {
     network.reply('/system/login-attempts', 200, {
       last24Hours: 12,

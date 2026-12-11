@@ -1,3 +1,4 @@
+import { ApiError } from '../../api/apiError';
 import type { ClockInInput, ClockOutInput } from '../../api/timeEntries';
 
 /**
@@ -85,4 +86,17 @@ export function viewShift(
   }
 
   return view;
+}
+
+/** True when the request never got an answer, so it may or may not have arrived: no signal, a lost reply, a timeout. */
+export function noAnswer(error: unknown): boolean {
+  if (!(error instanceof ApiError) || error.status === undefined) return true;
+
+  // 409 "still being processed": the first attempt with this key has not finished.
+  return [401, 408, 429].includes(error.status) || error.status >= 500 || (error.status === 409 && error.rawMessage.includes('still being processed'));
+}
+
+/** The server is already in the state the action asked for: a shift is running, or none is. */
+export function alreadyDone(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 409 && /already clocked in|not clocked in/i.test(error.rawMessage);
 }

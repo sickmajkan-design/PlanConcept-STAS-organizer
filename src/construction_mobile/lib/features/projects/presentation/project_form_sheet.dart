@@ -371,8 +371,8 @@ class _ProjectFormSheetState extends ConsumerState<_ProjectFormSheet> {
               ? null
               : _countryCodeController.text.trim(),
           shiftStartTime: shiftStartTime,
-          startDate: _startDate?.toIso8601String(),
-          endDate: _endDate?.toIso8601String(),
+          startDate: _startDate == null ? null : apiDate(_startDate!),
+          endDate: _endDate == null ? null : apiDate(_endDate!),
           status: _status,
           contractValue: contractValue,
         );
@@ -394,8 +394,8 @@ class _ProjectFormSheetState extends ConsumerState<_ProjectFormSheet> {
               ? null
               : _countryCodeController.text.trim(),
           shiftStartTime: shiftStartTime,
-          startDate: _startDate?.toIso8601String(),
-          endDate: _endDate?.toIso8601String(),
+          startDate: _startDate == null ? null : apiDate(_startDate!),
+          endDate: _endDate == null ? null : apiDate(_endDate!),
           contractValue: contractValue,
         );
       }

@@ -31,6 +31,7 @@ import { useI18n } from '../../i18n/useI18n';
 import { paths } from '../../routes/paths';
 import { formatDate, formatMoney } from '../../utils/formatting';
 import { companyNow } from '../../utils/companyTime';
+import { parseAmount } from '../../utils/parseAmount';
 
 const WINDOW = 12;
 
@@ -117,7 +118,7 @@ export function BookOverviewPage() {
     staleTime: 60_000,
   });
 
-  const balance = Number(balanceText.replace(',', '.'));
+  const balance = parseAmount(balanceText);
 
   const cashflow = useQuery({
     queryKey: ['book', 'cashflow', Number.isFinite(balance) ? balance : 0, branchId ?? null] as const,
@@ -126,7 +127,7 @@ export function BookOverviewPage() {
 
   useEffect(() => {
     const handle = window.setTimeout(() => {
-      const value = Number(hoursText.replace(/\./g, '').replace(',', '.'));
+      const value = parseAmount(hoursText);
       setDebouncedHours(hoursText.trim() !== '' && Number.isFinite(value) && value >= 0 ? value : undefined);
     }, 350);
     return () => window.clearTimeout(handle);

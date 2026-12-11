@@ -4,6 +4,7 @@ import '../../../core/models/paged_list.dart';
 import '../../../core/network/api_repository.dart';
 import '../../../core/network/network_providers.dart';
 import 'models/vehicle_rental_out.dart';
+import '../../../core/utils/formatting.dart';
 
 /// Loans of a vehicle out to another company or person — the revenue
 /// direction, opposite `VehicleRentalRateRepository`.
@@ -48,7 +49,7 @@ class VehicleRentalOutRepository extends ApiRepository {
         'customerId': ?customerId,
         'renterName': renterName,
         'dailyRate': dailyRate,
-        'startDate': ?startDate?.toIso8601String(),
+        'startDate': ?(startDate == null ? null : apiDate(startDate)),
         'note': ?note,
       },
     );
@@ -63,7 +64,7 @@ class VehicleRentalOutRepository extends ApiRepository {
     return putJson(
       '/api/v1/vehicle-rentals-out/$id/return',
       VehicleRentalOut.fromJson,
-      data: {'endDate': ?endDate?.toIso8601String()},
+      data: {'endDate': ?(endDate == null ? null : apiDate(endDate))},
     );
   }
 
@@ -84,7 +85,7 @@ class VehicleRentalOutRepository extends ApiRepository {
         'customerId': ?customerId,
         'renterName': renterName,
         'dailyRate': dailyRate,
-        'startDate': startDate.toIso8601String(),
+        'startDate': apiDate(startDate),
         'note': ?note,
       },
     );

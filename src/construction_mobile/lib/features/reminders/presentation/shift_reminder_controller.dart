@@ -72,7 +72,7 @@ final shiftReminderSyncProvider = Provider<void>((ref) {
   }
 
   // Not known yet: planning from a guess would clear a reminder that is still wanted.
-  if (settings == null || shift == null) return;
+  if (settings == null || shift == null || shift.isUnknown) return;
 
   final slots = ShiftReminderPlanner.plan(
     settings: settings,

@@ -278,6 +278,13 @@ export interface PlannedHoursProject {
   plannedHoursSoFar: number;
 }
 
+export interface AbsenceRate {
+  position: string;
+  people: number;
+  /** Share of working days lost to sick leave over the last twelve weeks, 0 to 1. */
+  sickRate: number;
+}
+
 export interface PlannedHours {
   from: string;
   to: string;
@@ -301,6 +308,9 @@ export const planningApi = {
 
   hours: (query: { from: string; to: string; branchId?: string }) =>
     request<PlannedHours>({ method: 'GET', url: '/api/v1/planning/hours', params: { from: query.from, to: query.to, branchId: query.branchId } }),
+
+  absenceRates: (branchId?: string) =>
+    request<AbsenceRate[]>({ method: 'GET', url: '/api/v1/planning/absence-rates', params: { branchId } }),
 
   copyWeek: (input: { fromWeek: string; toWeek: string; dryRun?: boolean }) =>
     request<WeekApplyResult>({ method: 'POST', url: '/api/v1/planning/copy-week', data: input }),

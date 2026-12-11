@@ -11,6 +11,7 @@ import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
 import 'core/time/company_time_sync.dart';
 import 'core/widgets/status_banners.dart';
+import 'features/location/presentation/location_tracking_controller.dart';
 import 'features/outbox/outbox_controller.dart';
 import 'features/presence/presence_reporter.dart';
 import 'features/time_entries/presentation/shift_controller.dart';
@@ -73,6 +74,10 @@ class _ConstructionAppState extends ConsumerState<ConstructionApp>
     // opens the screen that made it. Selecting a constant means the app is not
     // rebuilt every time the outbox changes.
     ref.watch(outboxControllerProvider.select((_) => 0));
+
+    // Also held here: watched only by a card on Home, tracking stopped following the shift whenever another screen
+    // covered it, and kept reporting after a clock-out made there.
+    ref.watch(locationTrackingProvider.select((_) => 0));
 
     return MaterialApp.router(
       title: 'QPlan',

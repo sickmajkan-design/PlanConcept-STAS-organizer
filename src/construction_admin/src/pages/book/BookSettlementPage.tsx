@@ -46,6 +46,7 @@ import { useI18n } from '../../i18n/useI18n';
 import { paths } from '../../routes/paths';
 import { formatDate, formatMoney } from '../../utils/formatting';
 import { companyNow } from '../../utils/companyTime';
+import { parseAmount } from '../../utils/parseAmount';
 
 type BillingMode = 'Hourly' | 'FlatRate' | 'Measured';
 
@@ -587,7 +588,7 @@ function RateField({
       disabled={disabled}
       onChange={(event) => setText(event.target.value)}
       onBlur={() => {
-        const parsed = text.trim() === '' ? null : Number(text.replace(',', '.'));
+        const parsed = text.trim() === '' ? null : parseAmount(text);
 
         if (parsed !== null && !Number.isFinite(parsed)) {
           setText(value === null ? '' : String(value));

@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
+using Construction.API.Middleware;
 using Construction.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 
@@ -19,6 +20,10 @@ public class ActivityHttpTests
 
     private Task<int> RefusalsAsync(Guid userId, string route) =>
         _api.InScope(db => db.DeniedRequests.CountAsync(d => d.UserId == userId && d.Route == route));
+
+    private Task<string?> LastReasonAsync(Guid userId, string route) =>
+        _api.InScope(db => db.DeniedRequests.Where(d => d.UserId == userId && d.Route == route)
+            .OrderByDescending(d => d.Id).Select(d => d.Reason).FirstAsync());
 
     [Fact]
     public async Task Only_a_super_admin_reads_it_and_everyone_elses_attempt_is_on_record()
@@ -39,6 +44,7 @@ public class ActivityHttpTests
 
         var refused = body.GetProperty("deniedRequests").EnumerateArray().Single(d => d.GetProperty("route").GetString() == "activity");
         Assert.Equal("GET", refused.GetProperty("method").GetString());
+        Assert.Equal(DeniedRequestMiddleware.RoleReason, refused.GetProperty("reason").GetString());
         Assert.All(body.GetProperty("log").EnumerateArray(), e => Assert.Equal(foreman, e.GetProperty("userId").GetGuid()));
     }
 
@@ -52,6 +58,7 @@ public class ActivityHttpTests
         Assert.Equal(HttpStatusCode.Forbidden, (await _api.ClientAs(UserRole.Admin).GetAsync("/api/v1/book/entries")).StatusCode);
 
         Assert.Equal(before + 1, await RefusalsAsync(admin, "book/entries"));
+        Assert.Equal("You may not open the book of money.", await LastReasonAsync(admin, "book/entries"));
     }
 
     [Fact]
@@ -63,6 +70,7 @@ public class ActivityHttpTests
         Assert.Equal(HttpStatusCode.NotFound, (await _api.ClientAs(UserRole.Foreman).GetAsync($"/api/v1/projects/{Guid.NewGuid()}")).StatusCode);
 
         Assert.Equal(before + 1, await RefusalsAsync(foreman, "projects/{id:guid}"));
+        Assert.Equal(DeniedRequestMiddleware.HiddenReason, await LastReasonAsync(foreman, "projects/{id:guid}"));
     }
 
     [Fact]

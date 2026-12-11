@@ -31,6 +31,7 @@ import type { MessageKey } from '../../i18n/en';
 import { useI18n } from '../../i18n/useI18n';
 import { formatDate, formatMoney } from '../../utils/formatting';
 import { companyNow } from '../../utils/companyTime';
+import { parseAmount } from '../../utils/parseAmount';
 
 const payoutsKey = ['book', 'payouts'] as const;
 
@@ -103,7 +104,7 @@ export function BookPayoutsPage() {
           group: advGroup,
           kind: 'Advance',
           payDate: advDate,
-          amount: Number(advAmount.replace(/\./g, '').replace(',', '.')),
+          amount: parseAmount(advAmount),
           method: advMethod,
           note: advNote.trim() || null,
         },
@@ -162,7 +163,7 @@ export function BookPayoutsPage() {
   const advances = (data?.items ?? []).filter((i) => i.kind === 'Advance');
   const advanceTotal = (data?.groups ?? []).reduce((sum, g) => sum + g.advances, 0);
   const left = data?.totalRemaining ?? 0;
-  const advParsed = Number(advAmount.replace(/\./g, '').replace(',', '.'));
+  const advParsed = parseAmount(advAmount);
 
   const plannedFinal = (group: PayoutGroup) =>
     (data?.items ?? []).find((i) => i.group === group && i.kind === 'Final' && i.paidOn === null);

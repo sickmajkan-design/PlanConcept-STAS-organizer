@@ -33,6 +33,7 @@ import { useI18n } from '../../i18n/useI18n';
 import { formatDate, formatMoney } from '../../utils/formatting';
 import { companyNow } from '../../utils/companyTime';
 import { ProjectLabel } from '../../components/ProjectLabel';
+import { parseAmount } from '../../utils/parseAmount';
 
 const recurringKey = ['book', 'recurring'] as const;
 
@@ -123,7 +124,7 @@ export function BookRecurringPage() {
       return recurringApi.create({
         name: name.trim(),
         categoryId,
-        amount: Number(amount.replace(/\./g, '').replace(',', '.')),
+        amount: parseAmount(amount),
         frequency,
         startMonth: `${current.year}-${String(startMonth).padStart(2, '0')}-01`,
         dayOfMonth: Number(day),
@@ -146,7 +147,7 @@ export function BookRecurringPage() {
   });
 
   const submit = () => {
-    const parsed = Number(amount.replace(/\./g, '').replace(',', '.'));
+    const parsed = parseAmount(amount);
     const dayNumber = Number(day);
 
     if (!name.trim() || !categoryId || !(parsed > 0) || !(dayNumber >= 1 && dayNumber <= 28)) {
@@ -472,7 +473,7 @@ function AmountField({ value, onCommit }: { value: number; onCommit: (value: num
       value={text}
       onChange={(event) => setText(event.target.value)}
       onBlur={() => {
-        const parsed = Number(text.replace(/\./g, '').replace(',', '.'));
+        const parsed = parseAmount(text);
 
         if (!Number.isFinite(parsed) || parsed <= 0) {
           setText(String(value));

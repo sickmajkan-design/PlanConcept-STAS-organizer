@@ -44,8 +44,8 @@ class SubmitResult {
 
 /// Sends defect reports and leave requests, now if it can and later if not.
 ///
-/// The rule it turns on is the same as for clocking in: only "no signal" is
-/// worth waiting out. A refusal — validation, permission, a clash with existing
+/// The rule it turns on is the same as for clocking in: only a request nobody
+/// decided on ([ApiException.isRetryable]) is worth waiting out. A refusal — validation, permission, a clash with existing
 /// leave — is shown to the person straight away when they are looking at the
 /// screen, and surfaced once through [OutboxState.refusal] when it arrives
 /// after the fact; queueing it would only repeat the same refusal later.
@@ -87,6 +87,9 @@ class OutboxController extends Notifier<OutboxState> {
   /// Sends what is waiting, oldest first, stopping at the first thing that
   /// cannot go for want of signal.
   Future<void> flush() => _exclusive(() async {
+        // Signed out: the queue is still bound to the last person, and sending without a token would only lose it.
+        if (ref.read(currentUserProvider) == null) return;
+
         final queue = ref.read(outboxQueueProvider);
         OutboxRefusal? refusal;
 
@@ -98,7 +101,9 @@ class OutboxController extends Notifier<OutboxState> {
             await queue.acknowledgeFirst();
             _refreshScreens(item.kind);
           } on ApiException catch (exception) {
-            if (_isNoSignal(exception)) {
+            // shortcut: an item the server fails on every time holds the rest back until it ages out; add an
+            // attempt limit if that is ever seen.
+            if (exception.isRetryable) {
               _retryLater();
               break;
             }
@@ -143,7 +148,7 @@ class OutboxController extends Notifier<OutboxState> {
 
         return SubmitResult(queued: false, photoFailed: photoFailed);
       } on ApiException catch (exception) {
-        if (!_isNoSignal(exception)) {
+        if (!exception.isRetryable) {
           rethrow;
         }
 
@@ -157,10 +162,6 @@ class OutboxController extends Notifier<OutboxState> {
       }
     });
   }
-
-  bool _isNoSignal(ApiException exception) =>
-      exception.kind == ApiFailureKind.offline ||
-      exception.kind == ApiFailureKind.timeout;
 
   /// Returns whether the photograph, if there was one, failed to go.
   Future<bool> _send(OutboxItem item) async {

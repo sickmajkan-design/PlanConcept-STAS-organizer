@@ -7,6 +7,7 @@ import { useMemo, useState } from 'react';
 import { isLate, type PersonAttendance } from '../../features/planning/attendance';
 import type { BoardAlert } from '../../features/planning/equipment';
 import {
+  atRisk,
   CAPACITY_WEEKS,
   capacity,
   dayCounts,
@@ -22,9 +23,9 @@ import {
   type Decision,
   type SiteLine,
 } from '../../features/planning/planner';
-import { addDays, mondayOf, type AwayItem, type Plan, type PlanPerson } from '../../features/planning/planningLogic';
+import { addDays, mondayOf, positionKey, type AwayItem, type Plan, type PlanPerson } from '../../features/planning/planningLogic';
 import { toApiError } from '../../api/apiError';
-import { usePlanningActions } from '../../features/planning/usePlanning';
+import { useAbsenceRates, usePlanningActions } from '../../features/planning/usePlanning';
 import { useT } from '../../i18n/useI18n';
 import { formatDate } from '../../utils/formatting';
 import { durationText } from './attendanceUi';
@@ -582,7 +583,7 @@ function loadTone(week: CapacityWeek): Tone {
   if (!week.known) return 'neutral';
   const n = load(week);
 
-  return n > 1 ? 'error' : n > 0.85 ? 'warning' : n > 0 ? 'success' : 'neutral';
+  return n > 1 ? 'error' : n > 0.85 || atRisk(week) ? 'warning' : n > 0 ? 'success' : 'neutral';
 }
 
 function percent(week: CapacityWeek, t: ReturnType<typeof useT>): string {
@@ -597,7 +598,14 @@ function LoadCell({ week, label }: { week: CapacityWeek; label?: string }) {
   const tone = loadTone(week);
 
   return (
-    <Tooltip title={week.known ? t('planner.cap.cell', { need: week.need, available: week.available }) : ''} enterDelay={300}>
+    <Tooltip
+      title={
+        week.known
+          ? `${t('planner.cap.cell', { need: week.need, available: week.available })}${atRisk(week) ? ` · ${t('planner.cap.risk', { expected: week.expected, need: week.need })}` : ''}`
+          : ''
+      }
+      enterDelay={300}
+    >
       <Box
         sx={(theme) => ({
           minHeight: 38,
@@ -613,6 +621,9 @@ function LoadCell({ week, label }: { week: CapacityWeek; label?: string }) {
           bgcolor: tone === 'neutral' ? 'action.hover' : alpha(theme.palette[tone].main, 0.16),
           color: tone === 'neutral' ? 'text.secondary' : `${tone}.dark`,
           boxShadow: tone === 'error' ? `inset 0 0 0 1.5px ${theme.palette.error.main}` : 'none',
+          // Fits on paper, short once the usual sick leave is counted: told apart from a plain amber cell by its edge.
+          outline: atRisk(week) ? `1.5px dashed ${theme.palette.warning.main}` : 'none',
+          outlineOffset: -2,
         })}
       >
         {label ?? percent(week, t)}
@@ -624,7 +635,9 @@ function LoadCell({ week, label }: { week: CapacityWeek; label?: string }) {
 function CapacitySection({ plan, focusDay }: { plan: Plan; focusDay: string }) {
   const t = useT();
   const monday = mondayOf(focusDay);
-  const rows = useMemo(() => capacity(plan, monday, CAPACITY_WEEKS), [plan, monday]);
+  const rates = useAbsenceRates(true).data;
+  const sickRates = useMemo(() => new Map((Array.isArray(rates) ? rates : []).map((r) => [positionKey(r.position), r.sickRate])), [rates]);
+  const rows = useMemo(() => capacity(plan, monday, CAPACITY_WEEKS, sickRates), [plan, monday, sickRates]);
 
   // A skill nobody needs says nothing about capacity; it stays in the what-if list, where it is the people that count.
   const needRows = useMemo(() => rows.filter((r) => r.weeks.some((w) => w.need > 0)), [rows]);
@@ -654,6 +667,7 @@ function CapacitySection({ plan, focusDay }: { plan: Plan; focusDay: string }) {
           <Chip size="small" color="success" variant="outlined" label={t('planner.cap.low')} />
           <Chip size="small" color="warning" variant="outlined" label={t('planner.cap.mid')} />
           <Chip size="small" color="error" variant="outlined" label={t('planner.cap.high')} />
+          {sickRates.size > 0 && <Chip size="small" color="warning" variant="outlined" label={t('planner.cap.riskLegend')} sx={{ borderStyle: 'dashed' }} />}
         </Stack>
         <Typography variant="body2" color="text.secondary" sx={{ mb: 1.5 }}>
           {t('planner.cap.hint')}

@@ -23,7 +23,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { toApiError } from '../../api/apiError';
 import type { MaterialInput } from '../../api/types';
 import { useAuth } from '../../auth/useAuth';
-import { canViewDirectory } from '../../auth/authHelpers';
+import { canSeeSpending, canViewDirectory } from '../../auth/authHelpers';
 import { ErrorState } from '../../components/ErrorState';
 import { InvoiceFilePicker } from '../../components/InvoiceFilePicker';
 import { costsApi } from '../../api/costs';
@@ -97,7 +97,7 @@ export function MaterialFormPage() {
 
   const { data: existing, isLoading, isError, error, refetch } = useMaterialQuery(id);
   const { data: allProjects } = useAllProjectsQuery();
-  const { data: pricing } = useMaterialPricingQuery(id, isEdit && showReceiptDetails);
+  const { data: pricing } = useMaterialPricingQuery(id, isEdit && canSeeSpending(user));
   const { data: knownSuppliers } = useMovementSuppliersQuery(!isEdit && showReceiptDetails);
   const createMaterial = useCreateMaterial();
   const [invoiceFile, setInvoiceFile] = useState<File | null>(null);
@@ -160,6 +160,7 @@ export function MaterialFormPage() {
       unitPrice: values.unitPrice === '' ? purchase : Number(values.unitPrice),
       minimumQuantity: values.minimumQuantity === '' ? null : Number(values.minimumQuantity),
       projectId: values.projectId || null,
+      ...(isEdit ? { expectedQuantity: existing?.quantity } : {}),
       ...(isEdit || !hasStock
         ? {}
         : {

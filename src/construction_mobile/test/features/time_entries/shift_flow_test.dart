@@ -89,8 +89,17 @@ class _FakeTimeEntries implements TimeEntryRepository {
 
   int clockIns = 0;
 
+  /// No signal and no stored copy to read the shift from.
+  bool currentUnavailable = false;
+
   @override
-  Future<TimeEntry?> fetchCurrent() async => current;
+  Future<TimeEntry?> fetchCurrent() async {
+    if (currentUnavailable) {
+      throw ApiException('offline', kind: ApiFailureKind.offline);
+    }
+
+    return current;
+  }
 
   @override
   Future<PagedList<TimeEntry>> fetchMine({
@@ -266,6 +275,20 @@ void main() {
     expect(repository.clockIns, 1);
     expect(find.text('You are clocked in'), findsOneWidget);
     expect(find.text('Slide to clock out'), findsOneWidget);
+  });
+
+  testWidgets('with no answer the card does not claim anything, and offers both', (tester) async {
+    final repository = _FakeTimeEntries()..currentUnavailable = true;
+
+    await _pumpShiftScreen(tester, repository);
+
+    expect(find.text('Shift status unknown'), findsOneWidget);
+    expect(find.text('You are not clocked in'), findsNothing);
+    expect(find.text('Slide to clock in'), findsOneWidget);
+    expect(find.widgetWithText(TextButton, 'Clock out'), findsOneWidget);
+
+    // Leaving the screen cancels the retry timer.
+    await tester.pumpWidget(const SizedBox.shrink());
   });
 
   testWidgets('with several sites today the worker says which one', (tester) async {
@@ -594,7 +617,8 @@ void main() {
       repository.refuseWith = null;
       await _reopen(tester, repository, store);
 
-      expect(repository.clockIns, 2, reason: 'the queued one, then the replay');
+      expect(repository.clockIns, 3,
+          reason: 'the press, a try before the clock-out (it must not overtake), then the replay');
       expect(repository.clockOutBreaks.last, 30);
       expect(store.value, isNull);
     });

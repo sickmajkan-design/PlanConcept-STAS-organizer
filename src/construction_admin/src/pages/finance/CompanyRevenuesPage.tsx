@@ -40,6 +40,7 @@ import type { MessageKey } from '../../i18n/en';
 import { useI18n } from '../../i18n/useI18n';
 import { formatDate, formatMoney } from '../../utils/formatting';
 import { companyNow } from '../../utils/companyTime';
+import { parseAmount } from '../../utils/parseAmount';
 
 const PAGE_SIZE = 50;
 const listKey = ['finance', 'company-revenues'] as const;
@@ -183,7 +184,7 @@ function RevenueDialog({
   const [branchId, setBranchId] = useState(revenue?.branchId ?? '');
   const [note, setNote] = useState(revenue?.note ?? '');
 
-  const parsed = Number(amount.replace(',', '.'));
+  const parsed = parseAmount(amount);
   const valid = Number.isFinite(parsed) && parsed > 0 && occurredOn !== '';
 
   const save = useMutation({

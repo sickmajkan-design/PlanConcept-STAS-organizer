@@ -6,6 +6,7 @@ import { toApiError } from '../../api/apiError';
 import { financeApi, type BudgetAlertBasis } from '../../api/finance';
 import { useI18n } from '../../i18n/useI18n';
 import { formatMoney } from '../../utils/formatting';
+import { parseAmount } from '../../utils/parseAmount';
 
 /**
  * A site's planned spending, next to what the customer pays. Rendered only for
@@ -32,7 +33,7 @@ export function ProjectBudgetCard({ projectId }: { projectId: string }) {
     }
   }, [data]);
 
-  const parsed = text.trim() === '' ? null : Number(text.replace(',', '.'));
+  const parsed = text.trim() === '' ? null : parseAmount(text);
   const budgetValid = parsed === null || (Number.isFinite(parsed) && parsed >= 0);
 
   const warnParsed = warnText.trim() === '' ? null : Number(warnText);

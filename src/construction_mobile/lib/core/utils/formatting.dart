@@ -34,6 +34,9 @@ String initialsOf(String? firstName, String? lastName, {String? fallback}) {
 
 String _twoDigits(int value) => value.toString().padLeft(2, '0');
 
+/// A date as the API takes it (`DateOnly`): the calendar day, with no time and no zone, which the server refuses.
+String apiDate(DateTime value) => '${value.year}-${_twoDigits(value.month)}-${_twoDigits(value.day)}';
+
 /// Day-first date, the convention on site paperwork.
 String formatDate(DateTime? value) {
   if (value == null) {

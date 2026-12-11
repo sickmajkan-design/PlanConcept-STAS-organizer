@@ -496,7 +496,7 @@ export const helpTopics: HelpTopic[] = [
           'Otvorite Aktivnost u grupi Super admin ili kroz Ctrl+K.',
           'Izaberite ulogu i period. Dugme Dnevnik uz osobu prikazuje samo njene zapise.',
           'Dnevnik niže prijave, izmjene, otvorene osjetljive dokumente i odbijene pokušaje, od najnovijeg.',
-          'Odbijeni pokušaji pokazuju šta je neko pokušao, a nije smio, i koliko puta.',
+          'Odbijeni pokušaji pokazuju šta je neko pokušao, a nije smio, zašto je odbijen i koliko puta. Zapisi stariji od ove mogućnosti nemaju razlog.',
           'Upozorenje se pojavi kad ima deset ili više odbijenih pokušaja u deset minuta. Sistem ništa sam ne ograničava; ako treba, nalog uredite u Korisničkim nalozima.',
         ],
         example: 'Želite znati šta su poslovođe radile ove sedmice: Uloga Poslovođa, period poslednjih 7 dana, pa Dnevnik.',

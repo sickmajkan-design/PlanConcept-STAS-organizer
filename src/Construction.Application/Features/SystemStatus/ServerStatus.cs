@@ -110,8 +110,17 @@ public class BackupItemDto
 
     public bool HasDocuments { get; init; }
 
-    /// <summary>A verified copy exists off this machine (the receipt <c>offsite.sh</c> writes).</summary>
+    /// <summary>
+    /// A verified copy exists off this machine: the receipt <c>offsite.sh</c> writes, or the <c>.laptop</c> receipt
+    /// <c>sinhronizuj.sh</c> leaves when somebody pulled the copy to their own computer.
+    /// </summary>
     public bool Offsite { get; init; }
+
+    /// <summary>"remote" for the storage upload, "laptop" for a copy pulled by hand; null without a copy.</summary>
+    public string? OffsiteKind { get; init; }
+
+    /// <summary>When that copy was made (the receipt's own time).</summary>
+    public DateTime? OffsiteAtUtc { get; init; }
 }
 
 /// <summary>What the backup folder says. Read-only; the backup container does the work.</summary>

@@ -15,6 +15,11 @@ public record UpdateMaterialCommand : MaterialCommandBase, IRequest<MaterialDto>
 
     /// <summary>Set by the API layer from the route, never from the request body.</summary>
     public Guid Id { get; init; }
+
+    /// <summary>
+    /// The stock the edit form was opened with. Left out by older apps, which then set the stock as before.
+    /// </summary>
+    public decimal? ExpectedQuantity { get; init; }
 }
 
 public class UpdateMaterialCommandValidator : MaterialCommandBaseValidator<UpdateMaterialCommand>;
@@ -56,15 +61,32 @@ public class UpdateMaterialCommandHandler : IRequestHandler<UpdateMaterialComman
         }
 
         var previousQuantity = material.Quantity;
+        var quantity = request.Quantity;
 
-        if (material.Quantity != request.Quantity)
+        if (request.ExpectedQuantity is { } expected)
+        {
+            // Untouched in the form: a delivery booked since it was opened stays.
+            if (quantity == expected)
+            {
+                quantity = material.Quantity;
+            }
+            else if (material.Quantity != expected)
+            {
+                throw new ConflictException(
+                    "The stock changed while you were editing. Open the material again and re-enter the quantity.");
+            }
+        }
+
+        // shortcut: read-then-write, a delivery landing in the same instant can still be lost; add a row version
+        // to Material when that matters.
+        if (material.Quantity != quantity)
         {
             material.LastUpdated = _dateTimeProvider.UtcNow;
         }
 
         material.Name = request.Name.Trim();
         material.Unit = request.Unit.Trim();
-        material.Quantity = request.Quantity;
+        material.Quantity = quantity;
         material.Warehouse = request.Warehouse?.Trim();
         material.UnitPrice = request.UnitPrice;
         material.MinimumQuantity = request.MinimumQuantity;
@@ -73,7 +95,7 @@ public class UpdateMaterialCommandHandler : IRequestHandler<UpdateMaterialComman
         await _context.SaveChangesAsync(cancellationToken);
 
         await Construction.Application.Features.Materials.LowStockNotifier.NotifyIfCrossedAsync(
-            _context, _notifications, material.Id, request.Quantity - previousQuantity, cancellationToken);
+            _context, _notifications, material.Id, quantity - previousQuantity, cancellationToken);
 
         // Reload through a projection so a changed ProjectId comes back with its name.
         return await _context.Materials

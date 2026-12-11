@@ -59,6 +59,7 @@ import { paths } from '../../routes/paths';
 import { formatDate, formatMoney } from '../../utils/formatting';
 import { companyNow } from '../../utils/companyTime';
 import { ProjectLabel } from '../../components/ProjectLabel';
+import { parseAmount } from '../../utils/parseAmount';
 
 const PAGE_SIZE = 50;
 const bookKey = ['book'] as const;
@@ -236,7 +237,7 @@ export function BookEntriesPage() {
 
   const add = useMutation({
     mutationFn: async () => {
-      const parsed = Number(qAmount.replace(/\./g, '').replace(',', '.'));
+      const parsed = parseAmount(qAmount);
 
       // An advance is money paid out to workers, so it goes where the payouts screen counts it.
       if (qKind === 'Payout') {
@@ -315,7 +316,7 @@ export function BookEntriesPage() {
     },
   });
 
-  const qParsed = Number(qAmount.replace(/\./g, '').replace(',', '.'));
+  const qParsed = parseAmount(qAmount);
 
   const submitQuick = () => {
     if (!qDescription.trim() || !(qParsed > 0)) {

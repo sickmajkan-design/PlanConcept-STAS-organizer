@@ -13,7 +13,7 @@ const activity = {
   people: [{ userId: 'u1', name: 'Pera Perić', email: 'pera@example.test', role: 'Foreman', lastLoginAt: null, changes: 3, denied: 11 }],
   log: [{ occurredAt: '2026-12-04T08:00:00Z', userId: 'u1', name: 'Pera Perić', kind: 'Change', action: 'Updated', entity: 'Project', subject: 'Most', fields: ['Name'], method: null, route: null, client: null }],
   logTruncated: false,
-  deniedRequests: [{ userId: 'u1', name: 'Pera Perić', role: 'Foreman', method: 'GET', route: 'users', count: 11, lastAt: '2026-12-04T08:05:00Z' }],
+  deniedRequests: [{ userId: 'u1', name: 'Pera Perić', role: 'Foreman', method: 'GET', route: 'users', count: 11, lastAt: '2026-12-04T08:05:00Z', reason: "The account's role is not allowed to use this part of the system." }],
   alerts: [{ userId: 'u1', name: 'Pera Perić', role: 'Foreman', count: 11, from: '2026-12-04T08:00:00Z', to: '2026-12-04T08:05:00Z' }],
 };
 
@@ -30,6 +30,7 @@ describe('ActivityPage', () => {
 
     expect(await screen.findByText('User accounts: opening')).toBeDefined();
     expect(network.calls.at(-1)?.params.userId).toBe('u1');
+    expect(screen.getByText("The account's role is not allowed to use this part of the system.")).toBeDefined();
 
     await user.click(screen.getByRole('tab', { name: 'Journal' }));
     expect(await screen.findByText(/Most.*Name/)).toBeDefined();

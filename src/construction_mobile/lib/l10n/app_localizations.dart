@@ -2894,6 +2894,24 @@ abstract class AppLocalizations {
   /// **'You are not clocked in'**
   String get shiftOff;
 
+  /// No description provided for @shiftUnknown.
+  ///
+  /// In en, this message translates to:
+  /// **'Shift status unknown'**
+  String get shiftUnknown;
+
+  /// No description provided for @shiftUnknownHint.
+  ///
+  /// In en, this message translates to:
+  /// **'No answer from the server. Whatever you record is sent when there is signal.'**
+  String get shiftUnknownHint;
+
+  /// No description provided for @shiftClockOutAnyway.
+  ///
+  /// In en, this message translates to:
+  /// **'Clock out'**
+  String get shiftClockOutAnyway;
+
   /// No description provided for @shiftSince.
   ///
   /// In en, this message translates to:

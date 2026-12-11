@@ -86,6 +86,18 @@ export function usePlanningPublication(date: string, enabled: boolean) {
   });
 }
 
+/** Sick-leave rate per position over the last twelve weeks, for the capacity forecast. */
+export function useAbsenceRates(enabled: boolean) {
+  const { branchId } = useBranchFilter();
+
+  return useQuery({
+    queryKey: [...planningKeys.all, 'absence-rates', branchId ?? null],
+    queryFn: () => planningApi.absenceRates(branchId),
+    enabled,
+    staleTime: 10 * 60_000,
+  });
+}
+
 /** Planned against reported hours per site for a period. */
 export function usePlannedHours(from: string, to: string, enabled: boolean) {
   const { branchId } = useBranchFilter();

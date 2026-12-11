@@ -217,6 +217,7 @@ class _MaterialFormSheetState extends ConsumerState<_MaterialFormSheet> {
           name: _nameController.text.trim(),
           unit: _unitController.text.trim(),
           quantity: quantity,
+          expectedQuantity: widget.existing!.quantity,
           warehouse: _warehouseController.text.trim().isEmpty
               ? null
               : _warehouseController.text.trim(),

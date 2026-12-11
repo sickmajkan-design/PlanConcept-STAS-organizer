@@ -39,6 +39,8 @@ import { createResourceKeys, useResourceList, useResourceMutation } from '../res
 import { materialKeys } from '../materials/useMaterials';
 import { vehicleKeys } from '../vehicles/useVehicles';
 import { toolKeys } from '../tools/useTools';
+import { canSeeSpending } from '../../auth/authHelpers';
+import { useAuth } from '../../auth/useAuth';
 
 export const rateKeys = createResourceKeys<EmployeeRateListQuery>('employeeRates');
 export const movementKeys = createResourceKeys<MaterialMovementListQuery>('materialMovements');
@@ -74,6 +76,14 @@ function summaryParams<TQuery extends ListQuery>(
 }
 
 // ---- pay rates -------------------------------------------------------------
+
+/**
+ * Reading amounts back needs the finance grant. Asked here rather than on each screen: a screen that forgets sends a
+ * request the server refuses, and the refusal is written down as the person's attempt.
+ */
+function useCanReadSpending(): boolean {
+  return canSeeSpending(useAuth().user);
+}
 
 export function useEmployeeRatesQuery(query: EmployeeRateListQuery) {
   return useResourceList(rateKeys, costsApi.rates.list, query);
@@ -169,8 +179,9 @@ export function useDeleteMaterialMovement() {
 // ---- vehicle expenses ------------------------------------------------------
 
 export function useVehicleExpensesQuery(query: VehicleExpenseListQuery, enabled = true) {
+  const canRead = useCanReadSpending();
   const scoped = useBranchScoped(query);
-  return useResourceList(vehicleExpenseKeys, costsApi.vehicleExpenses.list, scoped, { enabled });
+  return useResourceList(vehicleExpenseKeys, costsApi.vehicleExpenses.list, scoped, { enabled: enabled && canRead });
 }
 
 export function useVehicleExpensesSummaryQuery(query: VehicleExpenseListQuery) {
@@ -235,7 +246,8 @@ export function useFuelConsumptionFlagsQuery(query: FuelConsumptionFlagsQuery) {
 // ---- vehicle rental/lease rates ---------------------------------------------
 
 export function useVehicleRentalRatesQuery(query: VehicleRentalRateListQuery) {
-  return useResourceList(vehicleRentalRateKeys, costsApi.vehicleRentalRates.list, query);
+  const canRead = useCanReadSpending();
+  return useResourceList(vehicleRentalRateKeys, costsApi.vehicleRentalRates.list, query, { enabled: canRead });
 }
 
 export function useVehicleRentalRatesSummaryQuery(query: VehicleRentalRateListQuery) {
@@ -272,15 +284,18 @@ export function useDeleteVehicleRentalRate() {
 // ---- vehicles rented out to other companies ---------------------------------
 
 export function useVehicleRentalsOutQuery(query: VehicleRentalOutListQuery) {
-  return useResourceList(vehicleRentalOutKeys, costsApi.vehicleRentalsOut.list, query);
+  const canRead = useCanReadSpending();
+  return useResourceList(vehicleRentalOutKeys, costsApi.vehicleRentalsOut.list, query, { enabled: canRead });
 }
 
 export function useVehicleRentalsOutSummaryQuery(
   query: Omit<VehicleRentalOutListQuery, keyof ListQuery>,
 ) {
+  const canRead = useCanReadSpending();
   return useQuery({
     queryKey: [...vehicleRentalOutKeys.all, 'summary', query],
     queryFn: () => costsApi.vehicleRentalsOut.summary(query),
+    enabled: canRead,
   });
 }
 
@@ -320,8 +335,9 @@ export function useDeleteVehicleRentalOut() {
 // ---- tool expenses ----------------------------------------------------------
 
 export function useToolExpensesQuery(query: ToolExpenseListQuery) {
+  const canRead = useCanReadSpending();
   const scoped = useBranchScoped(query);
-  return useResourceList(toolExpenseKeys, costsApi.toolExpenses.list, scoped);
+  return useResourceList(toolExpenseKeys, costsApi.toolExpenses.list, scoped, { enabled: canRead });
 }
 
 export function useToolExpensesSummaryQuery(query: ToolExpenseListQuery) {
@@ -358,7 +374,8 @@ export function useDeleteToolExpense() {
 // ---- tool rental/lease rates -------------------------------------------------
 
 export function useToolRentalRatesQuery(query: ToolRentalRateListQuery) {
-  return useResourceList(toolRentalRateKeys, costsApi.toolRentalRates.list, query);
+  const canRead = useCanReadSpending();
+  return useResourceList(toolRentalRateKeys, costsApi.toolRentalRates.list, query, { enabled: canRead });
 }
 
 export function useToolRentalRatesSummaryQuery(query: ToolRentalRateListQuery) {
@@ -394,15 +411,18 @@ export function useDeleteToolRentalRate() {
 // ---- tools rented out to other companies -------------------------------------
 
 export function useToolRentalsOutQuery(query: ToolRentalOutListQuery) {
-  return useResourceList(toolRentalOutKeys, costsApi.toolRentalsOut.list, query);
+  const canRead = useCanReadSpending();
+  return useResourceList(toolRentalOutKeys, costsApi.toolRentalsOut.list, query, { enabled: canRead });
 }
 
 export function useToolRentalsOutSummaryQuery(
   query: Omit<ToolRentalOutListQuery, keyof ListQuery>,
 ) {
+  const canRead = useCanReadSpending();
   return useQuery({
     queryKey: [...toolRentalOutKeys.all, 'summary', query],
     queryFn: () => costsApi.toolRentalsOut.summary(query),
+    enabled: canRead,
   });
 }
 
@@ -518,7 +538,8 @@ export function useDeleteGeneralExpense() {
 // ---- accommodation rates -------------------------------------------------
 
 export function useAccommodationRatesQuery(query: AccommodationRateListQuery) {
-  return useResourceList(accommodationRateKeys, costsApi.accommodationRates.list, query);
+  const canRead = useCanReadSpending();
+  return useResourceList(accommodationRateKeys, costsApi.accommodationRates.list, query, { enabled: canRead });
 }
 
 export function useAccommodationRatesSummaryQuery(query: AccommodationRateListQuery) {

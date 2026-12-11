@@ -276,7 +276,7 @@ class _FollowingShiftButton extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = context.l10n;
     final state = ref.watch(shiftControllerProvider).value;
-    final show = visible && !(state?.isRunning ?? false);
+    final show = visible && !(state?.isRunning ?? false) && !(state?.isUnknown ?? false);
     final busy = state?.isBusy ?? false;
     final duration = MediaQuery.disableAnimationsOf(context) ? Duration.zero : const Duration(milliseconds: 220);
 

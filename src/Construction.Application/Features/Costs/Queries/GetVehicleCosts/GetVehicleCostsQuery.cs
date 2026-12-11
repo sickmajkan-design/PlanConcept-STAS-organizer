@@ -93,6 +93,7 @@ public class GetVehicleCostsQueryHandler
         // alongside the money so the distance needs no second round trip.
         var grouped = await _context.VehicleExpenses
             .AsNoTracking()
+            .Where(e => e.Status != VehicleExpenseStatus.Rejected)
             .Where(e => request.VehicleId == null || e.VehicleId == request.VehicleId)
             .Where(e => vehicleIdsInBranch == null || vehicleIdsInBranch.Contains(e.VehicleId))
             .Where(e => e.OccurredOn >= request.From && e.OccurredOn <= request.To)

@@ -30,6 +30,7 @@ import { useAllProjectsQuery } from '../projects/useProjects';
 import type { MessageKey } from '../../i18n/en';
 import { useI18n } from '../../i18n/useI18n';
 import { companyNow } from '../../utils/companyTime';
+import { parseAmount } from '../../utils/parseAmount';
 
 const bookKey = ['book'] as const;
 
@@ -110,7 +111,7 @@ export function EntryDialog({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [description, counterparty, categoryTouched]);
 
-  const parsed = Number(amount.replace(',', '.'));
+  const parsed = parseAmount(amount);
   const valid =
     Number.isFinite(parsed) &&
     parsed > 0 &&

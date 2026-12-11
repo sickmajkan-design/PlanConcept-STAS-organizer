@@ -1147,6 +1147,7 @@ public class ExportVehicleCostsQueryHandler
 
         var query = _context.VehicleExpenses
             .AsNoTracking()
+            .Where(e => e.Status != VehicleExpenseStatus.Rejected)
             .Where(e => branchVehicles == null || branchVehicles.Contains(e.VehicleId))
             .Where(e => e.OccurredOn >= request.From && e.OccurredOn <= request.To);
 

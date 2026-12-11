@@ -113,8 +113,14 @@ export const exportsApi = {
   /** The book as filtered, plus the documents filed on its lines, as one ZIP. */
   bookPackage: (query: object) => download('/api/v1/book/entries/package', query, true),
 
+  // `false` is sent as text: listParams drops a boolean false, and the server's default is approved only.
   timeEntries: (query: TimeEntryExportQuery) =>
-    download('/api/v1/exports/time-entries', query, true, true),
+    download(
+      '/api/v1/exports/time-entries',
+      { ...query, approvedOnly: query.approvedOnly === false ? 'false' : query.approvedOnly },
+      true,
+      true,
+    ),
 
   projectCosts: (query: ExportQuery & { projectId?: string }) =>
     download('/api/v1/exports/project-costs', query, true),

@@ -114,19 +114,29 @@ public class AssignEmployeeToProjectCommandHandler : IRequestHandler<AssignEmplo
             // office almost never means "refuse this," they mean "keep them
             // on," so this extends the existing posting to cover the request
             // instead of rejecting it. A closed posting reopens; an
-            // open-ended one already covers whatever was asked.
+            // open-ended one already covers whatever was asked. It is never
+            // shortened here: ending a posting is its own action.
             if (startDate < overlapping.StartDate)
             {
                 overlapping.StartDate = startDate;
                 overlapping.AcknowledgedAt = null;
             }
 
-            if (overlapping.EndDate != endDate)
+            DateOnly? coveredUntil = overlapping.EndDate is null || endDate is null
+                ? null
+                : overlapping.EndDate > endDate ? overlapping.EndDate : endDate;
+
+            if (overlapping.EndDate != coveredUntil)
             {
                 overlapping.AcknowledgedAt = null;
             }
 
-            overlapping.EndDate = endDate;
+            overlapping.EndDate = coveredUntil;
+
+            if (request.CustomerCompanyId is not null)
+            {
+                overlapping.CustomerCompanyId = request.CustomerCompanyId;
+            }
 
             await EmployeeEquipmentSync.FollowEmployeeAsync(
                 _context, request.EmployeeId, request.ProjectId, cancellationToken);

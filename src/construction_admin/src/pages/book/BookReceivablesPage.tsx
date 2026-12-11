@@ -36,6 +36,7 @@ import { paths } from '../../routes/paths';
 import { formatDate, formatMoney } from '../../utils/formatting';
 import { companyNow } from '../../utils/companyTime';
 import { ProjectLabel } from '../../components/ProjectLabel';
+import { parseAmount } from '../../utils/parseAmount';
 
 function today(): string {
   const now = companyNow();
@@ -394,7 +395,7 @@ function SettleDialog({
   const [method, setMethod] = useState<BookPaymentMethod | ''>('');
   const [note, setNote] = useState('');
 
-  const parsed = Number(amount.replace(',', '.'));
+  const parsed = parseAmount(amount);
   const valid = isInvoice
     ? Number.isFinite(parsed) && parsed > 0 && parsed <= row.openAmount && paidOn !== ''
     : paidOn !== '';

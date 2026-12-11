@@ -1,5 +1,6 @@
 using Construction.Application.Common.Exceptions;
 using Construction.Application.Features.Materials.Commands.AdjustMaterialQuantity;
+using Construction.Application.Features.Materials.Commands.UpdateMaterial;
 using Microsoft.EntityFrameworkCore;
 
 namespace Construction.IntegrationTests;
@@ -30,6 +31,27 @@ public class MaterialStockTests : IntegrationTestBase
             Change = change,
             Reason = reason
         }));
+
+    [Fact]
+    public async Task Editing_a_material_does_not_undo_stock_booked_since_the_form_was_opened()
+    {
+        var material = await InScope(scope => TestData.SeedMaterialAsync(scope, quantity: 100m));
+        await AdjustAsync(material.Id, 50m, "Delivery");
+
+        UpdateMaterialCommand Edit(decimal quantity) => new()
+        {
+            Id = material.Id, Name = $"{material.Name} II", Unit = material.Unit,
+            Quantity = quantity, ExpectedQuantity = 100m,
+        };
+
+        // Only the name was changed in the form that still showed 100.
+        await InScope(scope => scope.Send(Edit(100m)));
+        Assert.Equal(150m, await QuantityOf(material.Id));
+
+        // A corrected quantity typed over a stale figure is refused rather than applied.
+        await Assert.ThrowsAsync<ConflictException>(() => InScope(scope => scope.Send(Edit(90m))));
+        Assert.Equal(150m, await QuantityOf(material.Id));
+    }
 
     [Fact]
     public async Task Receiving_stock_adds_to_the_quantity()

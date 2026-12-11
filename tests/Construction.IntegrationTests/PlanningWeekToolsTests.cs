@@ -253,4 +253,33 @@ public class PlanningWeekToolsTests : IntegrationTestBase
         var afterwards = await InScopeAs(UserRole.Admin, scope => scope.Send(new RemindUnconfirmedPostingsCommand { Date = day }));
         Assert.Equal(reminded - 1, afterwards);
     }
+
+    [Fact]
+    public async Task The_sick_rate_of_a_position_is_the_share_of_its_working_days_lost_to_approved_sick_leave()
+    {
+        var position = $"Zidar-{Guid.NewGuid():N}";
+        var worker = await InScope(scope => TestData.SeedEmployeeAsync(scope));
+        var monday = MondayOf(Today).AddDays(-14);
+
+        await InScope(async scope =>
+        {
+            var tracked = await scope.Db.Employees.FirstAsync(e => e.Id == worker.Id);
+            tracked.Position = position;
+            scope.Db.Absences.AddRange(
+                // Three working days, counted.
+                new Absence { EmployeeId = worker.Id, Type = AbsenceType.SickLeave, Status = AbsenceStatus.Approved, StartDate = monday, EndDate = monday.AddDays(2) },
+                // Annual leave and a request nobody approved, not counted.
+                new Absence { EmployeeId = worker.Id, Type = AbsenceType.AnnualLeave, Status = AbsenceStatus.Approved, StartDate = monday.AddDays(7), EndDate = monday.AddDays(8) },
+                new Absence { EmployeeId = worker.Id, Type = AbsenceType.SickLeave, Status = AbsenceStatus.Requested, StartDate = monday.AddDays(14), EndDate = monday.AddDays(15) });
+            await scope.Db.SaveChangesAsync();
+            return 0;
+        });
+
+        var rates = await InScopeAs(UserRole.Admin, scope => scope.Send(new GetAbsenceRatesQuery()));
+        var mine = Assert.Single(rates, r => r.Position == position);
+
+        // Twelve whole weeks hold 60 working days: 3 of 60.
+        Assert.Equal(1, mine.People);
+        Assert.Equal(0.05m, mine.SickRate);
+    }
 }

@@ -1,14 +1,15 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
-import { ApiError } from '../../api/apiError';
 import { newIdempotencyKey } from '../../api/idempotency';
 import { timeEntriesApi, type ClockInInput, type ClockOutInput } from '../../api/timeEntries';
 import { useAuth } from '../../auth/useAuth';
 import {
+  alreadyDone,
   loadCachedShift,
   loadFailed,
   loadOps,
+  noAnswer,
   saveCachedShift,
   saveFailed,
   saveOps,
@@ -27,11 +28,6 @@ export function useCurrentShift() {
 
 export function useClockInSites() {
   return useQuery({ queryKey: [...timeEntryKeys.all, 'clock-in-sites'], queryFn: timeEntriesApi.clockInSites, staleTime: 5 * 60000 });
-}
-
-/** True when the request never got an answer, so it may or may not have arrived: no signal, a lost reply, a timeout. */
-function noAnswer(error: unknown): boolean {
-  return !(error instanceof ApiError) || error.status === undefined || error.status === 408 || error.status >= 500 || error.status === 401 || error.status === 429;
 }
 
 /**
@@ -87,8 +83,8 @@ export function useShiftState() {
         } catch (error) {
           if (noAnswer(error)) break;
 
-          // 409: already in the state the action asked for (a shift is running / none is), so there is nothing to tell.
-          if ((error as ApiError).status !== 409) {
+          // Nothing to tell about those; every other refusal, other 409s included, is shown.
+          if (!alreadyDone(error)) {
             lost.push({ id: op.id, kind: op.kind, occurredAt: op.occurredAt, message: (error as Error).message });
           }
         }

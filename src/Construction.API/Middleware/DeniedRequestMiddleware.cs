@@ -21,6 +21,12 @@ public partial class DeniedRequestMiddleware
         _logger = logger;
     }
 
+    /// <summary>A 403 nothing threw: the endpoint's role policy turned the request away before any handler ran.</summary>
+    public const string RoleReason = "The account's role is not allowed to use this part of the system.";
+
+    /// <summary>Never the exception's own text here: it names the record that was hidden.</summary>
+    public const string HiddenReason = "The record is outside what this account may see.";
+
     [GeneratedRegex(@"^/?api/(v\{version:apiVersion\}/)?")]
     private static partial Regex ApiPrefix();
 
@@ -32,17 +38,17 @@ public partial class DeniedRequestMiddleware
         }
         catch (Exception exception) when (exception is ForbiddenAccessException or HiddenRecordException)
         {
-            await RecordAsync(context, currentUser, clock);
+            await RecordAsync(context, currentUser, clock, exception is HiddenRecordException ? HiddenReason : exception.Message);
             throw;
         }
 
         if (context.Response.StatusCode == StatusCodes.Status403Forbidden)
         {
-            await RecordAsync(context, currentUser, clock);
+            await RecordAsync(context, currentUser, clock, RoleReason);
         }
     }
 
-    private async Task RecordAsync(HttpContext context, ICurrentUserService currentUser, IDateTimeProvider clock)
+    private async Task RecordAsync(HttpContext context, ICurrentUserService currentUser, IDateTimeProvider clock, string reason)
     {
         if (currentUser.UserId is not { } userId)
         {
@@ -66,6 +72,7 @@ public partial class DeniedRequestMiddleware
                 Method = context.Request.Method,
                 Route = route.Length > 200 ? route[..200] : route,
                 IpAddress = currentUser.IpAddress,
+                Reason = reason.Length > 300 ? reason[..300] : reason,
             });
 
             await db.SaveChangesAsync(CancellationToken.None);

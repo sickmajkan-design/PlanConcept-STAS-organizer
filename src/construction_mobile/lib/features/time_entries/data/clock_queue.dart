@@ -137,6 +137,18 @@ class ClockQueue {
 
   bool _restored = false;
 
+  Future<void> _turn = Future<void>.value();
+
+  /// One sender at a time. A resume, the retry timer and a press of the button can arrive together, and two of them
+  /// working the same queue would take off an action that was never sent.
+  Future<T> exclusive<T>(Future<T> Function() action) {
+    final next = _turn.then((_) => action());
+
+    _turn = next.then((_) {}, onError: (_) {});
+
+    return next;
+  }
+
   /// Who the queue is being read for. Everything below answers for this person
   /// only; what belongs to somebody else stays on disk until they sign in.
   ///

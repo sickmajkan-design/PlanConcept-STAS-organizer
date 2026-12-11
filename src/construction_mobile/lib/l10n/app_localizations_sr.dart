@@ -1643,6 +1643,16 @@ class AppLocalizationsSr extends AppLocalizations {
   String get shiftOff => 'Niste prijavljeni na smjenu';
 
   @override
+  String get shiftUnknown => 'Stanje smjene nije poznato';
+
+  @override
+  String get shiftUnknownHint =>
+      'Server ne odgovara. Ono što zabilježite biće poslato kad bude signala.';
+
+  @override
+  String get shiftClockOutAnyway => 'Odjavi se sa smjene';
+
+  @override
   String shiftSince(String time) {
     return 'Od $time';
   }

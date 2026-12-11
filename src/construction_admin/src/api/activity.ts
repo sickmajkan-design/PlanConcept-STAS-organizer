@@ -22,6 +22,7 @@ export interface ActivityEvent {
   method: string | null;
   route: string | null;
   client: 'web' | 'app' | null;
+  reason: string | null;
 }
 
 export interface ActivityDenied {
@@ -32,6 +33,7 @@ export interface ActivityDenied {
   route: string;
   count: number;
   lastAt: string;
+  reason: string | null;
 }
 
 export interface ActivityAlert {

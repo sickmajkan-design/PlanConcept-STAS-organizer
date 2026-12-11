@@ -1,3 +1,5 @@
+using Construction.Application.Features.BookImport;
+using System.Text.RegularExpressions;
 using System.Globalization;
 using System.Linq.Expressions;
 using Construction.Application.Common.Interfaces;
@@ -349,11 +351,16 @@ public static class LedgerCellMath
             return 0m;
         }
 
-        var normalized = value.Replace(',', '.');
+        var text = value.Trim().Replace(" ", string.Empty);
 
-        return decimal.TryParse(normalized, NumberStyles.Any, CultureInfo.InvariantCulture, out var parsed)
-            ? parsed
-            : 0m;
+        // "10.000" is ten thousand. The server's own cells are written with at most two decimals, so a lone dot
+        // before exactly three digits can only have been typed as a thousands separator.
+        if (Regex.IsMatch(text, @"^-?[1-9]\d{0,2}(\.\d{3})+$"))
+        {
+            text = text.Replace(".", string.Empty);
+        }
+
+        return ImportNames.ParseNumber(text, out _) ?? 0m;
     }
 }
 

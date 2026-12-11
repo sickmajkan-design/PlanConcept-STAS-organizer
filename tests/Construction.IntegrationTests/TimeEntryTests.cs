@@ -1,4 +1,6 @@
+using ClosedXML.Excel;
 using Construction.Application.Common.Exceptions;
+using Construction.Application.Features.Exports.Queries;
 using Construction.Application.Features.Costs.Queries.GetProjectCosts;
 using Construction.Application.Features.TimeEntries.Commands.ClockIn;
 using Construction.Application.Features.TimeEntries.Commands.ClockOut;
@@ -1035,6 +1037,45 @@ public class TimeEntryTests : IntegrationTestBase
         var start = DateOnly.FromDateTime(day);
         var priced = await InScope(scope => ProjectLabourPricing.LoadAsync(scope.Db, start, start, project.Id, CancellationToken.None));
         Assert.Equal(960, priced.Sum(p => p.Minutes));
+
+        // The Excel file with "approved only" off: waiting hours count, a rejected shift is listed without hours,
+        // a running one is not in the file.
+        await InScope(async scope =>
+        {
+            var running = Shift(day.AddHours(18), TimeSpan.FromHours(1), TimeEntryStatus.InProgress);
+            running.EndedAt = null;
+            scope.Db.TimeEntries.AddRange(Shift(day.AddHours(10), TimeSpan.FromHours(1), TimeEntryStatus.Submitted), running);
+            await scope.Db.SaveChangesAsync();
+        });
+
+        async Task<(int Rows, double Minutes)> ExportAsync(bool approvedOnly)
+        {
+            var file = await InScope(scope =>
+            {
+                ActAs(scope, admin, null);
+                return scope.Send(new ExportTimeEntriesQuery
+                {
+                    From = start.AddDays(-1), To = start.AddDays(2), EmployeeId = employee.Id, ApprovedOnly = approvedOnly,
+                });
+            });
+
+            using var stream = new MemoryStream(file.Content);
+            var sheet = new XLWorkbook(stream).Worksheets.First();
+            var data = Enumerable.Range(2, sheet.LastRowUsed()!.RowNumber() - 1)
+                .Where(row => !sheet.Cell(row, 4).IsEmpty())
+                .ToList();
+
+            return (data.Count, data.Where(row => !sheet.Cell(row, 7).IsEmpty())
+                .Sum(row => sheet.Cell(row, 7).GetValue<double>() * 1440));
+        }
+
+        var all = await ExportAsync(approvedOnly: false);
+        Assert.Equal(4, all.Rows);
+        Assert.Equal(1020, all.Minutes, 3);
+
+        var approved = await ExportAsync(approvedOnly: true);
+        Assert.Equal(2, approved.Rows);
+        Assert.Equal(960, approved.Minutes, 3);
     }
 
     private async Task<(Construction.Application.Features.TimeEntries.Models.TimeEntryDto Entry, User Reviewer)>

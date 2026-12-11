@@ -895,6 +895,9 @@
   "shiftTitle": "My work time",
   "shiftRunning": "You are clocked in",
   "shiftOff": "You are not clocked in",
+  "shiftUnknown": "Shift status unknown",
+  "shiftUnknownHint": "No answer from the server. Whatever you record is sent when there is signal.",
+  "shiftClockOutAnyway": "Clock out",
   "shiftSince": "Since {time}",
   "@shiftSince": {
     "placeholders": {

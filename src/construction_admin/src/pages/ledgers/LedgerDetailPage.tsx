@@ -124,13 +124,13 @@ import { LedgerChecksPanel, LedgerExportButton, LedgerReportHoursStrip } from '.
 import { paths } from '../../routes/paths';
 import { formatDate, formatMoney } from '../../utils/formatting';
 import { ProjectLabel } from '../../components/ProjectLabel';
+import { parseAmount } from '../../utils/parseAmount';
 
 const NUMERIC_TYPES: readonly LedgerColumnDataType[] = ['Number', 'Currency'];
 
 function parseNumeric(value: string | null): number {
   if (!value) return 0;
-  const cleaned = value.replace(',', '.').trim();
-  const parsed = Number(cleaned);
+  const parsed = parseAmount(value);
   return Number.isNaN(parsed) ? 0 : parsed;
 }
 
@@ -1273,7 +1273,7 @@ function SummaryBoxDialog({
     setColor(box?.color ?? DEFAULT_BOX_COLOR);
   }, [open, box]);
 
-  const numericManualValue = manualValue.trim() === '' ? null : Number(manualValue.replace(',', '.'));
+  const numericManualValue = manualValue.trim() === '' ? null : parseAmount(manualValue);
   const canSubmit =
     label.trim() !== '' && (useColumn ? sourceColumnId !== '' : numericManualValue !== null);
 

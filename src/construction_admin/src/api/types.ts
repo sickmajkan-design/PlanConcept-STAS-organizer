@@ -916,6 +916,8 @@ export interface MaterialPricing {
 }
 
 export interface MaterialInput {
+  /** Edit only: the stock the form was opened with, so an untouched field does not undo a delivery. */
+  expectedQuantity?: number;
   name: string;
   unit: string;
   quantity: number;

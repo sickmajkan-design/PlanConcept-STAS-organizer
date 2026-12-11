@@ -4,6 +4,7 @@ import '../../../core/models/paged_list.dart';
 import '../../../core/network/api_repository.dart';
 import '../../../core/network/network_providers.dart';
 import 'models/tool_rental_out.dart';
+import '../../../core/utils/formatting.dart';
 
 /// Loans of a tool out to another company or person — see
 /// `VehicleRentalOutRepository` for the pattern this mirrors.
@@ -46,7 +47,7 @@ class ToolRentalOutRepository extends ApiRepository {
         'customerId': ?customerId,
         'renterName': renterName,
         'dailyRate': dailyRate,
-        'startDate': ?startDate?.toIso8601String(),
+        'startDate': ?(startDate == null ? null : apiDate(startDate)),
         'note': ?note,
       },
     );
@@ -60,7 +61,7 @@ class ToolRentalOutRepository extends ApiRepository {
     return putJson(
       '/api/v1/tool-rentals-out/$id/return',
       ToolRentalOut.fromJson,
-      data: {'endDate': ?endDate?.toIso8601String()},
+      data: {'endDate': ?(endDate == null ? null : apiDate(endDate))},
     );
   }
 
@@ -79,7 +80,7 @@ class ToolRentalOutRepository extends ApiRepository {
         'customerId': ?customerId,
         'renterName': renterName,
         'dailyRate': dailyRate,
-        'startDate': startDate.toIso8601String(),
+        'startDate': apiDate(startDate),
         'note': ?note,
       },
     );

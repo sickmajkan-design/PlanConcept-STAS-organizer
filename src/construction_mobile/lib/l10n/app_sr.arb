@@ -547,6 +547,9 @@
   "shiftTitle": "Moje radno vrijeme",
   "shiftRunning": "Prijavljeni ste na smjenu",
   "shiftOff": "Niste prijavljeni na smjenu",
+  "shiftUnknown": "Stanje smjene nije poznato",
+  "shiftUnknownHint": "Server ne odgovara. Ono što zabilježite biće poslato kad bude signala.",
+  "shiftClockOutAnyway": "Odjavi se sa smjene",
   "shiftSince": "Od {time}",
   "@shiftSince": {
     "placeholders": {

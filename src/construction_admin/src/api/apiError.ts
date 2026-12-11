@@ -42,6 +42,9 @@ const KIND_TO_MESSAGE_KEY: Record<ApiErrorKind, MessageKey> = {
 export class ApiError extends Error {
   readonly status?: number;
 
+  /** The text as it arrived, before translation: for code that has to recognise which refusal this is. */
+  readonly rawMessage: string;
+
   /** Seconds the server asked the caller to wait (`Retry-After`), on a refusal for going too fast. */
   readonly retryAfterSeconds?: number;
 
@@ -77,6 +80,7 @@ export class ApiError extends Error {
     super(localize(message));
     this.name = 'ApiError';
     this.status = status;
+    this.rawMessage = message;
     this.fieldErrors = Object.fromEntries(
       Object.entries(fieldErrors).map(([field, messages]) => [field, messages.map(localize)]),
     );

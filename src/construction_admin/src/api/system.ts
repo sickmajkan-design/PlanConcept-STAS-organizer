@@ -95,6 +95,9 @@ export interface BackupItem {
   hasDocuments: boolean;
   /** A verified copy exists off the server. */
   offsite: boolean;
+  /** `laptop` for a copy pulled by hand, `remote` for the storage upload. */
+  offsiteKind?: 'laptop' | 'remote' | null;
+  offsiteAtUtc?: string | null;
 }
 
 export interface BackupStatus {

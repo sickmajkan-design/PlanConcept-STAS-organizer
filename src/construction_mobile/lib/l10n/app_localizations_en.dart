@@ -1640,6 +1640,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get shiftOff => 'You are not clocked in';
 
   @override
+  String get shiftUnknown => 'Shift status unknown';
+
+  @override
+  String get shiftUnknownHint =>
+      'No answer from the server. Whatever you record is sent when there is signal.';
+
+  @override
+  String get shiftClockOutAnyway => 'Clock out';
+
+  @override
   String shiftSince(String time) {
     return 'Since $time';
   }

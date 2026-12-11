@@ -4,6 +4,7 @@ import '../../../core/models/paged_list.dart';
 import '../../../core/network/api_repository.dart';
 import '../../../core/network/network_providers.dart';
 import 'models/vehicle_rental_rate.dart';
+import '../../../core/utils/formatting.dart';
 
 /// The rent/lease rate history for a vehicle — separate from the vehicle's
 /// own `ownershipType` flag, which only says whether it is rented at all.
@@ -48,8 +49,8 @@ class VehicleRentalRateRepository extends ApiRepository {
         'vehicleId': vehicleId,
         'monthlyAmount': monthlyAmount,
         'provider': ?provider,
-        'startDate': ?startDate?.toIso8601String(),
-        'endDate': ?endDate?.toIso8601String(),
+        'startDate': ?(startDate == null ? null : apiDate(startDate)),
+        'endDate': ?(endDate == null ? null : apiDate(endDate)),
         'note': ?note,
       },
     );
@@ -71,8 +72,8 @@ class VehicleRentalRateRepository extends ApiRepository {
       data: {
         'monthlyAmount': monthlyAmount,
         'provider': ?provider,
-        'startDate': startDate.toIso8601String(),
-        'endDate': ?endDate?.toIso8601String(),
+        'startDate': apiDate(startDate),
+        'endDate': ?(endDate == null ? null : apiDate(endDate)),
         'note': ?note,
       },
     );

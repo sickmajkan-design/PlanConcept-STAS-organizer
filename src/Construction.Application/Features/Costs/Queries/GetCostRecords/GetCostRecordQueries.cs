@@ -656,6 +656,9 @@ public class GetVehicleExpensesSummaryQueryHandler
             query = query.Where(e => e.OccurredOn <= to);
         }
 
+        // A rejected cost stays on the list, but it is not money that was spent.
+        query = query.Where(e => e.Status != VehicleExpenseStatus.Rejected);
+
         var count = await query.CountAsync(cancellationToken);
         var totalAmount = await query.SumAsync(e => e.Amount, cancellationToken);
         var totalLitres = await query

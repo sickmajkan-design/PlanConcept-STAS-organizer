@@ -138,6 +138,19 @@ public class WeeklyReportLedgerEntryTests : IntegrationTestBase
     }
 
     [Fact]
+    public async Task A_worker_sent_again_has_their_hours_corrected_not_listed_twice()
+    {
+        var w = await SeedAsync();
+        await SendAsync(w, 2050, WholeWeek, [new ReportLineInput(w.Anna.Id, 40m), new ReportLineInput(w.Boris.Id, 38m)]);
+
+        var corrected = await SendAsync(w, 2050, WholeWeek, [new ReportLineInput(w.Anna.Id, 42m)]);
+
+        Assert.Equal(2, corrected.Lines.Count);
+        Assert.Equal(80m, corrected.Quantity);
+        Assert.Equal(42m, Assert.Single(corrected.Lines, l => l.EmployeeId == w.Anna.Id).Hours);
+    }
+
+    [Fact]
     public async Task Nothing_is_entered_in_the_sheet_before_the_approval()
     {
         var w = await SeedAsync();

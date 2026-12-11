@@ -26,7 +26,8 @@ import { activityApi, type ActivityEvent } from '../../api/activity';
 import { ErrorState } from '../../components/ErrorState';
 import { PageHeader } from '../../components/PageHeader';
 import { useEnumLabel } from '../../i18n/enumLabels';
-import { useT } from '../../i18n/useI18n';
+import { translateServerMessage } from '../../i18n/serverMessages.sr';
+import { useI18n } from '../../i18n/useI18n';
 import { companyDayBounds, formatDateTime, todayCompany } from '../../utils/formatting';
 import { companyDateOf } from '../../utils/companyTime';
 import { deniedLabel } from './deniedLabel';
@@ -97,7 +98,7 @@ function Rows<T>({ rows, columns, rowKey, empty }: { rows: T[]; columns: Column<
  * anybody by itself.
  */
 export function ActivityPage() {
-  const t = useT();
+  const { t, locale } = useI18n();
   const enumLabel = useEnumLabel();
   const [view, setView] = useState<View>('people');
   const [role, setRole] = useState('');
@@ -129,9 +130,13 @@ export function ActivityPage() {
     setView(to);
   };
 
+  // The server writes the reason in English; older records have none.
+  const reasonText = (reason: string | null): string =>
+    reason ? ((locale === 'sr' && translateServerMessage(reason)) || reason) : t('activity.noReason');
+
   const what = (event: ActivityEvent): string => {
     if (event.kind === 'Login') return event.client === 'app' ? t('presence.clientApp') : t('presence.clientWeb');
-    if (event.kind === 'Denied') return deniedLabel(t, event.method ?? '', event.route ?? '');
+    if (event.kind === 'Denied') return `${deniedLabel(t, event.method ?? '', event.route ?? '')}. ${reasonText(event.reason)}`;
     if (event.kind === 'Export') return `${enumLabel('auditAction', 'Exported')}: ${event.subject ?? ''}`;
 
     const parts = [enumLabel('auditEntity', event.entity)];
@@ -246,13 +251,14 @@ export function ActivityPage() {
           {view === 'denied' && (
             <Rows
               rows={data?.deniedRequests ?? []}
-              rowKey={(row) => `${row.userId}-${row.method}-${row.route}`}
+              rowKey={(row) => `${row.userId}-${row.method}-${row.route}-${row.reason}`}
               empty={query.isLoading ? t('common.loading') : t('activity.noDenied')}
               columns={[
                 { label: t('activity.lastTime'), render: (r) => formatDateTime(r.lastAt) },
                 { label: t('presence.user'), render: (r) => <Typography variant="body2" sx={{ fontWeight: 600 }}>{r.name}</Typography> },
                 { label: t('presence.role'), render: (r) => enumLabel('role', r.role) },
-                { label: t('activity.attempted'), render: (r) => <><Typography variant="body2">{deniedLabel(t, r.method, r.route)}</Typography><Typography variant="caption" color="text.secondary">{r.method} {r.route}</Typography></> },
+                { label: t('activity.attempted'), render: (r) => <Typography variant="body2" title={`${r.method} ${r.route}`}>{deniedLabel(t, r.method, r.route)}</Typography> },
+                { label: t('activity.reason'), render: (r) => <Typography variant="body2">{reasonText(r.reason)}</Typography> },
                 { label: t('activity.times'), render: (r) => `${r.count} ×` },
               ]}
             />

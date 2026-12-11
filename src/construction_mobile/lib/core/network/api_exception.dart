@@ -62,6 +62,25 @@ class ApiException implements Exception {
 
   bool get isUnauthorized => statusCode == 401;
 
+  /// Nothing was decided about the request itself, so a queued one is kept and sent again. Everything else is the
+  /// server's refusal and would be refused every time.
+  bool get isRetryable => switch (kind) {
+        ApiFailureKind.offline ||
+        ApiFailureKind.timeout ||
+        ApiFailureKind.cancelled ||
+        ApiFailureKind.certificate ||
+        ApiFailureKind.unauthorized ||
+        ApiFailureKind.server =>
+          true,
+        _ => statusCode == 408 ||
+            statusCode == 429 ||
+            // The first attempt with this key has not finished yet.
+            (statusCode == 409 && message.contains('still being processed')),
+      };
+
+  /// The key already belongs to an earlier attempt of this action that reached the server.
+  bool get isKeyAlreadyUsed => statusCode == 422 && message.contains('idempotency key');
+
   /// First message recorded for [field], if the server reported one.
   /// Field names are matched case-insensitively because the API reports
   /// them in PascalCase while the client uses camelCase.

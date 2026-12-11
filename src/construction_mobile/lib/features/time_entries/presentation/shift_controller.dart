@@ -22,7 +22,12 @@ class ShiftState {
     this.queued,
     this.failure,
     this.isBusy = false,
+    this.isUnknown = false,
   });
+
+  /// No answer from the server and nothing remembered: the worker may or may not be on shift, and the screen must
+  /// not claim either.
+  final bool isUnknown;
 
   final TimeEntry? shift;
 
@@ -74,6 +79,7 @@ class ShiftState {
       queued: clearQueued ? null : (queued ?? this.queued),
       failure: clearError ? null : (failure ?? this.failure),
       isBusy: isBusy ?? this.isBusy,
+      isUnknown: isUnknown,
     );
   }
 }
@@ -99,6 +105,9 @@ class ShiftController extends AsyncNotifier<ShiftState> {
   static const retryInterval = Duration(minutes: 1);
 
   Timer? _retryTimer;
+
+  /// Whose shift [state] last described, so one person's is never kept for the next.
+  String? _knownFor;
 
   void _retryLater() {
     _retryTimer?.cancel();
@@ -128,7 +137,7 @@ class ShiftController extends AsyncNotifier<ShiftState> {
     // Anything the last run recorded and could not send goes first, so the
     // screen is built from an up-to-date server rather than showing a shift
     // as unsent that has in fact just been accepted.
-    final rejected = await _flush(queue);
+    final rejected = await queue.exclusive(() => _flush(queue));
 
     if (queue.last != null) {
       // Still stuck. Show what this handset knows and say it is unsent.
@@ -136,17 +145,32 @@ class ShiftController extends AsyncNotifier<ShiftState> {
       return ShiftState(queued: queue.last, failure: rejected);
     }
 
-    return ShiftState(
-      shift: await ref.read(timeEntryRepositoryProvider).fetchCurrent(),
-      failure: rejected,
-    );
+    try {
+      final shift = await ref.read(timeEntryRepositoryProvider).fetchCurrent();
+      _knownFor = user.id;
+
+      return ShiftState(shift: shift, failure: rejected);
+    } on ApiException catch (exception) {
+      if (!exception.isRetryable) rethrow;
+
+      _retryLater();
+
+      // What was last heard stands; with nothing heard, say that it is not known rather than "not on shift".
+      final known = _knownFor == user.id ? state.value : null;
+
+      if (known != null && !known.isUnknown && !known.isWaitingToSend) {
+        return ShiftState(shift: known.shift, failure: rejected);
+      }
+
+      return ShiftState(isUnknown: true, failure: rejected ?? exception);
+    }
   }
 
   /// Sends what is queued, oldest first, and stops at the first thing that
   /// cannot go.
   ///
-  /// Two kinds of failure, treated differently on purpose. Still no signal
-  /// means keep it and try later. A refusal — the shift is too old now, it
+  /// Two kinds of failure, treated differently on purpose. No decision from
+  /// the server ([ApiException.isRetryable]) means keep it and try later. A refusal — the shift is too old now, it
   /// overlaps one already recorded, there is already a shift open — will be a
   /// refusal every time it is retried, so the action is dropped and the
   /// failure surfaced. Retrying it forever would be an app that quietly never
@@ -190,13 +214,16 @@ class ShiftController extends AsyncNotifier<ShiftState> {
 
         await queue.acknowledgeFirst();
       } on ApiException catch (exception) {
-        if (exception.kind == ApiFailureKind.offline ||
-            exception.kind == ApiFailureKind.timeout) {
+        // shortcut: an action the server fails on every time holds the rest back until it ages out of the queue;
+        // add an attempt limit with a visible warning if that is ever seen.
+        if (exception.isRetryable) {
           return rejected;
         }
 
         await queue.acknowledgeFirst();
-        rejected = exception;
+
+        // The first, online attempt got through and only its reply was lost.
+        if (!exception.isKeyAlreadyUsed) rejected = exception;
       }
     }
   }
@@ -204,11 +231,12 @@ class ShiftController extends AsyncNotifier<ShiftState> {
   Future<void> clockIn({String? projectId, String workType = 'Regular'}) {
     return _run(
       ClockAction.clockIn,
-      (repository, position) => repository.clockIn(
+      (repository, position, key) => repository.clockIn(
         projectId: projectId,
         workType: workType,
         latitude: position?.latitude,
         longitude: position?.longitude,
+        idempotencyKey: key,
       ),
       projectId: projectId,
       workType: workType,
@@ -218,10 +246,11 @@ class ShiftController extends AsyncNotifier<ShiftState> {
   Future<void> clockOut({int breakMinutes = 0}) {
     return _run(
       ClockAction.clockOut,
-      (repository, position) => repository.clockOut(
+      (repository, position, key) => repository.clockOut(
         breakMinutes: breakMinutes,
         latitude: position?.latitude,
         longitude: position?.longitude,
+        idempotencyKey: key,
       ),
       breakMinutes: breakMinutes,
     );
@@ -229,12 +258,12 @@ class ShiftController extends AsyncNotifier<ShiftState> {
 
   Future<void> _run(
     ClockAction kind,
-    Future<TimeEntry> Function(TimeEntryRepository, Position?) attempt, {
+    Future<TimeEntry> Function(TimeEntryRepository, Position?, String) attempt, {
     int breakMinutes = 0,
     String? projectId,
     String workType = 'Regular',
   }) async {
-    final current = state.value ?? const ShiftState();
+    var current = state.value ?? const ShiftState();
 
     // Read before anything can wait. What goes in the queue has to be the
     // moment the worker pressed the button, not the moment fifteen seconds
@@ -244,24 +273,20 @@ class ShiftController extends AsyncNotifier<ShiftState> {
     state = AsyncData(current.copyWith(isBusy: true, clearError: true));
 
     final position = await _currentPosition();
+    final queue = ref.read(clockQueueProvider);
+    final repository = ref.read(timeEntryRepositoryProvider);
 
-    try {
-      final entry = await attempt(ref.read(timeEntryRepositoryProvider), position);
+    // Minted before the first send, so a reply lost on the way back cannot record the action twice.
+    final key = newIdempotencyKey();
 
-      // Clocking out returns the finished shift; there is no running one left.
-      state = AsyncData(
-        entry.isRunning ? ShiftState(shift: entry) : const ShiftState(),
-      );
-    } on ApiException catch (exception) {
-      if (exception.kind == ApiFailureKind.offline ||
-          exception.kind == ApiFailureKind.timeout) {
-        // The one failure that is not a refusal. Nothing is wrong with what
-        // the worker did — the phone is in a basement — so it is recorded
-        // here, with the moment it happened, and sent when there is signal.
+    await queue.exclusive(() async {
+      ApiException? earlier;
+
+      Future<void> keep() async {
         final queued = PendingClockAction(
           action: kind,
           occurredAt: pressedAt,
-          idempotencyKey: newIdempotencyKey(),
+          idempotencyKey: key,
           breakMinutes: breakMinutes,
           latitude: position?.latitude,
           longitude: position?.longitude,
@@ -269,20 +294,53 @@ class ShiftController extends AsyncNotifier<ShiftState> {
           workType: workType,
         );
 
-        await ref.read(clockQueueProvider).add(queued);
+        await queue.add(queued);
 
         state = AsyncData(
-          current.copyWith(isBusy: false, queued: queued, clearError: true),
+          current.copyWith(isBusy: false, queued: queued, failure: earlier),
         );
         _retryLater();
-        return;
       }
 
-      // Everything else is the server saying no — already clocked in, break
-      // longer than the shift, no employee record. Queueing those would only
-      // move the same refusal to later.
-      state = AsyncData(current.copyWith(isBusy: false, failure: exception));
-    }
+      // Anything still waiting goes first, or an end could reach the server before its start.
+      if (!queue.isEmpty) {
+        earlier = await _flush(queue);
+
+        if (!queue.isEmpty) return keep();
+
+        TimeEntry? shift = current.shift;
+
+        try {
+          shift = await repository.fetchCurrent();
+        } on ApiException {
+          // Unchanged; the next build asks again.
+        }
+
+        current = ShiftState(shift: shift);
+      }
+
+      try {
+        final entry = await attempt(repository, position, key);
+
+        // Clocking out returns the finished shift; there is no running one left.
+        state = AsyncData(
+          ShiftState(shift: entry.isRunning ? entry : null, failure: earlier),
+        );
+
+        // Refreshes the copy kept for reading offline, which a POST does not touch.
+        repository.fetchCurrent().ignore();
+      } on ApiException catch (exception) {
+        // Nothing is wrong with what the worker did — the phone is in a
+        // basement or the server is not answering — so it is recorded here,
+        // with the moment it happened, and sent later.
+        if (exception.isRetryable) return keep();
+
+        // Everything else is the server saying no — already clocked in, break
+        // longer than the shift, no employee record. Queueing those would only
+        // move the same refusal to later.
+        state = AsyncData(current.copyWith(isBusy: false, failure: exception));
+      }
+    });
   }
 
   /// A position for the stamp, or null if one cannot be had quickly.

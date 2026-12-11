@@ -15,6 +15,7 @@ import { useT } from '../../i18n/useI18n';
 import { formatDateTime } from '../../utils/formatting';
 import { formatDuration } from '../../features/system/formatDuration';
 import { formatSize } from '../../features/system/formatSize';
+import { offsiteText } from '../../features/system/offsiteText';
 import { serverAlerts, worstTone, type AlertTone } from '../../features/system/serverStatusAlerts';
 import { ServerAlertsCard } from '../../features/system/ServerAlertsCard';
 import { ServerErrorsCard, ServerErrorsTile } from '../../features/system/ServerErrorsCard';
@@ -517,7 +518,7 @@ function BackupsSection({ status }: { status: ServerStatus }) {
             <Stack direction="row" sx={{ alignItems: 'center', gap: 1 }}>
               <StatusDot tone={newest.offsite ? 'success' : 'warning'} />
               <Typography variant="body2" sx={{ fontWeight: 500, color: newest.offsite ? 'text.primary' : 'warning.main' }}>
-                {newest.offsite ? t('serverStatus.backupYes') : t('serverStatus.backupServerOnly')}
+                {newest.offsite ? offsiteText(newest, t) : t('serverStatus.backupServerOnly')}
               </Typography>
             </Stack>
           </Stack>

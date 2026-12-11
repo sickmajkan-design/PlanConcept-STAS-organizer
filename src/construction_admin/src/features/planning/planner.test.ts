@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { PlanningData, PlanningEmployee, PlanningProject } from '../../api/planning';
 import { attendanceFor } from './attendance';
-import { capacity, dayCounts, decisionsFor, load, shortfall, siteLines, weekMatrix, withExtraNeed } from './planner';
+import { atRisk, capacity, dayCounts, decisionsFor, load, shortfall, siteLines, weekMatrix, withExtraNeed } from './planner';
 import { buildPlan } from './planningLogic';
 
 // Monday 2026-10-05 .. Sunday 2026-10-25, three weeks, today is Wednesday the 7th.
@@ -107,6 +107,15 @@ describe('capacity', () => {
     expect(zidar.map((w) => [w.need, w.available])).toEqual([[3, 2], [3, 1], [3, 2]]);
     expect(load(zidar[1])).toBe(3);
     expect(shortfall(zidar[1])).toBe(2);
+  });
+
+  it('marks a week that fits only while nobody is off sick, using the position sick rate', () => {
+    const fits = build([person('a', 'Zidar', [['s1', FROM, null]]), person('b', 'Zidar', [['s1', FROM, null]])], [site('s1', { Zidar: 2 })]);
+    const week = capacity(fits, FROM, 1, new Map([['zidar', 0.1]]))[0].weeks[0];
+
+    expect([week.need, week.available, week.expected]).toEqual([2, 2, 1.8]);
+    expect(atRisk(week)).toBe(true);
+    expect(atRisk(capacity(fits, FROM, 1)[0].weeks[0])).toBe(false);
   });
 
   it('treats needs with nobody to meet them as infinitely full', () => {

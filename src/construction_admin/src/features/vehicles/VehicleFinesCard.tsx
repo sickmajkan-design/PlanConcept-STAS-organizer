@@ -39,6 +39,7 @@ import type { MessageKey } from '../../i18n/en';
 import { dateOnlyOffset, formatDate, formatMoney } from '../../utils/formatting';
 import { useAllEmployeesQuery } from '../employees/useEmployees';
 import { useAddVehicleFine, useDeleteVehicleFine, useUpdateVehicleFine, useVehicleFinesQuery } from './useVehicleFines';
+import { parseAmount } from '../../utils/parseAmount';
 
 /** The fines a vehicle has collected: what for, how much, by when, who drove and who bears it. */
 export function VehicleFinesCard({ vehicleId, holderId }: { vehicleId: string; holderId: string | null }) {
@@ -188,7 +189,7 @@ function FineDialog({
 
   const mutation = isEdit ? update : add;
   const error = mutation.isError ? toApiError(mutation.error) : null;
-  const amountNumber = Number(amount.replace(',', '.'));
+  const amountNumber = parseAmount(amount);
   const needsDriver = borneBy === 'Driver' && !driverId;
   const datesOk = !dueDate || dueDate >= occurredOn;
   const valid = description.trim() !== '' && amount !== '' && Number.isFinite(amountNumber) && amountNumber >= 0 && datesOk && !needsDriver;

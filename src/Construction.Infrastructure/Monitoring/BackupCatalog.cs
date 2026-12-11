@@ -37,13 +37,18 @@ public sealed class BackupCatalog : IBackupCatalog
                 var archive = Path.Combine(_directory, stem + "-files.tar.gz");
                 var hasArchive = File.Exists(archive);
 
+                // The storage upload counts before a copy pulled by hand.
+                var receipt = new[] { dump + ".offsite", dump + ".laptop" }.FirstOrDefault(File.Exists);
+
                 items.Add(new BackupItemDto
                 {
                     Name = Path.GetFileName(dump),
                     TakenAtUtc = taken,
                     SizeBytes = new FileInfo(dump).Length + (hasArchive ? new FileInfo(archive).Length : 0),
                     HasDocuments = hasArchive,
-                    Offsite = File.Exists(dump + ".offsite"),
+                    Offsite = receipt is not null,
+                    OffsiteKind = receipt is null ? null : receipt.EndsWith(".laptop", StringComparison.Ordinal) ? "laptop" : "remote",
+                    OffsiteAtUtc = receipt is null ? null : File.GetLastWriteTimeUtc(receipt),
                 });
             }
 

@@ -182,6 +182,29 @@ public class ScheduleTests : IntegrationTestBase
     }
 
     [Fact]
+    public async Task Posting_again_never_shortens_an_open_or_longer_posting()
+    {
+        var employee = await InScope(scope => TestData.SeedEmployeeAsync(scope));
+        var project = await InScope(scope => TestData.SeedProjectAsync(scope));
+
+        Task PostAsync(DateOnly from, DateOnly? to) => InScope(scope => scope.Send(
+            new AssignEmployeeToProjectCommand(employee.Id, project.Id) { StartDate = from, EndDate = to }));
+
+        Task<EmployeeProject> PostingAsync() => InScope(scope => scope.Db.EmployeeProjects
+            .AsNoTracking().SingleAsync(ep => ep.EmployeeId == employee.Id && ep.ProjectId == project.Id));
+
+        await PostAsync(Monday, Monday.AddDays(10));
+        await PostAsync(Monday.AddDays(2), Monday.AddDays(2));
+        Assert.Equal(Monday.AddDays(10), (await PostingAsync()).EndDate);
+
+        await PostAsync(Monday.AddDays(3), null);
+        await PostAsync(Monday.AddDays(4), Monday.AddDays(4));
+        var posting = await PostingAsync();
+        Assert.Equal(Monday, posting.StartDate);
+        Assert.Null(posting.EndDate);
+    }
+
+    [Fact]
     public async Task Returning_to_a_site_later_is_a_second_posting()
     {
         // The old composite key made this unrepresentable.

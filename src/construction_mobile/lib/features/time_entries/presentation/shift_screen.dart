@@ -179,7 +179,7 @@ class _ShiftCardState extends ConsumerState<ShiftCard> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
-                    running ? l10n.shiftRunning : l10n.shiftOff,
+                    state.isUnknown ? l10n.shiftUnknown : (running ? l10n.shiftRunning : l10n.shiftOff),
                     style: theme.textTheme.titleMedium
                         ?.copyWith(fontWeight: FontWeight.w600),
                   ),
@@ -254,8 +254,21 @@ class _ShiftCardState extends ConsumerState<ShiftCard> {
               textColor: theme.colorScheme.primary,
               onConfirmed: () => running ? _clockOut(context) : _clockIn(),
             ),
+            if (state.isUnknown) _clockOutWhenUnknown(context, state, theme.colorScheme.primary),
           ],
         ),
+      ),
+    );
+  }
+
+  /// With the shift not known the worker may be on one, so ending it has to be possible too. The server refuses
+  /// whichever of the two does not apply.
+  Widget _clockOutWhenUnknown(BuildContext context, ShiftState state, Color color) {
+    return Center(
+      child: TextButton(
+        style: TextButton.styleFrom(foregroundColor: color),
+        onPressed: state.isBusy ? null : () => _clockOut(context),
+        child: Text(context.l10n.shiftClockOutAnyway),
       ),
     );
   }
@@ -302,7 +315,7 @@ class _ShiftCardState extends ConsumerState<ShiftCard> {
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
-                  running ? l10n.homeOnShift : l10n.homeOffShift,
+                  state.isUnknown ? l10n.shiftUnknown : (running ? l10n.homeOnShift : l10n.homeOffShift),
                   style: theme.textTheme.titleMedium?.copyWith(
                     color: ink,
                     fontWeight: FontWeight.w600,
@@ -332,7 +345,7 @@ class _ShiftCardState extends ConsumerState<ShiftCard> {
           ] else ...[
             const SizedBox(height: 6),
             Text(
-              l10n.homeOffShiftHint,
+              state.isUnknown ? l10n.shiftUnknownHint : l10n.homeOffShiftHint,
               style: theme.textTheme.bodyLarge?.copyWith(color: muted),
             ),
           ],
@@ -377,6 +390,7 @@ class _ShiftCardState extends ConsumerState<ShiftCard> {
             textColor: ink,
             onConfirmed: () => running ? _clockOut(context) : _clockIn(),
           ),
+          if (state.isUnknown) _clockOutWhenUnknown(context, state, ink),
         ],
       ),
     );

@@ -63,6 +63,7 @@ class MaterialRepository extends ApiRepository {
     required String name,
     required String unit,
     required double quantity,
+    double? expectedQuantity,
     String? warehouse,
     double? unitPrice,
     String? projectId,
@@ -72,6 +73,7 @@ class MaterialRepository extends ApiRepository {
       MaterialItem.fromJson,
       data: {
         'name': name,
+        'expectedQuantity': expectedQuantity,
         'unit': unit,
         'quantity': quantity,
         'warehouse': ?warehouse,

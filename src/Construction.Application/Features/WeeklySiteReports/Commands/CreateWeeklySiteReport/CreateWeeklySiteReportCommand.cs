@@ -353,6 +353,17 @@ public class CreateWeeklySiteReportCommandHandler
                 report.Pages.Clear();
                 report.Lines.Clear();
             }
+            else
+            {
+                // A worker sent again is a correction of their hours, not a second line for them.
+                var resent = request.Lines.Select(l => l.EmployeeId).ToHashSet();
+
+                foreach (var old in report.Lines.Where(l => resent.Contains(l.EmployeeId)).ToList())
+                {
+                    _context.WeeklySiteReportLines.Remove(old);
+                    report.Lines.Remove(old);
+                }
+            }
 
             var firstOrder = report.Pages.Count == 0 ? 0 : report.Pages.Max(p => p.SortOrder) + 1;
 

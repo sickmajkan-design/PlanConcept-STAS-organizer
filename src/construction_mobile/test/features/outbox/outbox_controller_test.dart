@@ -114,6 +114,38 @@ void main() {
     expect(absences.keys.last, absences.keys.first);
   });
 
+  test('a server that cannot answer keeps the request instead of dropping it', () async {
+    absences.failWith = ApiException('offline', kind: ApiFailureKind.offline);
+    await controller().submit(OutboxKind.absenceRequest, _leave());
+
+    for (final failure in [
+      ApiException('x', statusCode: 500, kind: ApiFailureKind.server),
+      ApiException('x', statusCode: 401, kind: ApiFailureKind.unauthorized),
+      ApiException('x', statusCode: 429),
+    ]) {
+      absences.failWith = failure;
+      await controller().flush();
+
+      expect(container.read(outboxControllerProvider).pendingCount, 1);
+    }
+  });
+
+  test('nothing is sent, or lost, after signing out', () async {
+    absences.failWith = ApiException('offline', kind: ApiFailureKind.offline);
+    await controller().submit(OutboxKind.absenceRequest, _leave());
+
+    container.updateOverrides([
+      currentUserProvider.overrideWithValue(null),
+      absenceRepositoryProvider.overrideWithValue(absences),
+      outboxQueueProvider.overrideWithValue(container.read(outboxQueueProvider)),
+    ]);
+    absences.failWith = ApiException('x', statusCode: 403, kind: ApiFailureKind.forbidden);
+    await controller().flush();
+
+    expect(absences.keys, hasLength(1));
+    expect(store.value, isNotNull);
+  });
+
   test('a refusal while the person is looking is thrown, not queued', () async {
     absences.failWith = ApiException(
       'overlaps',

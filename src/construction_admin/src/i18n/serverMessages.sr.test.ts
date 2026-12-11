@@ -5,7 +5,7 @@ describe('translateServerMessage', () => {
   it('translates exact messages and trims input', () => {
     expect(translateServerMessage('You are already clocked in.')).toBe('Već ste prijavljeni na posao.')
     expect(translateServerMessage('  Password is required.  ')).toBe('Lozinka je obavezna.')
-    expect(translateServerMessage('You may not see costs.')).toBe('Ne možete vidjeti troškove.')
+    expect(translateServerMessage('You may not see costs.')).toBe('Za pregled troškova potrebno je puno finansijsko pravo.')
   })
 
   it('translates interpolated messages keeping dynamic parts', () => {

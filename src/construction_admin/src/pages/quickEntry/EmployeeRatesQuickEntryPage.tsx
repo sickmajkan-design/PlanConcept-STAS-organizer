@@ -35,6 +35,7 @@ import { fetchAllPages } from '../../features/dashboard/dashboardData';
 import { useI18n, useT } from '../../i18n/useI18n';
 import { paths } from '../../routes/paths';
 import { dateOnlyOffset, formatDate, formatMoney } from '../../utils/formatting';
+import { parseAmount } from '../../utils/parseAmount';
 
 type Mode = 'pct' | 'add' | 'set';
 
@@ -169,7 +170,7 @@ export function EmployeeRatesQuickEntryPage() {
   const selectedIds = (): string[] =>
     selection.type === 'include' ? Array.from(selection.ids).map(String) : visible.map((r) => r.id).filter((id) => !selection.ids.has(id));
 
-  const amount = Number(value.replace(',', '.'));
+  const amount = parseAmount(value);
   const valueOk = value.trim() !== '' && Number.isFinite(amount) && amount >= 0;
 
   /** The new figure of a row under the chosen way; null when it cannot be worked out (no rate to start from). */

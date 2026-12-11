@@ -129,6 +129,15 @@ public class PlanningController : ApiControllerBase
         return Ok(await Mediator.Send(query, cancellationToken));
     }
 
+    /// <summary>The share of working days each position lost to sick leave over the last twelve weeks, for the capacity forecast.</summary>
+    [HttpGet("/api/v{version:apiVersion}/planning/absence-rates")]
+    [HttpGet("/api/planning/absence-rates")]
+    [ProducesResponseType(typeof(IReadOnlyList<AbsenceRateDto>), StatusCodes.Status200OK)]
+    public async Task<ActionResult<IReadOnlyList<AbsenceRateDto>>> AbsenceRates([FromQuery] GetAbsenceRatesQuery query, CancellationToken cancellationToken)
+    {
+        return Ok(await Mediator.Send(query, cancellationToken));
+    }
+
     /// <summary>Puts one week of the schedule on another: the free people go where they were. With <c>dryRun</c> it only says what would happen.</summary>
     [HttpPost("/api/v{version:apiVersion}/planning/copy-week")]
     [HttpPost("/api/planning/copy-week")]

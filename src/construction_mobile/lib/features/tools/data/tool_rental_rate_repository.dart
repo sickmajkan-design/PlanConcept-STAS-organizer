@@ -4,6 +4,7 @@ import '../../../core/models/paged_list.dart';
 import '../../../core/network/api_repository.dart';
 import '../../../core/network/network_providers.dart';
 import 'models/tool_rental_rate.dart';
+import '../../../core/utils/formatting.dart';
 
 /// The rent/lease rate history for a tool — see
 /// `VehicleRentalRateRepository` for the pattern this mirrors.
@@ -45,8 +46,8 @@ class ToolRentalRateRepository extends ApiRepository {
         'toolId': toolId,
         'monthlyAmount': monthlyAmount,
         'provider': ?provider,
-        'startDate': ?startDate?.toIso8601String(),
-        'endDate': ?endDate?.toIso8601String(),
+        'startDate': ?(startDate == null ? null : apiDate(startDate)),
+        'endDate': ?(endDate == null ? null : apiDate(endDate)),
         'note': ?note,
       },
     );
@@ -66,8 +67,8 @@ class ToolRentalRateRepository extends ApiRepository {
       data: {
         'monthlyAmount': monthlyAmount,
         'provider': ?provider,
-        'startDate': startDate.toIso8601String(),
-        'endDate': ?endDate?.toIso8601String(),
+        'startDate': apiDate(startDate),
+        'endDate': ?(endDate == null ? null : apiDate(endDate)),
         'note': ?note,
       },
     );

@@ -6,6 +6,7 @@ import { canAdministerAccounts, canViewFinance } from '../../auth/authHelpers';
 import { useAuth } from '../../auth/useAuth';
 import { useT } from '../../i18n/useI18n';
 import { useLeaveSettingsQuery, useUpdateLeaveSettings } from './useAbsences';
+import { parseAmount } from '../../utils/parseAmount';
 
 /**
  * What a day of annual leave pays, and whose public holidays are not leave days. The amount
@@ -36,7 +37,7 @@ export function LeaveSettingsCard() {
   const save = async () => {
     setMessage(null);
 
-    const amount = rate.trim() === '' ? null : Number(rate.replace(',', '.'));
+    const amount = rate.trim() === '' ? null : parseAmount(rate);
 
     if (amount !== null && (Number.isNaN(amount) || amount < 0)) {
       setMessage({ severity: 'error', text: t('leave.settings.rateInvalid') });

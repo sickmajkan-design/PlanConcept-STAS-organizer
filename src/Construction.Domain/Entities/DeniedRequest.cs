@@ -20,6 +20,9 @@ public class DeniedRequest
 
     public string? IpAddress { get; set; }
 
+    /// <summary>Why it was refused, in the server's own words. Null on records made before it was kept.</summary>
+    public string? Reason { get; set; }
+
     /// <summary>Already part of a notice to the Super Admins.</summary>
     public bool Alerted { get; set; }
 }

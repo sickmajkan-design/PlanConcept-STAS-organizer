@@ -204,6 +204,8 @@ export interface CapacityWeek {
   need: number;
   /** People of the position who are not on leave, on an average working day of the week. */
   available: number;
+  /** `available` less the people usually off sick, from the position's sick rate; the same as `available` with no rate. */
+  expected: number;
   /** False when the plan does not reach the week or nobody works in it. */
   known: boolean;
 }
@@ -217,7 +219,7 @@ export interface CapacityRow {
 const round1 = (n: number): number => Math.round(n * 10) / 10;
 
 /** Needs against people for each position over `weeks` weeks from `monday`, the tightest position first. */
-export function capacity(plan: Plan, monday: string, weeks: number): CapacityRow[] {
+export function capacity(plan: Plan, monday: string, weeks: number, sickRates?: ReadonlyMap<string, number>): CapacityRow[] {
   const positions = new Map<string, string>();
   for (const p of plan.people) if (!positions.has(p.key)) positions.set(p.key, p.position);
   for (const project of plan.projects) for (const n of project.needs) if (!positions.has(positionKey(n.position))) positions.set(positionKey(n.position), n.position);
@@ -242,7 +244,8 @@ export function capacity(plan: Plan, monday: string, weeks: number): CapacityRow
       }
 
       const n = known ? days.length : 1;
-      row.weeks.push({ monday: start, need: round1(need / n), available: round1(available / n), known });
+      const rate = sickRates?.get(row.key) ?? 0;
+      row.weeks.push({ monday: start, need: round1(need / n), available: round1(available / n), expected: round1((available / n) * (1 - rate)), known });
     }
   }
 
@@ -260,6 +263,9 @@ export function load(week: CapacityWeek): number {
 }
 
 const peak = (row: CapacityRow): number => Math.max(0, ...row.weeks.map(load));
+
+/** The plan fits, but people usually off sick would leave it short: needs are met only while everybody comes in. */
+export const atRisk = (week: CapacityWeek): boolean => week.known && week.need > 0 && week.need <= week.available + 1e-9 && week.need > week.expected + 1e-9;
 
 /** How many more people of the position the week would need. */
 export const shortfall = (week: CapacityWeek): number => (week.known ? Math.max(0, Math.ceil(week.need - week.available - 1e-9)) : 0);

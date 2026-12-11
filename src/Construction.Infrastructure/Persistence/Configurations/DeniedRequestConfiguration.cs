@@ -15,6 +15,7 @@ public class DeniedRequestConfiguration : IEntityTypeConfiguration<DeniedRequest
         builder.Property(d => d.Method).HasMaxLength(10).IsRequired();
         builder.Property(d => d.Route).HasMaxLength(200).IsRequired();
         builder.Property(d => d.IpAddress).HasMaxLength(64);
+        builder.Property(d => d.Reason).HasMaxLength(300);
 
         builder.HasIndex(d => d.OccurredAt);
         builder.HasIndex(d => new { d.UserId, d.OccurredAt });

@@ -1059,6 +1059,38 @@ public class CostTests : IntegrationTestBase
     }
 
     [Fact]
+    public async Task A_rejected_cost_is_in_no_total_while_a_waiting_one_still_is()
+    {
+        var (vehicle, foreman) = await SeedFleetKeeperAsync();
+        var admin = await InScope(scope => TestData.SeedUserAsync(scope, UserRole.Admin));
+
+        await RecordExpenseAsync(foreman, vehicle.Id, VehicleExpenseKind.Service, 1_000m, occurredOn: March);
+        var rejected = await RecordExpenseAsync(foreman, vehicle.Id, VehicleExpenseKind.Service, 5_000m, occurredOn: March);
+
+        await InScope(scope =>
+        {
+            ActAs(scope, admin);
+            return scope.Send(new ReviewVehicleExpenseCommand { Id = rejected.Id, Approve = false, Note = "No." });
+        });
+
+        var report = await InScope(scope =>
+        {
+            ActAs(scope, admin);
+            return scope.Send(new GetVehicleCostsQuery { From = March, To = March.AddDays(1), VehicleId = vehicle.Id });
+        });
+
+        var summary = await InScope(scope =>
+        {
+            ActAs(scope, admin);
+            return scope.Send(new GetVehicleExpensesSummaryQuery { VehicleId = vehicle.Id });
+        });
+
+        Assert.Equal(1_000m, Assert.Single(report.Rows).ServiceCost);
+        Assert.Equal(1_000m, summary.TotalAmount);
+        Assert.Equal(1, summary.Count);
+    }
+
+    [Fact]
     public async Task Rejecting_a_cost_requires_a_reason()
     {
         var (vehicle, foreman) = await SeedFleetKeeperAsync();

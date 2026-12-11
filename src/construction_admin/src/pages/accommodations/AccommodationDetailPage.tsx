@@ -709,6 +709,7 @@ export const KIND_UNIT: Record<AccommodationChargeKind, 'accommodations.perMonth
 
 /** Rent, per-person daily charges and one-off fees; each recurring kind keeps its own history. */
 function ChargesCard({ accommodationId }: { accommodationId: string }) {
+  const canRead = canSeeSpending(useAuth().user);
   const t = useT();
   const { locale } = useI18n();
   const enumLabel = useEnumLabel();
@@ -748,7 +749,7 @@ function ChargesCard({ accommodationId }: { accommodationId: string }) {
 
         {rows.length === 0 ? (
           <Typography color="text.secondary" sx={{ mt: 1 }}>
-            {t('accommodations.noRatesSentence')}
+            {t(canRead ? 'accommodations.noRatesSentence' : 'common.amountsHidden')}
           </Typography>
         ) : (
           <TableContainer sx={{ mt: 1 }}>

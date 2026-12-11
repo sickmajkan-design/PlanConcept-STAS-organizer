@@ -38,10 +38,10 @@ public record ActivityPersonDto(
 public record ActivityEventDto(
     DateTime OccurredAt, Guid UserId, string Name, string Kind,
     string? Action = null, string? Entity = null, string? Subject = null, IReadOnlyList<string>? Fields = null,
-    string? Method = null, string? Route = null, string? Client = null);
+    string? Method = null, string? Route = null, string? Client = null, string? Reason = null);
 
 public record ActivityDeniedDto(
-    Guid UserId, string Name, UserRole Role, string Method, string Route, int Count, DateTime LastAt);
+    Guid UserId, string Name, UserRole Role, string Method, string Route, int Count, DateTime LastAt, string? Reason);
 
 public record ActivityAlertDto(Guid UserId, string Name, UserRole Role, int Count, DateTime From, DateTime To);
 
@@ -192,14 +192,14 @@ public class GetActivityQueryHandler : IRequestHandler<GetActivityQuery, Activit
                 s.StartedAt, s.UserId, NameOf(s.UserId), "Login",
                 Client: Presence.PresenceClient.FromUserAgent(s.UserAgent))))
             .Concat(refusals.Select(d => new ActivityEventDto(
-                d.OccurredAt, d.UserId, NameOf(d.UserId), "Denied", Method: d.Method, Route: d.Route)))
+                d.OccurredAt, d.UserId, NameOf(d.UserId), "Denied", Method: d.Method, Route: d.Route, Reason: d.Reason)))
             .OrderByDescending(e => e.OccurredAt)
             .ToList();
 
         var grouped = await denied
             .Where(d => chosen.Contains(d.UserId))
-            .GroupBy(d => new { d.UserId, d.Method, d.Route })
-            .Select(g => new { g.Key.UserId, g.Key.Method, g.Key.Route, Count = g.Count(), LastAt = g.Max(d => d.OccurredAt) })
+            .GroupBy(d => new { d.UserId, d.Method, d.Route, d.Reason })
+            .Select(g => new { g.Key.UserId, g.Key.Method, g.Key.Route, g.Key.Reason, Count = g.Count(), LastAt = g.Max(d => d.OccurredAt) })
             .OrderByDescending(g => g.LastAt)
             .Take(LogLimit)
             .ToListAsync(cancellationToken);
@@ -230,7 +230,7 @@ public class GetActivityQueryHandler : IRequestHandler<GetActivityQuery, Activit
             log.Take(LogLimit).ToList(),
             log.Count > LogLimit,
             grouped.Select(g => new ActivityDeniedDto(
-                g.UserId, NameOf(g.UserId), accounts[g.UserId].Role, g.Method, g.Route, g.Count, g.LastAt)).ToList(),
+                g.UserId, NameOf(g.UserId), accounts[g.UserId].Role, g.Method, g.Route, g.Count, g.LastAt, g.Reason)).ToList(),
             alerts);
     }
 

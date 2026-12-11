@@ -6,6 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/network/api_repository.dart';
 import '../../../core/network/network_providers.dart';
 import 'models/attachment.dart';
+import '../../../core/utils/formatting.dart';
 
 class AttachmentRepository extends ApiRepository {
   const AttachmentRepository(super.dio);
@@ -97,8 +98,8 @@ class AttachmentRepository extends ApiRepository {
         'ownerId': ownerId,
         'category': category,
         'description': ?description,
-        'expiresAt': ?expiresAt?.toIso8601String(),
-        'retainUntil': ?retainUntil?.toIso8601String(),
+        'expiresAt': ?(expiresAt == null ? null : apiDate(expiresAt)),
+        'retainUntil': ?(retainUntil == null ? null : apiDate(retainUntil)),
         'file': await MultipartFile.fromFile(filePath, filename: fileName),
       });
 

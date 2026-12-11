@@ -4,6 +4,7 @@ import '../../../core/models/paged_list.dart';
 import '../../../core/network/api_repository.dart';
 import '../../../core/network/network_providers.dart';
 import 'models/employee.dart';
+import '../../../core/utils/formatting.dart';
 
 class EmployeeRepository extends ApiRepository {
   const EmployeeRepository(super.dio);
@@ -58,8 +59,8 @@ class EmployeeRepository extends ApiRepository {
         'phone': ?phone,
         'email': ?email,
         'address': ?address,
-        'dateOfBirth': ?dateOfBirth?.toIso8601String(),
-        'employmentDate': employmentDate.toIso8601String(),
+        'dateOfBirth': ?(dateOfBirth == null ? null : apiDate(dateOfBirth)),
+        'employmentDate': apiDate(employmentDate),
         'position': position,
         'status': status,
         'type': type,
@@ -91,8 +92,8 @@ class EmployeeRepository extends ApiRepository {
         'phone': ?phone,
         'email': ?email,
         'address': ?address,
-        'dateOfBirth': ?dateOfBirth?.toIso8601String(),
-        'employmentDate': employmentDate.toIso8601String(),
+        'dateOfBirth': ?(dateOfBirth == null ? null : apiDate(dateOfBirth)),
+        'employmentDate': apiDate(employmentDate),
         'position': position,
         'status': status,
         'type': type,
