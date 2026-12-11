@@ -59,6 +59,7 @@ export const paths = {
   timeEntryEdit: (id: string) => `/time-entries/${id}/edit`,
   timeEntrySummary: '/time-entries/summary',
   timeQuality: '/time-entries/quality',
+  timeQualityWorker: (id: string) => `/time-entries/quality/${id}`,
 
   workItems: '/work-items',
   workItemNew: '/work-items/new',

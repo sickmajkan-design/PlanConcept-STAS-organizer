@@ -1,11 +1,13 @@
-import { Alert, Box, LinearProgress, MenuItem, Paper, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Typography } from '@mui/material';
+import { Alert, Box, LinearProgress, Link, MenuItem, Paper, Stack, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, TextField, Typography } from '@mui/material';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
+import { Link as RouterLink } from 'react-router-dom';
 
 import { timeQualityApi, type TimeQualityCounts } from '../../api/timeQuality';
 import { ErrorState } from '../../components/ErrorState';
 import { PageHeader } from '../../components/PageHeader';
 import { useI18n } from '../../i18n/useI18n';
+import { paths } from '../../routes/paths';
 import { todayCompany } from '../../utils/formatting';
 
 /** Fewer shifts than this and a share says nothing, so the screen says "not enough data" instead. */
@@ -119,7 +121,7 @@ export function TimeQualityPage() {
                 <TableBody>
                   {data.workers.map((w) => (
                     <TableRow key={w.employeeId} hover>
-                      <TableCell>{w.name}</TableCell>
+                      <TableCell><Link component={RouterLink} to={paths.timeQualityWorker(w.employeeId)} underline="hover" sx={{ fontWeight: 600 }}>{w.name}</Link></TableCell>
                       <TableCell align="right">{w.counts.finished + w.counts.running}</TableCell>
                       <TableCell align="right">{w.counts.autoClosed}</TableCell>
                       <TableCell align="right">{w.counts.endWithoutLocation}</TableCell>

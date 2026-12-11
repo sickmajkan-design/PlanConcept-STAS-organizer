@@ -36,6 +36,17 @@ public class TimeEntriesController : ApiControllerBase
         return Ok(await Mediator.Send(query, cancellationToken));
     }
 
+    /// <summary>One worker's clocking quality: counters, shifts and the messages sent to them.</summary>
+    [HttpGet("quality/{employeeId:guid}")]
+    [Authorize(Policy = Policies.ForemanAndAbove)]
+    [ProducesResponseType(typeof(TimeQualityWorkerDetailDto), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public async Task<ActionResult<TimeQualityWorkerDetailDto>> QualityOfWorker(
+        Guid employeeId, [FromQuery] DateOnly? from, [FromQuery] DateOnly? to, CancellationToken cancellationToken)
+    {
+        return Ok(await Mediator.Send(new GetTimeQualityWorkerQuery { EmployeeId = employeeId, From = from, To = to }, cancellationToken));
+    }
+
     /// <summary>Lists time entries. Workers see only their own.</summary>
     [HttpGet]
     [Authorize(Policy = Policies.AllEmployees)]

@@ -497,7 +497,9 @@ export const helpTopics: HelpTopic[] = [
           'Otvorite Kvalitet evidencije u grupi sa Radnim vremenom, ili kroz Ctrl+K.',
           'Izaberite period: 7, 30 ili 90 dana.',
           'Gore su kartice za cijelu firmu, ispod radnici kojima treba pažnja i tabela po gradilištima.',
-          'Poslovođa vidi samo gradilišta na kojima je raspoređen.',
+          'Kliknite na ime radnika: vidite njegove smjene sa oznakama i ranije poruke.',
+          'Dugme Pošalji radniku (Skreni pažnju) šalje poruku u aplikaciju; tekst možete izmijeniti prije slanja.',
+          'Poslovođa vidi samo gradilišta na kojima je raspoređen i može poslati poruku samo radniku sa svog gradilišta.',
         ],
         example: 'Radnik ima sedam smjena koje je zatvorila kancelarija: razgovarajte sa njim i podsjetite ga da se odjavi kad završi posao.',
         tips: [
@@ -514,7 +516,9 @@ export const helpTopics: HelpTopic[] = [
           'Open Clocking quality in the Work time group, or through Ctrl+K.',
           'Choose a period: 7, 30 or 90 days.',
           'Cards for the whole company are on top, then the workers who need attention and a table by site.',
-          'A foreman sees only the sites they are posted to.',
+          'Click a worker’s name: you see their shifts with tags and earlier messages.',
+          'The Send to worker (Draw attention) button sends a message to the app; you can edit the text first.',
+          'A foreman sees only the sites they are posted to and can message only a worker from their own site.',
         ],
         example: 'A worker has seven shifts closed by the system: talk to them and remind them to clock out when the work is done.',
         tips: [

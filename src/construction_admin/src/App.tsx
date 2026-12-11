@@ -341,6 +341,9 @@ const ServerStatusPage = lazy(() =>
 const TimeQualityPage = lazy(() =>
   import('./pages/timeQuality/TimeQualityPage').then((m) => ({ default: m.TimeQualityPage })),
 );
+const TimeQualityWorkerPage = lazy(() =>
+  import('./pages/timeQuality/TimeQualityWorkerPage').then((m) => ({ default: m.TimeQualityWorkerPage })),
+);
 const ActivityPage = lazy(() =>
   import('./pages/activity/ActivityPage').then((m) => ({ default: m.ActivityPage })),
 );
@@ -558,6 +561,7 @@ function Layout() {
 
               <Route path={paths.timeEntrySummary} element={<TimeEntrySummaryPage />} />
               <Route path={paths.timeQuality} element={<TimeQualityPage />} />
+              <Route path="/time-entries/quality/:employeeId" element={<TimeQualityWorkerPage />} />
               <Route path={paths.timeEntries} element={<TimeEntriesListPage />} />
               <Route path={paths.timeEntryNew} element={<TimeEntryFormPage />} />
               <Route path={`${paths.timeEntries}/:id/edit`} element={<TimeEntryFormPage />} />

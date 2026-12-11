@@ -118,6 +118,45 @@ public static class TimeQualityRules
 
     public static readonly TimeSpan LateAfter = TimeSpan.FromMinutes(15);
 
+    /// <summary>The tags one shift earns, using the same rules as <see cref="Add"/>.</summary>
+    public static IReadOnlyList<string> Flags(ShiftFacts s)
+    {
+        var flags = new List<string>();
+        if (s.SiteStartTime is { } start
+            && CompanyTime.LocalTimeOfDay(s.StartedAt).ToTimeSpan() - start.ToTimeSpan() > LateAfter)
+        {
+            flags.Add("late");
+        }
+
+        if (s.EndedAt is not { } end)
+        {
+            flags.Add("running");
+            return flags;
+        }
+
+        if (s.AutoClosed)
+        {
+            flags.Add("autoClosed");
+            return flags;
+        }
+
+        var worked = end - s.StartedAt - TimeSpan.FromMinutes(s.BreakMinutes);
+        if (worked > LongShift) flags.Add("long");
+        if (worked < ShortShift) flags.Add("short");
+
+        if (s.EndLatitude is not { } lat || s.EndLongitude is not { } lon)
+        {
+            flags.Add("noLocation");
+        }
+        else if (s.SiteLatitude is { } siteLat && s.SiteLongitude is { } siteLon
+            && GeoDistance.Meters(lat, lon, siteLat, siteLon) > GeoDistance.LocationToleranceMeters)
+        {
+            flags.Add("outside");
+        }
+
+        return flags;
+    }
+
     /// <summary>Adds one shift to the counters.</summary>
     public static void Add(TimeQualityCounts c, ShiftFacts s)
     {

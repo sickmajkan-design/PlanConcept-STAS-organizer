@@ -79,4 +79,15 @@ public class TimeQualityRulesTests
         Assert.Equal(1, c.Late);
         Assert.Equal(0, Run(Shift(TimeSpan.FromHours(8), siteStart: local.AddMinutes(-10))).Late);
     }
+
+    [Fact]
+    public void Flags_follow_the_same_rules_as_the_counters()
+    {
+        Assert.Equal(["running"], TimeQualityRules.Flags(Shift(null)));
+        Assert.Equal(["autoClosed"], TimeQualityRules.Flags(Shift(TimeSpan.FromHours(8), auto: true)));
+        Assert.Equal(["short", "noLocation"], TimeQualityRules.Flags(Shift(TimeSpan.FromSeconds(299))));
+        Assert.Equal(["long", "noLocation"], TimeQualityRules.Flags(Shift(TimeSpan.FromHours(13))));
+        Assert.Equal(["outside"], TimeQualityRules.Flags(Shift(TimeSpan.FromHours(8), lat: 44.0, lon: 20.0, siteLat: 44.0, siteLon: 20.01)));
+        Assert.Empty(TimeQualityRules.Flags(Shift(TimeSpan.FromHours(8), lat: 44.0, lon: 20.0, siteLat: 44.0, siteLon: 20.0005)));
+    }
 }
