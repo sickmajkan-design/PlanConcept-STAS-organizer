@@ -126,11 +126,16 @@ void main() {
     expect(find.text('Entered by the office'), findsOneWidget);
   });
 
-  testWidgets('workers are added by name and their hours are totalled', (tester) async {
+  /// Opens the form on a given week of 2026 (the offered one depends on today's date) and adds one worker.
+  Future<void> addWorker(WidgetTester tester, String week) async {
     await _pump(tester, [_report()]);
 
     await tester.tap(find.text('Submit report'));
     await tester.pumpAndSettle();
+
+    await tester.enterText(find.widgetWithText(TextFormField, 'Year'), '2026');
+    await tester.enterText(find.widgetWithText(TextFormField, 'Week'), week);
+    await tester.pump();
 
     await tester.ensureVisible(find.text('Add a worker'));
     await tester.tap(find.text('Add a worker'));
@@ -139,14 +144,26 @@ void main() {
     await tester.tap(find.text('Adin Čengić'));
     await tester.pumpAndSettle();
 
-    final hours = find.byType(TextField).hitTestable();
     expect(find.text('Adin Čengić'), findsOneWidget);
+  }
+
+  testWidgets('workers are added by name and their hours are totalled', (tester) async {
+    await addWorker(tester, '42');
 
     await tester.enterText(find.widgetWithText(TextField, 'Hours'), '45');
     await tester.pump();
 
     expect(find.text('Total: 45 h'), findsOneWidget);
-    expect(hours, findsWidgets);
+  });
+
+  testWidgets('a week over a month end takes hours for both months', (tester) async {
+    await addWorker(tester, '49');
+
+    await tester.enterText(find.widgetWithText(TextField, '11/2026'), '9');
+    await tester.enterText(find.widgetWithText(TextField, '12/2026'), '36');
+    await tester.pump();
+
+    expect(find.text('Total: 45 h'), findsOneWidget);
   });
 
   testWidgets('the report cannot be sent without a picture of the sheet', (tester) async {
