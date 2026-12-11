@@ -49,7 +49,10 @@ export const shortDate = (value: string): string => `${value.slice(8)}.${value.s
 
 export const WEEKDAYS = ['Pon', 'Uto', 'Sri', 'Čet', 'Pet', 'Sub', 'Ned'];
 
-/** The window to fetch: the range on screen, the focused day, and the next thirty days for the stand-in list. */
+/** How far ahead of today the schedule can always be filled in: the dialogs only take dates inside the fetched window. */
+export const PLAN_AHEAD_DAYS = 90;
+
+/** The window to fetch: the range on screen, the focused day, and the days ahead that can be planned. */
 export function fetchWindow(
   range: { from: string; to: string },
   focusDay: string,
@@ -57,7 +60,7 @@ export function fetchWindow(
   maxDays: number,
 ): { from: string; to: string } {
   let from = [range.from, focusDay, today].sort()[0];
-  let to = [range.to, focusDay, addDays(today, 30)].sort().reverse()[0];
+  let to = [range.to, focusDay, addDays(today, PLAN_AHEAD_DAYS)].sort().reverse()[0];
 
   if (diffDays(from, to) + 1 > maxDays) {
     from = range.from;

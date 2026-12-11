@@ -423,6 +423,7 @@ export function PlanningPage() {
           <AlertsBar
             plan={plan}
             today={today}
+            until={[view === 'planner' ? plannerRange.to : range.to, focusDay, addDays(today, 30)].sort().reverse()[0]}
             onFind={readOnly ? undefined : (item) => setPanel({ kind: 'replace', item })}
             onOpen={readOnly ? undefined : (c) => openWorker(c.person.id, c.from, c.to)}
           />
@@ -673,11 +674,14 @@ function Summary({
 function AlertsBar({
   plan,
   today,
+  until,
   onFind,
   onOpen,
 }: {
   plan: Plan;
   today: string;
+  /** Conflicts are listed up to this day; the plan itself reaches further so those days can be filled in. */
+  until: string;
   onFind?: (item: AwayItem) => void;
   onOpen?: (conflict: Conflict) => void;
 }) {
@@ -689,7 +693,7 @@ function AlertsBar({
 
   const from = Math.max(0, plan.indexOf(today));
   const allAway = awayItems(plan, from, Math.min(plan.days - 1, from + 30));
-  const allFound = conflicts(plan, from, plan.days - 1);
+  const allFound = conflicts(plan, from, Math.min(plan.days - 1, plan.indexOf(until)));
   const away = allAway.filter((i) => !hidden.has(awayKey(i)));
   const found = allFound.filter((c) => !hidden.has(conflictKey(c)));
   const hiddenCount = allAway.length - away.length + allFound.length - found.length;

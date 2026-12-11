@@ -138,7 +138,7 @@ public class PublishScheduleDayCommandValidator : AbstractValidator<PublishSched
     public PublishScheduleDayCommandValidator(IDateTimeProvider clock)
     {
         RuleFor(x => x.Date).Must(d => d >= clock.Today).WithMessage("A day that has passed cannot be published.");
-        RuleFor(x => x.Date).Must(d => d <= clock.Today.AddDays(60)).WithMessage("Publish at most 60 days ahead.");
+        RuleFor(x => x.Date).Must(d => d <= clock.Today.AddDays(90)).WithMessage("Publish at most 90 days ahead.");
     }
 }
 
