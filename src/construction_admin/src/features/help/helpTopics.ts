@@ -1,6 +1,7 @@
 import type { User } from '../../api/types';
 import {
   canAdministerAccounts,
+  canManageAssignments,
   canViewBook,
   canViewDirectory,
   canViewFinanceStatistics,
@@ -480,6 +481,48 @@ export const helpTopics: HelpTopic[] = [
         example: 'On the home page you see a yellow dot on Backups: the last one is two days old. Pressing "Open server status" shows why.',
         tips: ['Add the widgets with "Add widget"; only Super Admins see them. They refresh by themselves.', 'If the backups or SSH figures are missing, the script on the server has not reported yet.'],
         keywords: ['server', 'widget', 'disk', 'memory', 'backups', 'sign-ins', 'errors', 'processor'],
+      },
+    },
+  },
+  {
+    id: 'kvalitet-evidencije',
+    group: 'work',
+    path: paths.timeQuality,
+    audience: (user) => canManageAssignments(user) || user?.role === 'Foreman' || user?.role === 'ProjectManager',
+    content: {
+      sr: {
+        title: 'Kvalitet evidencije sati',
+        summary: 'Pokazuje ko se prijavljuje i odjavljuje kako treba: smjene koje je zatvorila kancelarija, odjave bez lokacije, preduge i prekratke smjene. Ne mijenja nijedan sat.',
+        steps: [
+          'Otvorite Kvalitet evidencije u grupi sa Radnim vremenom, ili kroz Ctrl+K.',
+          'Izaberite period: 7, 30 ili 90 dana.',
+          'Gore su kartice za cijelu firmu, ispod radnici kojima treba pažnja i tabela po gradilištima.',
+          'Poslovođa vidi samo gradilišta na kojima je raspoređen.',
+        ],
+        example: 'Radnik ima sedam smjena koje je zatvorila kancelarija: razgovarajte sa njim i podsjetite ga da se odjavi kad završi posao.',
+        tips: [
+          'Gdje podatak ne postoji piše „—“ ili „premalo podataka“. „Odjava u krugu“ se pojavi čim gradilište dobije koordinate, a „kasna prijava“ čim dobije početak smjene.',
+          'Odjava bez lokacije je rupa u podacima, ne dokaz da je radnik pogriješio.',
+          'Odbijene smjene nisu uračunate; smjena pripada danu u kojem je počela.',
+        ],
+        keywords: ['kvalitet', 'evidencija', 'statistika', 'odjava', 'prijava', 'lokacija', 'gps', 'automatski zatvorene', 'kasna prijava'],
+      },
+      en: {
+        title: 'Clocking quality',
+        summary: 'Shows who clocks in and out properly: shifts closed by the system, clock-outs without location, very long and very short shifts. It changes no hours.',
+        steps: [
+          'Open Clocking quality in the Work time group, or through Ctrl+K.',
+          'Choose a period: 7, 30 or 90 days.',
+          'Cards for the whole company are on top, then the workers who need attention and a table by site.',
+          'A foreman sees only the sites they are posted to.',
+        ],
+        example: 'A worker has seven shifts closed by the system: talk to them and remind them to clock out when the work is done.',
+        tips: [
+          'Where the data does not exist it says “—” or “not enough data”. “Clock-out on site” appears once a site has coordinates, and “late clock-in” once it has a shift start.',
+          'A clock-out without location is a gap in the data, not proof of a mistake.',
+          'Rejected shifts are not counted; a shift belongs to the day it started.',
+        ],
+        keywords: ['quality', 'clocking', 'statistics', 'clock out', 'clock in', 'location', 'gps', 'auto closed', 'late'],
       },
     },
   },

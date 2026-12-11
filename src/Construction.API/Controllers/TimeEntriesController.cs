@@ -14,6 +14,7 @@ using Construction.Application.Features.TimeEntries.Queries.GetMyTeamTimeEntries
 using Construction.Application.Features.TimeEntries.Queries.GetTimeEntries;
 using Construction.Application.Features.TimeEntries.Queries.GetTimeEntryById;
 using Construction.Application.Features.TimeEntries.Queries.GetTimeEntrySummary;
+using Construction.Application.Features.TimeQuality;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
@@ -26,6 +27,15 @@ namespace Construction.API.Controllers;
 /// </summary>
 public class TimeEntriesController : ApiControllerBase
 {
+    /// <summary>How well shifts are clocked, for the office. Foremen see only their own sites.</summary>
+    [HttpGet("quality")]
+    [Authorize(Policy = Policies.ForemanAndAbove)]
+    [ProducesResponseType(typeof(TimeQualityDto), StatusCodes.Status200OK)]
+    public async Task<ActionResult<TimeQualityDto>> Quality([FromQuery] GetTimeQualityQuery query, CancellationToken cancellationToken)
+    {
+        return Ok(await Mediator.Send(query, cancellationToken));
+    }
+
     /// <summary>Lists time entries. Workers see only their own.</summary>
     [HttpGet]
     [Authorize(Policy = Policies.AllEmployees)]

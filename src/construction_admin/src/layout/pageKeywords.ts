@@ -9,6 +9,7 @@ const KEYWORDS: Record<string, string> = {
     'dokumenti prilozi datoteke otpremi upload pdf viza ljekarski ugovor istek rok važi do podsjetnik oznaka tag documents files attachments expiry visa contract',
   [paths.documentRequests]:
     'zahtjev dokument traži novi radnik paket za provjeru prihvati vrati pasoš request document new worker package check accept return passport',
+  [paths.timeQuality]: 'kvalitet evidencije statistika radno vrijeme odjava prijava gps lokacija automatski zatvorene kasna prijava teren ko se ne odjavljuje time quality statistics clock out location auto closed late',
   [paths.audit]: 'revizija trag izmjena ko je otvorio osjetljivo audit trail history who opened sensitive',
   [paths.activity]: 'aktivnost ko je šta radio praćenje prijave odbijeni pokušaji role dnevnik activity who did what sign-ins refused attempts monitoring izvoz lozinka sigurnost export password security',
   [paths.organization]: 'firma poslovne jedinice filijala predstavništvo organizacija logo glavna jedinica company branch business units logo main unit',

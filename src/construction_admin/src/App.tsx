@@ -338,6 +338,9 @@ const ServerStatusPage = lazy(() =>
     default: m.ServerStatusPage,
   })),
 );
+const TimeQualityPage = lazy(() =>
+  import('./pages/timeQuality/TimeQualityPage').then((m) => ({ default: m.TimeQualityPage })),
+);
 const ActivityPage = lazy(() =>
   import('./pages/activity/ActivityPage').then((m) => ({ default: m.ActivityPage })),
 );
@@ -554,6 +557,7 @@ function Layout() {
               <Route path={paths.weeklyReports} element={<WeeklySiteReportsListPage />} />
 
               <Route path={paths.timeEntrySummary} element={<TimeEntrySummaryPage />} />
+              <Route path={paths.timeQuality} element={<TimeQualityPage />} />
               <Route path={paths.timeEntries} element={<TimeEntriesListPage />} />
               <Route path={paths.timeEntryNew} element={<TimeEntryFormPage />} />
               <Route path={`${paths.timeEntries}/:id/edit`} element={<TimeEntryFormPage />} />

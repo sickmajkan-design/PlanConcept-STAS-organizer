@@ -206,6 +206,12 @@ export function buildNavEntries(user: User, t: ReturnType<typeof useT>): NavEntr
                 section: t('nav.section.people'),
               },
               {
+                label: t('nav.timeQuality'),
+                path: paths.timeQuality,
+                icon: <ScheduleOutlined />,
+                section: t('nav.section.people'),
+              },
+              {
                 label: t('nav.workItems'),
                 path: paths.workItems,
                 icon: <ChecklistOutlined />,

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<title>Kvalitet evidencije sati: pregled</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#f5f5f7;color:#1d1d1f}
+a{color:#b34100}a:hover{color:#8a3200}
+table{border-collapse:collapse;width:100%}
+th{font-size:12px;font-weight:600;color:#6e6e73;text-align:left;padding:10px 14px;border-bottom:1px solid #e5e5ea}
+td{font-size:14px;padding:12px 14px;border-bottom:1px solid #f0f0f3}
+</style>
+</helmet>
+<div style="max-width:1280px;margin:0 auto;padding:32px;box-sizing:border-box;display:flex;flex-direction:column;gap:20px">
+
+<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between">
+<div>
+<div style="font-size:13px;color:#6e6e73">Evidencija › Radno vrijeme</div>
+<h1 style="margin:4px 0 0;font-size:30px;font-weight:700;letter-spacing:-0.5px">Kvalitet evidencije sati</h1>
+<div style="font-size:14px;color:#6e6e73;margin-top:4px">Ko se prijavljuje i odjavljuje kako treba, a ko ne. Služi da kancelarija pravovremeno skrene pažnju, ne da kažnjava.</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px">
+<div style="background:#fff;border-radius:10px;padding:10px 14px;font-size:14px">Poslednjih 30 dana ▾</div>
+<div style="background:#fff;border-radius:10px;padding:10px 14px;font-size:14px">Sve poslovne jedinice ▾</div>
+<div style="background:#fff;border-radius:10px;padding:10px 14px;font-size:14px">Sva gradilišta ▾</div>
+</div>
+</div>
+
+<div style="background:#fff3e0;border-radius:16px;padding:20px 24px;display:flex;flex-direction:column;gap:14px">
+<div style="display:flex;gap:10px;align-items:center">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#8a3a00" stroke-width="2" aria-hidden="true"><path d="M12 3l10 18H2L12 3z"/><path d="M12 10v5M12 18v.5"/></svg>
+<div style="font-size:16px;font-weight:600;color:#5c2600">Dio statistike još ne možemo tačno izračunati: nedostaju podaci</div>
+</div>
+<div style="font-size:14px;color:#5c2600;max-width:900px">Tamo gdje podatak ne postoji, ekran to piše, umjesto da pogađa. Kad se podaci dopune, kartice ispod se same popune.</div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px">
+<sc-for list="{{gaps}}" as="g" hint-placeholder-count="3">
+<div style="background:#fff;border-radius:12px;padding:14px 16px">
+<div style="display:flex;justify-content:space-between;font-size:13px"><span style="font-weight:600">{{g.label}}</span><span style="color:#6e6e73">{{g.value}}</span></div>
+<div style="height:6px;border-radius:3px;background:#eceff1;margin:10px 0"><div style="height:6px;border-radius:3px;background:#e65100;width:{{g.pct}}"></div></div>
+<div style="font-size:12px;color:#6e6e73">{{g.hint}}</div>
+</div>
+</sc-for>
+</div>
+<div><span style="display:inline-block;background:#e65100;color:#fff;border-radius:10px;padding:9px 16px;font-size:14px;font-weight:600">Dopuni koordinate gradilišta</span></div>
+</div>
+
+<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px">
+<sc-for list="{{kpis}}" as="k" hint-placeholder-count="5">
+<div style="background:#fff;border-radius:16px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:6px">
+<div style="font-size:13px;color:#6e6e73">{{k.label}}</div>
+<div style="font-size:32px;font-weight:700;letter-spacing:-1px;color:{{k.color}}">{{k.value}}</div>
+<div style="font-size:12px;color:#6e6e73">{{k.sub}}</div>
+</div>
+</sc-for>
+</div>
+
+<div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start">
+<div style="flex:3 1 640px;min-width:0;background:#fff;border-radius:16px;overflow:hidden">
+<div style="padding:18px 20px 6px;display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px">
+<div style="font-size:18px;font-weight:600">Radnici kojima treba pažnja</div>
+<div style="font-size:12px;color:#6e6e73">Primjer imena. Poredak: broj nepravilnosti, pa smjene.</div>
+</div>
+<div style="overflow-x:auto">
+<table>
+<tr><th>Radnik</th><th>Smjene</th><th>Zatvorila ih je kancelarija</th><th>Odjava bez lokacije</th><th>Preko 12 h</th><th>Kraće od 5 min</th><th></th></tr>
+<sc-for list="{{workers}}" as="w" hint-placeholder-count="6">
+<tr>
+<td><div style="font-weight:600">{{w.name}}</div><div style="font-size:12px;color:#6e6e73">{{w.site}}</div></td>
+<td>{{w.shifts}}</td>
+<td><span style="background:{{w.autoBg}};color:{{w.autoFg}};border-radius:8px;padding:3px 9px;font-size:13px;font-weight:600">{{w.auto}}</span></td>
+<td>{{w.nogps}}</td>
+<td>{{w.long}}</td>
+<td>{{w.short}}</td>
+<td style="text-align:right;white-space:nowrap"><span style="background:#eceff1;border-radius:8px;padding:7px 12px;font-size:13px;font-weight:600">Otvori</span></td>
+</tr>
+</sc-for>
+</table>
+</div>
+</div>
+
+<div style="flex:2 1 380px;min-width:0;display:flex;flex-direction:column;gap:16px">
+<div style="background:#fff;border-radius:16px;padding:18px 20px">
+<div style="font-size:18px;font-weight:600;margin-bottom:4px">Odakle se odjavljuju</div>
+<div style="font-size:12px;color:#6e6e73;margin-bottom:14px">Završene smjene, poslednjih 30 dana (249)</div>
+<sc-for list="{{bars}}" as="b" hint-placeholder-count="4">
+<div style="margin-bottom:12px">
+<div style="display:flex;justify-content:space-between;font-size:13px;margin-bottom:5px"><span>{{b.label}}</span><span style="color:#6e6e73">{{b.n}} ({{b.pct}})</span></div>
+<div style="height:8px;border-radius:4px;background:#eceff1"><div style="height:8px;border-radius:4px;background:{{b.color}};width:{{b.pct}}"></div></div>
+</div>
+</sc-for>
+<div style="font-size:12px;color:#6e6e73">Odjava sa telefona bez lokacije je rupa u podacima, ne dokaz da je radnik pogriješio.</div>
+</div>
+<div style="background:#fff;border-radius:16px;padding:18px 20px">
+<div style="font-size:18px;font-weight:600;margin-bottom:10px">Pravila prikaza</div>
+<ul style="margin:0;padding-left:18px;font-size:13px;color:#3a3a3c;display:flex;flex-direction:column;gap:7px">
+<li>Sati se računaju po pravilima iz PRAVILA_SATI: odbijene smjene nisu u zbirovima, smjena koja traje se vodi odvojeno.</li>
+<li>„U krugu” znači do 100 m od gradilišta, samo kad gradilište ima koordinate i smjena ima lokaciju.</li>
+<li>Ispod 5 smjena u periodu piše „premalo podataka”, bez procenta.</li>
+<li>Pregled vide samo uloge kojima je dodijeljen pristup.</li>
+</ul>
+</div>
+</div>
+</div>
+
+<div style="background:#fff;border-radius:16px;overflow:hidden">
+<div style="padding:18px 20px 6px;font-size:18px;font-weight:600">Po gradilištima</div>
+<div style="overflow-x:auto">
+<table>
+<tr><th>Gradilište</th><th>Koordinate</th><th>Početak smjene</th><th>Smjene</th><th>Odjava u krugu</th><th>Kasne prijave</th><th>Automatski zatvorene</th></tr>
+<sc-for list="{{sites}}" as="s" hint-placeholder-count="5">
+<tr>
+<td style="font-weight:600">{{s.name}}</td>
+<td>{{s.coords}}</td><td>{{s.start}}</td><td>{{s.shifts}}</td>
+<td style="color:{{s.cc}}">{{s.inside}}</td><td style="color:{{s.lc}}">{{s.late}}</td><td>{{s.auto}}</td>
+</tr>
+</sc-for>
+</table>
+</div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1360,"height":1560}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const gaps = [
+      {label:'Gradilišta s koordinatama',value:'0 od 32',pct:'0%',hint:'Bez toga ne znamo da li je odjava u krugu.'},
+      {label:'Gradilišta s početkom smjene',value:'1 od 32',pct:'3%',hint:'Bez toga ne postoji „kasna prijava”.'},
+      {label:'Odjave sa lokacijom',value:'85 od 249',pct:'34%',hint:'Preko panela se lokacija skoro nikad ne bilježi.'}
+    ];
+    const kpis = [
+      {label:'Završene smjene',value:'249',sub:'256 sa onima koje traju',color:'#1d1d1f'},
+      {label:'Zatvorila ih je kancelarija',value:'45',sub:'18% smjena, radnik se nije odjavio',color:'#b34100'},
+      {label:'Odjava sa lokacijom',value:'34%',sub:'85 od 249 smjena',color:'#b34100'},
+      {label:'Odjava u krugu 100 m',value:'nema podataka',sub:'čeka koordinate gradilišta',color:'#6e6e73'},
+      {label:'Prijava preko panela',value:'45%',sub:'116 od 256, rijetko sa lokacijom',color:'#1d1d1f'}
+    ];
+    kpis[3].value = '—';
+    const warn = ['#fff3e0','#8a3a00'], ok = ['#eceff1','#37474f'];
+    const w = (name,site,shifts,auto,nogps,long,short) => ({name,site,shifts,auto,nogps,long,short,autoBg:auto>=4?warn[0]:ok[0],autoFg:auto>=4?warn[1]:ok[1]});
+    const workers = [
+      w('Radnik A','Gradilište 1',21,7,14,3,0),
+      w('Radnik B','Gradilište 2',18,5,11,2,1),
+      w('Radnik C','Gradilište 1',20,4,9,1,0),
+      w('Radnik D','Gradilište 3',12,3,8,0,2),
+      w('Radnik E','Gradilište 4',16,2,10,1,0),
+      w('Radnik F','Gradilište 2',9,1,6,0,1)
+    ];
+    const bars = [
+      {label:'Telefon, sa lokacijom',n:85,pct:'34%',color:'#1565c0'},
+      {label:'Telefon, bez lokacije',n:48,pct:'19%',color:'#e65100'},
+      {label:'Panel u kancelariji',n:71,pct:'29%',color:'#78909c'},
+      {label:'Zatvorila kancelarija',n:45,pct:'18%',color:'#8a3a00'}
+    ];
+    const sites = [
+      {name:'Gradilište 1',coords:'Ne',start:'07:00',shifts:64,inside:'—',late:'32 od 64',auto:11,cc:'#6e6e73',lc:'#b34100'},
+      {name:'Gradilište 2',coords:'Ne',start:'—',shifts:48,inside:'—',late:'—',auto:9,cc:'#6e6e73',lc:'#6e6e73'},
+      {name:'Gradilište 3',coords:'Ne',start:'—',shifts:31,inside:'—',late:'—',auto:6,cc:'#6e6e73',lc:'#6e6e73'},
+      {name:'Gradilište 4',coords:'Ne',start:'—',shifts:3,inside:'premalo podataka',late:'—',auto:0,cc:'#6e6e73',lc:'#6e6e73'}
+    ];
+    return {gaps,kpis,workers,bars,sites};
+  }
+}
+</script>
+</body>
+</html>
