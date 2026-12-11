@@ -824,7 +824,6 @@ export type AccommodationImportRowStatus =
   | 'InvalidNumber'
   | 'InvalidDate'
   | 'UnknownEmployee'
-  | 'UnknownProject'
   | 'StayConflict'
   | 'AlreadyImported';
 
@@ -843,6 +842,7 @@ export interface AccommodationImportRow {
   moveOut: string | null;
   createsAccommodation: boolean;
   createsStay: boolean;
+  projectId?: string | null;
   status: AccommodationImportRowStatus;
 }
 

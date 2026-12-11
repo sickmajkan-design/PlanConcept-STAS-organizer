@@ -31,12 +31,12 @@ import { DropArea } from '../../components/files/DropArea';
 
 const MAX_BYTES = 10 * 1024 * 1024;
 
-/** The header row and two example lines (two people in one flat), in the column names the importer looks for. */
+/** The header row and two example flats, in the column names the importer looks for. */
 const TEMPLATE =
-  '﻿sep=;\r\n' +
-  'Adresa;Naziv;Grad;Tip;Sprat;Sobe;Ležajevi;Kirija;Radnik;Useljenje;Iseljenje;Gradilište\r\n' +
-  'Ulica Kralja Petra 12;Stan Petra;Banja Luka;Stan;3;3;4;650,00;R-001;01.09.2026;;Naziv gradilišta\r\n' +
-  'Ulica Kralja Petra 12;;;;;;;;R-002;01.09.2026;;Naziv gradilišta\r\n';
+  '\uFEFFsep=;\r\n' +
+  'Adresa stana;Naziv firme;Grad;Tip;Sprat;Sobe;Ležajevi;Kirija;Radnik;Broj gazde stana;Useljenje;Iseljenje;Gradilište\r\n' +
+  'Hauptstr. 1, 80331 München;Naziv firme;München;stan;;2;4;;Ime Prezime, Drugo Prezime;+49 170 0000000;01.12.2026;;Naziv gradilišta\r\n' +
+  'Bahnhofstr. 5, 86956 Schongau;Naziv firme;Schongau;stan;1;1;2;650,00;R-001;+49 170 0000000;01.12.2026;;\r\n';
 
 function downloadTemplate() {
   const url = URL.createObjectURL(new Blob([TEMPLATE], { type: 'text/csv;charset=utf-8' }));
@@ -240,8 +240,8 @@ export function AccommodationImportPage() {
                     </TableRow>
                   </TableHead>
                   <TableBody>
-                    {preview.rows.map((row) => (
-                      <TableRow key={row.rowNumber} hover>
+                    {preview.rows.map((row, index) => (
+                      <TableRow key={index} hover>
                         <TableCell>{row.rowNumber}</TableCell>
                         <TableCell>{row.name || row.address || '—'}</TableCell>
                         <TableCell align="right">{formatMoney(row.monthlyRent, locale)}</TableCell>
@@ -264,6 +264,11 @@ export function AccommodationImportPage() {
                             color={row.status === 'Ready' ? 'success' : 'error'}
                             label={enumLabel('accommodationImportRowStatus', row.status)}
                           />
+                          {row.createsStay && row.projectText && !row.projectId && (
+                            <Typography variant="caption" color="warning.main" sx={{ display: 'block' }}>
+                              {t('accommodationImport.noProject', { name: row.projectText })}
+                            </Typography>
+                          )}
                         </TableCell>
                       </TableRow>
                     ))}

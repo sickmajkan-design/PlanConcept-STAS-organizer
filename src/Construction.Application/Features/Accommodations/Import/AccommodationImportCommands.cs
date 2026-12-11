@@ -1,5 +1,6 @@
 using Construction.Application.Common.Interfaces;
 using Construction.Application.Features.FuelCards.Import;
+using Construction.Application.Features.Materials.Import;
 using Construction.Domain.Entities;
 using Construction.Domain.Enums;
 using FluentValidation;
@@ -96,11 +97,11 @@ internal static class AccommodationImportSupport
 
         foreach (var employee in employees)
         {
-            byKey[employee.EmployeeNumber.Trim().ToLowerInvariant()] =
+            byKey[AccommodationRowResolver.NameKey(employee.EmployeeNumber)] =
                 (employee.Id, $"{employee.FirstName} {employee.LastName}");
         }
 
-        foreach (var group in employees.GroupBy(e => $"{e.FirstName} {e.LastName}".Trim().ToLowerInvariant()))
+        foreach (var group in employees.GroupBy(e => AccommodationRowResolver.NameKey($"{e.FirstName} {e.LastName}")))
         {
             if (group.Count() == 1 && !byKey.ContainsKey(group.Key))
             {
@@ -118,7 +119,7 @@ internal static class AccommodationImportSupport
 
         foreach (var project in projects)
         {
-            projectsByName.TryAdd(project.Name.Trim().ToLowerInvariant(), project.Id);
+            projectsByName.TryAdd(MaterialDeliveryRowResolver.Normalise(project.Name), project.Id);
         }
 
         var stays = await context.AccommodationStays
@@ -234,7 +235,8 @@ public class ImportAccommodationsCommandHandler
                             Type = row.Type,
                             Floor = row.Floor,
                             Rooms = row.Rooms,
-                            Beds = row.Beds
+                            Beds = row.Beds,
+                            LandlordPhone = row.LandlordPhone
                         };
 
                         _context.Accommodations.Add(accommodation);

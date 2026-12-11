@@ -13,9 +13,9 @@ public class AccommodationRowResolverTests
 
     private static readonly Dictionary<string, (Guid Id, string Name)> Employees = new()
     {
-        ["e-1"] = (Ana, "Ana Anić"),
-        ["ana anić"] = (Ana, "Ana Anić"),
-        ["e-2"] = (Marko, "Marko Marković"),
+        ["e1"] = (Ana, "Ana Anić"),
+        ["anaanic"] = (Ana, "Ana Anić"),
+        ["e2"] = (Marko, "Marko Marković"),
     };
 
     private static IReadOnlyList<AccommodationImportRowResult> Resolve(
@@ -84,7 +84,6 @@ public class AccommodationRowResolverTests
             ["Ulica 2", "", "Dvorac", "", "", "", "", ""],
             ["Ulica 3", "", "", "abc", "", "", "", ""],
             ["Ulica 4", "", "", "", "E-9", "", "", ""],
-            ["Ulica 6", "", "", "", "", "", "", "Nepoznato"],
             ["Ulica 7", "", "", "", "", "10.09.2026", "01.09.2026", ""]]);
 
         Assert.Equal(
@@ -93,10 +92,24 @@ public class AccommodationRowResolverTests
                 AccommodationImportRowStatus.InvalidType,
                 AccommodationImportRowStatus.InvalidNumber,
                 AccommodationImportRowStatus.UnknownEmployee,
-                AccommodationImportRowStatus.UnknownProject,
                 AccommodationImportRowStatus.InvalidDate
             ],
             rows.Select(r => r.Status).ToArray());
+    }
+
+    [Fact]
+    public void Everybody_named_in_one_cell_gets_a_stay_and_the_flat_is_created_once()
+    {
+        var rows = Resolve([
+            ["Adresa stana", "Naziv firme", "Radnik", "Broj gazde stana", "Useljenje", "Gradilište"],
+            ["Ulica 1", "Firma", "Ana Anic,  Nepoznat Neko, E-2", "+49 171 000", "10.11.2026", "Nema ga"]]);
+
+        Assert.Equal([Ana, null, Marko], rows.Select(r => r.EmployeeId).ToArray());
+        Assert.Equal(AccommodationImportRowStatus.UnknownEmployee, rows[1].Status);
+        Assert.Equal(2, rows.Count(r => r.CreatesStay));
+        Assert.Single(rows, r => r.CreatesAccommodation);
+        Assert.All(rows, r => Assert.Equal(("Firma", "+49 171 000", 2), (r.Name, r.LandlordPhone, r.RowNumber)));
+        Assert.Null(rows[0].ProjectId);
     }
 
     [Fact]

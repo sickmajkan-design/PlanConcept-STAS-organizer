@@ -12,7 +12,6 @@ public enum AccommodationImportRowStatus
     InvalidNumber,
     InvalidDate,
     UnknownEmployee,
-    UnknownProject,
 
     /// <summary>The person already lives somewhere else during those dates.</summary>
     StayConflict,
@@ -21,7 +20,7 @@ public enum AccommodationImportRowStatus
     AlreadyImported
 }
 
-/// <summary>One row of the uploaded list, after reading and matching.</summary>
+/// <summary>One person of one row of the uploaded list (or the row itself, when it names nobody).</summary>
 public class AccommodationImportRowResult
 {
     /// <summary>1-based, counting the header row: what somebody looking at the file in Excel would call it.</summary>
@@ -56,6 +55,8 @@ public class AccommodationImportRowResult
     public DateOnly? MoveIn { get; init; }
 
     public DateOnly? MoveOut { get; init; }
+
+    public string? LandlordPhone { get; init; }
 
     /// <summary>No accommodation has this address yet, so the row creates one.</summary>
     public bool CreatesAccommodation { get; init; }
