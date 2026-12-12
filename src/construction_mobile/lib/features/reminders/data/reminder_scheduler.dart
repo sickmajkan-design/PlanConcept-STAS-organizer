@@ -15,6 +15,8 @@ class ShiftReminderTexts {
     required this.endTitle,
     required this.endBody,
     required this.channelName,
+    required this.diaryTitle,
+    required this.diaryBody,
   });
 
   final String startTitle;
@@ -22,6 +24,8 @@ class ShiftReminderTexts {
   final String endTitle;
   final String endBody;
   final String channelName;
+  final String diaryTitle;
+  final String diaryBody;
 }
 
 /// Puts reminders on the phone. A seam, so the rules can be tested without a handset.
@@ -86,12 +90,16 @@ class LocalNotificationsScheduler implements ReminderScheduler {
       await _plugin.cancelAll();
 
       for (final slot in slots) {
-        final start = slot.kind == ShiftReminderKind.start;
+        final (title, body) = switch (slot.kind) {
+          ShiftReminderKind.start => (texts.startTitle, texts.startBody),
+          ShiftReminderKind.end => (texts.endTitle, texts.endBody),
+          ShiftReminderKind.diary => (texts.diaryTitle, texts.diaryBody),
+        };
 
         await _plugin.zonedSchedule(
           id: slot.id,
-          title: start ? texts.startTitle : texts.endTitle,
-          body: start ? texts.startBody : texts.endBody,
+          title: title,
+          body: body,
           // The slot is a time on the organisation's clock (06:30 on site), whatever zone the phone is in.
           scheduledDate: tz.TZDateTime(CompanyTime.location, slot.at.year, slot.at.month, slot.at.day, slot.at.hour, slot.at.minute),
           notificationDetails: NotificationDetails(

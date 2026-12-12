@@ -28,7 +28,7 @@ export const releaseSections: ReleaseSection[] = [
   {
     id: 'diary1212',
     titleKey: 'releaseNotes.diary1212.title',
-    itemKeys: ['releaseNotes.diary1212.entry', 'releaseNotes.diary1212.filled', 'releaseNotes.diary1212.lock'],
+    itemKeys: ['releaseNotes.diary1212.entry', 'releaseNotes.diary1212.filled', 'releaseNotes.diary1212.lock', 'releaseNotes.diary1212.phone'],
     audience: (user) => canManageAssignments(user) || user.role === 'Foreman' || user.role === 'ProjectManager',
   },
   {

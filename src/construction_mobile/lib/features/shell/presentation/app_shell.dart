@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../auth/presentation/auth_controller.dart';
+import '../../diary/presentation/diary_sync.dart';
 import '../../notifications/presentation/acknowledgment_banner.dart';
 import '../../notifications/presentation/notifications_controller.dart';
 import '../../reminders/presentation/shift_reminder_controller.dart';
@@ -41,6 +42,9 @@ class AppShell extends ConsumerWidget {
 
     // Keeps the clock-in / clock-out reminders on this phone in step with the shift.
     ref.watch(shiftReminderSyncProvider);
+
+    // Sends the diary days still waiting on this phone.
+    if (canViewDirectory) ref.watch(diarySyncProvider);
 
     final branches = <int>[
       _homeBranch,

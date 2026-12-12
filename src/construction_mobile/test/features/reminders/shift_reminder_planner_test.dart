@@ -125,4 +125,16 @@ void main() {
       expect(ShiftReminderSettings.fromJson(null).anyEnabled, isFalse);
     });
   });
+
+  test('the diary reminder is left out on a day whose diary is locked', () {
+    const settings = ShiftReminderSettings(diaryEnabled: true, diaryMinutes: 16 * 60);
+
+    List<ShiftReminderSlot> plan(ShiftReminderSettings s) =>
+        ShiftReminderPlanner.plan(settings: s, now: monday6, isOnShift: false);
+
+    expect(plan(settings).first.at, DateTime(2026, 10, 5, 16));
+    expect(plan(settings.copyWith(diaryDoneDay: '2026-10-05')).first.at, DateTime(2026, 10, 6, 16));
+    // Two working weeks, and no id shared with another kind.
+    expect(plan(settings.copyWith(startEnabled: true)).map((s) => s.id).toSet(), hasLength(20));
+  });
 }

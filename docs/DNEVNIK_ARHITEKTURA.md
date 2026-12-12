@@ -1,11 +1,14 @@
 # Dnevnik radova: arhitektura (prijedlog)
 
-Stanje na dan 12.12.2026. **Napravljene su faze 1 i 2** (server, panel i štampa, samo lokalno). Telefon (faza 3) i rad bez mreže (faza 4) po skici u `docs/mockups/gradjevinski-dnevnik/` još nisu napravljeni.
+Stanje na dan 12.12.2026. **Napravljene su sve četiri faze** (server, panel i štampa, Android 1.1.44, rad bez mreže i podsjetnik), samo lokalno. Android je provjeren na emulatoru, uključujući gašenje mreže i aplikacije prije slanja.
 
 Razlike od prijedloga ispod:
 - Komande su `PUT` (dan i zastoji zajedno) i posebne za slike, zaključavanje, otključavanje i brisanje; uz slike postoji i `GET .../photos/{photoId}/content`.
 - „Na rasporedu bez smjene“ se ne prijavljuje za subotu i nedjelju bez ijedne smjene. Državni praznici još nisu uzeti u obzir.
 - Dnevna granica slika po nalogu je stalna (300 u 24 sata).
+- Telefon ne proširuje postojeći red za slanje, nego ima svoj spisak neposlatih dana (`diary.drafts`), jer se pravila razlikuju: ništa ne stari i ništa se ne briše bez pitanja.
+- Na telefonu se unosi jedan zastoj; ostali, upisani u panelu, samo se vide. Otključavanje uz razlog radi se u panelu.
+- Podsjetnik se uključuje na ekranu podsjetnika za smjenu i važi za dane izabrane tamo.
 
 Ovo je radni dnevnik firme, a ne zakonski propisan građevinski dnevnik. Propisi nisu provjereni.
 

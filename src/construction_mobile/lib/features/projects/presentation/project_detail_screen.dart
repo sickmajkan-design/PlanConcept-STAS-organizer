@@ -84,6 +84,14 @@ class ProjectDetailScreen extends ConsumerWidget {
               padding: const EdgeInsets.all(16),
               children: [
                 _Header(project: project),
+                if (user?.canViewDirectory ?? false) ...[
+                  const SizedBox(height: 12),
+                  OutlinedButton.icon(
+                    onPressed: () => context.push('${AppRoutes.diary}?project=${project.id}'),
+                    icon: const Icon(Icons.menu_book_outlined),
+                    label: Text(context.l10n.diaryTitle),
+                  ),
+                ],
                 if ((project.description ?? '').isNotEmpty) ...[
                   const SizedBox(height: 20),
                   Card(

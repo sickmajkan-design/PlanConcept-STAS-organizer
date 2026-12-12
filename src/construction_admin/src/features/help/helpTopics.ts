@@ -907,6 +907,7 @@ export const helpTopics: HelpTopic[] = [
         summary: 'Radni dnevnik firme: jedan unos po gradilištu i danu. Ne zamjenjuje zakonski propisan građevinski dnevnik.',
         steps: [
           'Otvorite Projekti, izaberite gradilište i pritisnite Dnevnik. Lijevo su dani mjeseca sa stanjem, desno izabrani dan.',
+          'Na telefonu: Više, Dnevnik, ili Dnevnik na stranici gradilišta. Slikaj je prvo dugme. Bez signala se sve čuva na telefonu i šalje se kad se veza vrati; ništa se ne briše samo.',
           'Radnici, sati i oprema popunjavaju se sami iz smjena, rasporeda i opreme. Sati se računaju kao svuda u programu: cijele minute po smjeni minus pauza, bez odbijenih; smjena koja još traje nije u zbiru.',
           'Izaberite vrste radova i vrijeme, upišite detalje, zastoje, materijal, posjetioce i incidente, pa dodajte slike. Sačuvajte.',
           'Zaključaj dan zamrzava brojke. Ko je zaključao može otključati u roku od 10 minuta; poslije toga voditelj projekta ili kancelarija, uz razlog.',
@@ -925,6 +926,7 @@ export const helpTopics: HelpTopic[] = [
         summary: 'The company\'s own work diary: one entry per site and day. It does not replace a legally required construction diary.',
         steps: [
           'Open Projects, choose the site and press Diary. The days of the month and their state are on the left, the chosen day on the right.',
+          'On the phone: More, Site diary, or the Site diary button on the site. Take a picture is the first button. With no signal everything is kept on the phone and sent when it is back; nothing is deleted by itself.',
           'Workers, hours and equipment fill in by themselves from shifts, the schedule and equipment. Hours are counted as everywhere in the program: whole minutes per shift less the break, rejected shifts left out; a running shift is not added.',
           'Choose the kinds of work and the weather, write details, stoppages, material, visitors and incidents, then add pictures. Save.',
           'Lock the day freezes the numbers. Whoever locked it can unlock it within 10 minutes; after that the project manager or the office, with a reason.',

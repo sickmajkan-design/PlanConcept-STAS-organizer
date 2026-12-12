@@ -3357,4 +3357,240 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get notificationTypeWeeklyReportEnteredByOffice =>
       'Weekly report entered by the office';
+
+  @override
+  String get diaryTitle => 'Site diary';
+
+  @override
+  String get diarySite => 'Site';
+
+  @override
+  String get diaryNoSites => 'You are not posted to any active site.';
+
+  @override
+  String get diaryToday => 'Today';
+
+  @override
+  String get diaryLocked => 'Locked';
+
+  @override
+  String get diaryDraft => 'Draft';
+
+  @override
+  String get diaryMissing => 'No entry';
+
+  @override
+  String get diaryNoWork => 'No work';
+
+  @override
+  String get diaryNotStarted => 'Not written';
+
+  @override
+  String diarySummary(int workers, String hours) {
+    return '$workers workers · $hours h';
+  }
+
+  @override
+  String diaryPhotoCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count pictures',
+      one: '$count picture',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diaryNeedsText => 'still needs what was done';
+
+  @override
+  String get diaryTakePhoto => 'Take a picture';
+
+  @override
+  String get diaryFromGallery => 'From the gallery';
+
+  @override
+  String get diaryFinish => 'Fill in and lock';
+
+  @override
+  String get diaryFill => 'Fill in';
+
+  @override
+  String diaryWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count diary days are waiting to be sent. Nothing is deleted.',
+      one: '$count diary day is waiting to be sent. Nothing is deleted.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diaryWhatDone => 'What was done?';
+
+  @override
+  String get diaryAsYesterday => 'As last time';
+
+  @override
+  String get diaryDetail => 'Add a detail: floor, axis…';
+
+  @override
+  String diaryNoShift(String names) {
+    return 'No shift: $names';
+  }
+
+  @override
+  String diaryNotScheduled(String names) {
+    return 'Not on the schedule: $names';
+  }
+
+  @override
+  String diaryRunning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count shifts are still running',
+      one: '$count shift is still running',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diaryWeather => 'Weather';
+
+  @override
+  String get diaryStall => 'Stoppage';
+
+  @override
+  String get diaryMaterial => 'Material';
+
+  @override
+  String get diaryVisitors => 'Visitors';
+
+  @override
+  String get diaryIncident => 'Incident';
+
+  @override
+  String get diaryIncidentHelp =>
+      'Do not write diagnoses or other health details.';
+
+  @override
+  String get diaryLock => 'Lock the day';
+
+  @override
+  String get diaryIsLocked => 'The day is locked';
+
+  @override
+  String get diaryLockWaiting => 'The lock is waiting for a signal.';
+
+  @override
+  String get diaryUndo => 'Undo';
+
+  @override
+  String diaryLockedBy(String name) {
+    return 'Locked by $name';
+  }
+
+  @override
+  String get diaryStillNeeds => 'Still needed: what was done';
+
+  @override
+  String get diarySavedPhone => 'Saved on the phone, waiting to be sent';
+
+  @override
+  String get diarySaved => 'Saved';
+
+  @override
+  String get diaryOffline =>
+      'No signal: write as usual, it goes when the phone is back.';
+
+  @override
+  String get diaryConflict => 'Somebody else changed this day.';
+
+  @override
+  String diaryTheirs(String text) {
+    return 'Their text: $text';
+  }
+
+  @override
+  String get diaryKeepMine => 'Keep mine';
+
+  @override
+  String get diaryKeepTheirs => 'Take theirs';
+
+  @override
+  String diaryRefused(String reason) {
+    return 'Not accepted: $reason';
+  }
+
+  @override
+  String get diaryDiscard => 'Give up what was not sent';
+
+  @override
+  String get diaryDiscardConfirm =>
+      'The text and pictures that were not sent are deleted from this phone.';
+
+  @override
+  String get diaryRemovePhoto => 'Remove this picture?';
+
+  @override
+  String get diaryWorkRebar => 'Rebar';
+
+  @override
+  String get diaryWorkMasonry => 'Masonry';
+
+  @override
+  String get diaryWorkConcrete => 'Concreting';
+
+  @override
+  String get diaryWorkFormwork => 'Formwork';
+
+  @override
+  String get diaryWorkExcavation => 'Excavation';
+
+  @override
+  String get diaryWorkPlaster => 'Plaster';
+
+  @override
+  String get diaryWeatherSunny => 'Sunny';
+
+  @override
+  String get diaryWeatherCloudy => 'Cloudy';
+
+  @override
+  String get diaryWeatherRain => 'Rain';
+
+  @override
+  String get diaryWeatherSnow => 'Snow';
+
+  @override
+  String get diaryReasonWeather => 'Weather';
+
+  @override
+  String get diaryReasonMaterial => 'Material';
+
+  @override
+  String get diaryReasonBreakdown => 'Breakdown';
+
+  @override
+  String get diaryReasonCustomer => 'Customer';
+
+  @override
+  String get diaryReasonOther => 'Other';
+
+  @override
+  String get diaryReminderSwitch => 'Remind me to write the diary';
+
+  @override
+  String get diaryReminderHint =>
+      'Left out on a day whose diary you have locked.';
+
+  @override
+  String get diaryReminderTitle => 'Site diary';
+
+  @override
+  String get diaryReminderBody =>
+      'Take a picture and write what was done today.';
 }

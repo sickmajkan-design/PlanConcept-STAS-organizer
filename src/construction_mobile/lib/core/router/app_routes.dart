@@ -42,6 +42,11 @@ class AppRoutes {
   /// Open to every employee-linked account: money they spent for the firm and ask to get back.
   static const refunds = '/refunds';
 
+  /// Foreman and above: the site diary.
+  static const diary = '/diary';
+
+  static String diaryDay(String projectId, String date) => '$diary/$projectId/$date';
+
   /// Open to every employee-linked account: filing the week's proof-of-work
   /// for a site they are posted to.
   static const weeklyReports = '/weekly-reports';

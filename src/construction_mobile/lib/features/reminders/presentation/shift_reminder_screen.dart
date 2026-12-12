@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/l10n/app_locales.dart';
 import '../../../l10n/app_localizations.dart';
+import '../../auth/presentation/auth_controller.dart';
 import '../domain/shift_reminder_settings.dart';
 import 'shift_reminder_controller.dart';
 
@@ -48,6 +49,18 @@ class ShiftReminderScreen extends ConsumerWidget {
                   onEnabled: (on) => save(settings.copyWith(endEnabled: on)),
                   onMinutes: (m) => save(settings.copyWith(endMinutes: m)),
                 ),
+                // Only for those who may write a diary.
+                if (ref.watch(currentUserProvider)?.canViewDirectory ?? false) ...[
+                  const SizedBox(height: 12),
+                  _ReminderCard(
+                    title: l10n.diaryReminderSwitch,
+                    hint: l10n.diaryReminderHint,
+                    enabled: settings.diaryEnabled,
+                    minutes: settings.diaryMinutes,
+                    onEnabled: (on) => save(settings.copyWith(diaryEnabled: on)),
+                    onMinutes: (m) => save(settings.copyWith(diaryMinutes: m)),
+                  ),
+                ],
                 const SizedBox(height: 16),
                 Text(l10n.shiftReminderDays, style: Theme.of(context).textTheme.titleSmall),
                 const SizedBox(height: 8),

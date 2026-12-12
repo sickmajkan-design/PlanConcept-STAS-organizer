@@ -1622,6 +1622,7 @@ export const en = {
   'releaseNotes.diary1212.entry': 'Every site has a diary: one entry a day with the work done, weather, stoppages and pictures. Open it with the Diary button on the project page.',
   'releaseNotes.diary1212.filled': 'Workers, hours and equipment fill in by themselves, and you see who is scheduled but has no shift.',
   'releaseNotes.diary1212.lock': 'A locked day keeps its numbers, prints as a PDF, and Ctrl+K opens the overview of all sites.',
+  'releaseNotes.diary1212.phone': 'New Android app 1.1.44: write the diary on site, take pictures and lock the day, also with no signal. An optional reminder is under clock-in reminders.',
   'releaseNotes.app1143.title': 'Android app 1.1.43',
   'releaseNotes.app1143.sheets': 'The bottom menu no longer covers the sheets in the app, so the button that ends the shift is always visible.',
   'releaseNotes.app1143.rent': 'An Admin without the finance right no longer sees housing rent either.',

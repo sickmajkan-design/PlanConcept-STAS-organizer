@@ -9,6 +9,9 @@ class ShiftReminderSettings {
     this.endEnabled = false,
     this.endMinutes = 16 * 60,
     this.weekdays = const {1, 2, 3, 4, 5},
+    this.diaryEnabled = false,
+    this.diaryMinutes = 16 * 60,
+    this.diaryDoneDay,
   });
 
   /// Remind to clock in at [startMinutes].
@@ -24,7 +27,14 @@ class ShiftReminderSettings {
   /// `DateTime.weekday` values, 1 = Monday … 7 = Sunday.
   final Set<int> weekdays;
 
-  bool get anyEnabled => startEnabled || endEnabled;
+  /// Foreman and above: remind to write the site diary at [diaryMinutes].
+  final bool diaryEnabled;
+  final int diaryMinutes;
+
+  /// `yyyy-MM-dd` of the last day this phone locked a diary, so that day's reminder is left out.
+  final String? diaryDoneDay;
+
+  bool get anyEnabled => startEnabled || endEnabled || diaryEnabled;
 
   ShiftReminderSettings copyWith({
     bool? startEnabled,
@@ -32,6 +42,9 @@ class ShiftReminderSettings {
     bool? endEnabled,
     int? endMinutes,
     Set<int>? weekdays,
+    bool? diaryEnabled,
+    int? diaryMinutes,
+    String? diaryDoneDay,
   }) {
     return ShiftReminderSettings(
       startEnabled: startEnabled ?? this.startEnabled,
@@ -39,6 +52,9 @@ class ShiftReminderSettings {
       endEnabled: endEnabled ?? this.endEnabled,
       endMinutes: endMinutes ?? this.endMinutes,
       weekdays: weekdays ?? this.weekdays,
+      diaryEnabled: diaryEnabled ?? this.diaryEnabled,
+      diaryMinutes: diaryMinutes ?? this.diaryMinutes,
+      diaryDoneDay: diaryDoneDay ?? this.diaryDoneDay,
     );
   }
 
@@ -48,6 +64,9 @@ class ShiftReminderSettings {
         'endEnabled': endEnabled,
         'endMinutes': endMinutes,
         'weekdays': weekdays.toList()..sort(),
+        'diaryEnabled': diaryEnabled,
+        'diaryMinutes': diaryMinutes,
+        'diaryDoneDay': diaryDoneDay,
       };
 
   /// Tolerant of a missing or damaged value: a handset never ends up with no settings at all.
@@ -68,6 +87,9 @@ class ShiftReminderSettings {
       endEnabled: json['endEnabled'] == true,
       endMinutes: minutes(json['endMinutes'], 16 * 60),
       weekdays: days.isEmpty ? const {1, 2, 3, 4, 5} : days,
+      diaryEnabled: json['diaryEnabled'] == true,
+      diaryMinutes: minutes(json['diaryMinutes'], 16 * 60),
+      diaryDoneDay: json['diaryDoneDay'] as String?,
     );
   }
 }

@@ -3361,4 +3361,243 @@ class AppLocalizationsSr extends AppLocalizations {
   @override
   String get notificationTypeWeeklyReportEnteredByOffice =>
       'Uprava je unijela sedmični izvještaj';
+
+  @override
+  String get diaryTitle => 'Dnevnik';
+
+  @override
+  String get diarySite => 'Gradilište';
+
+  @override
+  String get diaryNoSites =>
+      'Niste raspoređeni ni na jedno aktivno gradilište.';
+
+  @override
+  String get diaryToday => 'Danas';
+
+  @override
+  String get diaryLocked => 'Zaključan';
+
+  @override
+  String get diaryDraft => 'Nacrt';
+
+  @override
+  String get diaryMissing => 'Nema unosa';
+
+  @override
+  String get diaryNoWork => 'Bez rada';
+
+  @override
+  String get diaryNotStarted => 'Nije pisan';
+
+  @override
+  String diarySummary(int workers, String hours) {
+    return '$workers radnika · $hours h';
+  }
+
+  @override
+  String diaryPhotoCount(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count fotografija',
+      few: '$count fotografije',
+      one: '$count fotografija',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diaryNeedsText => 'fali opis radova';
+
+  @override
+  String get diaryTakePhoto => 'Slikaj';
+
+  @override
+  String get diaryFromGallery => 'Iz galerije';
+
+  @override
+  String get diaryFinish => 'Dopuni i zaključi';
+
+  @override
+  String get diaryFill => 'Popuni';
+
+  @override
+  String diaryWaiting(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count dana dnevnika čeka slanje. Ništa se ne briše.',
+      few: '$count dana dnevnika čekaju slanje. Ništa se ne briše.',
+      one: '$count dan dnevnika čeka slanje. Ništa se ne briše.',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diaryWhatDone => 'Šta se radilo?';
+
+  @override
+  String get diaryAsYesterday => 'Kao prošli put';
+
+  @override
+  String get diaryDetail => 'Dodaj detalj: sprat, osa…';
+
+  @override
+  String diaryNoShift(String names) {
+    return 'Bez smjene: $names';
+  }
+
+  @override
+  String diaryNotScheduled(String names) {
+    return 'Nisu na rasporedu: $names';
+  }
+
+  @override
+  String diaryRunning(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count smjena još traje',
+      few: '$count smjene još traju',
+      one: '$count smjena još traje',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get diaryWeather => 'Vrijeme';
+
+  @override
+  String get diaryStall => 'Zastoj';
+
+  @override
+  String get diaryMaterial => 'Materijal';
+
+  @override
+  String get diaryVisitors => 'Posjetioci';
+
+  @override
+  String get diaryIncident => 'Incident';
+
+  @override
+  String get diaryIncidentHelp =>
+      'Ne upisujte dijagnoze ni druge podatke o zdravlju.';
+
+  @override
+  String get diaryLock => 'Zaključaj dan';
+
+  @override
+  String get diaryIsLocked => 'Dan je zaključan';
+
+  @override
+  String get diaryLockWaiting => 'Zaključavanje čeka signal.';
+
+  @override
+  String get diaryUndo => 'Poništi';
+
+  @override
+  String diaryLockedBy(String name) {
+    return 'Zaključao: $name';
+  }
+
+  @override
+  String get diaryStillNeeds => 'Još fali: šta se radilo';
+
+  @override
+  String get diarySavedPhone => 'Sačuvano na telefonu, čeka slanje';
+
+  @override
+  String get diarySaved => 'Sačuvano';
+
+  @override
+  String get diaryOffline =>
+      'Nema signala: pišite kao i obično, poslaće se kad se telefon vrati na mrežu.';
+
+  @override
+  String get diaryConflict => 'Neko drugi je mijenjao ovaj dan.';
+
+  @override
+  String diaryTheirs(String text) {
+    return 'Njegov tekst: $text';
+  }
+
+  @override
+  String get diaryKeepMine => 'Zadrži moje';
+
+  @override
+  String get diaryKeepTheirs => 'Uzmi njegovo';
+
+  @override
+  String diaryRefused(String reason) {
+    return 'Nije prihvaćeno: $reason';
+  }
+
+  @override
+  String get diaryDiscard => 'Odustani od neposlatog';
+
+  @override
+  String get diaryDiscardConfirm =>
+      'Tekst i slike koji nisu poslati brišu se s ovog telefona.';
+
+  @override
+  String get diaryRemovePhoto => 'Ukloniti ovu sliku?';
+
+  @override
+  String get diaryWorkRebar => 'Armatura';
+
+  @override
+  String get diaryWorkMasonry => 'Zidanje';
+
+  @override
+  String get diaryWorkConcrete => 'Betoniranje';
+
+  @override
+  String get diaryWorkFormwork => 'Oplata';
+
+  @override
+  String get diaryWorkExcavation => 'Iskop';
+
+  @override
+  String get diaryWorkPlaster => 'Malter';
+
+  @override
+  String get diaryWeatherSunny => 'Sunčano';
+
+  @override
+  String get diaryWeatherCloudy => 'Oblačno';
+
+  @override
+  String get diaryWeatherRain => 'Kiša';
+
+  @override
+  String get diaryWeatherSnow => 'Snijeg';
+
+  @override
+  String get diaryReasonWeather => 'Vrijeme';
+
+  @override
+  String get diaryReasonMaterial => 'Materijal';
+
+  @override
+  String get diaryReasonBreakdown => 'Kvar';
+
+  @override
+  String get diaryReasonCustomer => 'Kupac';
+
+  @override
+  String get diaryReasonOther => 'Drugo';
+
+  @override
+  String get diaryReminderSwitch => 'Podsjeti me na dnevnik';
+
+  @override
+  String get diaryReminderHint =>
+      'Izostaje onog dana kad ste dnevnik zaključali.';
+
+  @override
+  String get diaryReminderTitle => 'Dnevnik gradilišta';
+
+  @override
+  String get diaryReminderBody => 'Slikajte i upišite šta se danas radilo.';
 }

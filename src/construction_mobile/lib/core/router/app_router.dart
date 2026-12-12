@@ -38,6 +38,8 @@ import '../../features/tools/presentation/tool_detail_screen.dart';
 import '../../features/tools/presentation/tools_screen.dart';
 import '../../features/vehicles/presentation/vehicle_detail_screen.dart';
 import '../../features/vehicles/presentation/vehicles_screen.dart';
+import '../../features/diary/presentation/diary_day_screen.dart';
+import '../../features/diary/presentation/diary_screen.dart';
 import '../../features/weekly_reports/presentation/weekly_reports_screen.dart';
 import 'app_routes.dart';
 
@@ -79,7 +81,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       }
 
       // The API serves the directory to Foreman and above only.
-      if (AppRoutes.isDirectoryLocation(location) &&
+      if ((AppRoutes.isDirectoryLocation(location) || location.startsWith(AppRoutes.diary)) &&
           !authState.user.canViewDirectory) {
         return AppRoutes.home;
       }
@@ -177,6 +179,20 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.more,
         builder: (context, state) => const MoreScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.diary,
+        builder: (context, state) => DiaryScreen(projectId: state.uri.queryParameters['project']),
+        routes: [
+          GoRoute(
+            path: ':projectId/:date',
+            builder: (context, state) => DiaryDayScreen(
+              projectId: state.pathParameters['projectId']!,
+              date: state.pathParameters['date']!,
+              openCamera: state.uri.queryParameters['camera'] == '1',
+            ),
+          ),
+        ],
       ),
       GoRoute(
         path: AppRoutes.weeklyReports,

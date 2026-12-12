@@ -5876,6 +5876,396 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Weekly report entered by the office'**
   String get notificationTypeWeeklyReportEnteredByOffice;
+
+  /// No description provided for @diaryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Site diary'**
+  String get diaryTitle;
+
+  /// No description provided for @diarySite.
+  ///
+  /// In en, this message translates to:
+  /// **'Site'**
+  String get diarySite;
+
+  /// No description provided for @diaryNoSites.
+  ///
+  /// In en, this message translates to:
+  /// **'You are not posted to any active site.'**
+  String get diaryNoSites;
+
+  /// No description provided for @diaryToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get diaryToday;
+
+  /// No description provided for @diaryLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked'**
+  String get diaryLocked;
+
+  /// No description provided for @diaryDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Draft'**
+  String get diaryDraft;
+
+  /// No description provided for @diaryMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'No entry'**
+  String get diaryMissing;
+
+  /// No description provided for @diaryNoWork.
+  ///
+  /// In en, this message translates to:
+  /// **'No work'**
+  String get diaryNoWork;
+
+  /// No description provided for @diaryNotStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Not written'**
+  String get diaryNotStarted;
+
+  /// No description provided for @diarySummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{workers} workers · {hours} h'**
+  String diarySummary(int workers, String hours);
+
+  /// No description provided for @diaryPhotoCount.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} picture} other{{count} pictures}}'**
+  String diaryPhotoCount(int count);
+
+  /// No description provided for @diaryNeedsText.
+  ///
+  /// In en, this message translates to:
+  /// **'still needs what was done'**
+  String get diaryNeedsText;
+
+  /// No description provided for @diaryTakePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a picture'**
+  String get diaryTakePhoto;
+
+  /// No description provided for @diaryFromGallery.
+  ///
+  /// In en, this message translates to:
+  /// **'From the gallery'**
+  String get diaryFromGallery;
+
+  /// No description provided for @diaryFinish.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in and lock'**
+  String get diaryFinish;
+
+  /// No description provided for @diaryFill.
+  ///
+  /// In en, this message translates to:
+  /// **'Fill in'**
+  String get diaryFill;
+
+  /// No description provided for @diaryWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} diary day is waiting to be sent. Nothing is deleted.} other{{count} diary days are waiting to be sent. Nothing is deleted.}}'**
+  String diaryWaiting(int count);
+
+  /// No description provided for @diaryWhatDone.
+  ///
+  /// In en, this message translates to:
+  /// **'What was done?'**
+  String get diaryWhatDone;
+
+  /// No description provided for @diaryAsYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'As last time'**
+  String get diaryAsYesterday;
+
+  /// No description provided for @diaryDetail.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a detail: floor, axis…'**
+  String get diaryDetail;
+
+  /// No description provided for @diaryNoShift.
+  ///
+  /// In en, this message translates to:
+  /// **'No shift: {names}'**
+  String diaryNoShift(String names);
+
+  /// No description provided for @diaryNotScheduled.
+  ///
+  /// In en, this message translates to:
+  /// **'Not on the schedule: {names}'**
+  String diaryNotScheduled(String names);
+
+  /// No description provided for @diaryRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} shift is still running} other{{count} shifts are still running}}'**
+  String diaryRunning(int count);
+
+  /// No description provided for @diaryWeather.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather'**
+  String get diaryWeather;
+
+  /// No description provided for @diaryStall.
+  ///
+  /// In en, this message translates to:
+  /// **'Stoppage'**
+  String get diaryStall;
+
+  /// No description provided for @diaryMaterial.
+  ///
+  /// In en, this message translates to:
+  /// **'Material'**
+  String get diaryMaterial;
+
+  /// No description provided for @diaryVisitors.
+  ///
+  /// In en, this message translates to:
+  /// **'Visitors'**
+  String get diaryVisitors;
+
+  /// No description provided for @diaryIncident.
+  ///
+  /// In en, this message translates to:
+  /// **'Incident'**
+  String get diaryIncident;
+
+  /// No description provided for @diaryIncidentHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Do not write diagnoses or other health details.'**
+  String get diaryIncidentHelp;
+
+  /// No description provided for @diaryLock.
+  ///
+  /// In en, this message translates to:
+  /// **'Lock the day'**
+  String get diaryLock;
+
+  /// No description provided for @diaryIsLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'The day is locked'**
+  String get diaryIsLocked;
+
+  /// No description provided for @diaryLockWaiting.
+  ///
+  /// In en, this message translates to:
+  /// **'The lock is waiting for a signal.'**
+  String get diaryLockWaiting;
+
+  /// No description provided for @diaryUndo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get diaryUndo;
+
+  /// No description provided for @diaryLockedBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Locked by {name}'**
+  String diaryLockedBy(String name);
+
+  /// No description provided for @diaryStillNeeds.
+  ///
+  /// In en, this message translates to:
+  /// **'Still needed: what was done'**
+  String get diaryStillNeeds;
+
+  /// No description provided for @diarySavedPhone.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved on the phone, waiting to be sent'**
+  String get diarySavedPhone;
+
+  /// No description provided for @diarySaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved'**
+  String get diarySaved;
+
+  /// No description provided for @diaryOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'No signal: write as usual, it goes when the phone is back.'**
+  String get diaryOffline;
+
+  /// No description provided for @diaryConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Somebody else changed this day.'**
+  String get diaryConflict;
+
+  /// No description provided for @diaryTheirs.
+  ///
+  /// In en, this message translates to:
+  /// **'Their text: {text}'**
+  String diaryTheirs(String text);
+
+  /// No description provided for @diaryKeepMine.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep mine'**
+  String get diaryKeepMine;
+
+  /// No description provided for @diaryKeepTheirs.
+  ///
+  /// In en, this message translates to:
+  /// **'Take theirs'**
+  String get diaryKeepTheirs;
+
+  /// No description provided for @diaryRefused.
+  ///
+  /// In en, this message translates to:
+  /// **'Not accepted: {reason}'**
+  String diaryRefused(String reason);
+
+  /// No description provided for @diaryDiscard.
+  ///
+  /// In en, this message translates to:
+  /// **'Give up what was not sent'**
+  String get diaryDiscard;
+
+  /// No description provided for @diaryDiscardConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'The text and pictures that were not sent are deleted from this phone.'**
+  String get diaryDiscardConfirm;
+
+  /// No description provided for @diaryRemovePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this picture?'**
+  String get diaryRemovePhoto;
+
+  /// No description provided for @diaryWorkRebar.
+  ///
+  /// In en, this message translates to:
+  /// **'Rebar'**
+  String get diaryWorkRebar;
+
+  /// No description provided for @diaryWorkMasonry.
+  ///
+  /// In en, this message translates to:
+  /// **'Masonry'**
+  String get diaryWorkMasonry;
+
+  /// No description provided for @diaryWorkConcrete.
+  ///
+  /// In en, this message translates to:
+  /// **'Concreting'**
+  String get diaryWorkConcrete;
+
+  /// No description provided for @diaryWorkFormwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Formwork'**
+  String get diaryWorkFormwork;
+
+  /// No description provided for @diaryWorkExcavation.
+  ///
+  /// In en, this message translates to:
+  /// **'Excavation'**
+  String get diaryWorkExcavation;
+
+  /// No description provided for @diaryWorkPlaster.
+  ///
+  /// In en, this message translates to:
+  /// **'Plaster'**
+  String get diaryWorkPlaster;
+
+  /// No description provided for @diaryWeatherSunny.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunny'**
+  String get diaryWeatherSunny;
+
+  /// No description provided for @diaryWeatherCloudy.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloudy'**
+  String get diaryWeatherCloudy;
+
+  /// No description provided for @diaryWeatherRain.
+  ///
+  /// In en, this message translates to:
+  /// **'Rain'**
+  String get diaryWeatherRain;
+
+  /// No description provided for @diaryWeatherSnow.
+  ///
+  /// In en, this message translates to:
+  /// **'Snow'**
+  String get diaryWeatherSnow;
+
+  /// No description provided for @diaryReasonWeather.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather'**
+  String get diaryReasonWeather;
+
+  /// No description provided for @diaryReasonMaterial.
+  ///
+  /// In en, this message translates to:
+  /// **'Material'**
+  String get diaryReasonMaterial;
+
+  /// No description provided for @diaryReasonBreakdown.
+  ///
+  /// In en, this message translates to:
+  /// **'Breakdown'**
+  String get diaryReasonBreakdown;
+
+  /// No description provided for @diaryReasonCustomer.
+  ///
+  /// In en, this message translates to:
+  /// **'Customer'**
+  String get diaryReasonCustomer;
+
+  /// No description provided for @diaryReasonOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get diaryReasonOther;
+
+  /// No description provided for @diaryReminderSwitch.
+  ///
+  /// In en, this message translates to:
+  /// **'Remind me to write the diary'**
+  String get diaryReminderSwitch;
+
+  /// No description provided for @diaryReminderHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Left out on a day whose diary you have locked.'**
+  String get diaryReminderHint;
+
+  /// No description provided for @diaryReminderTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Site diary'**
+  String get diaryReminderTitle;
+
+  /// No description provided for @diaryReminderBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Take a picture and write what was done today.'**
+  String get diaryReminderBody;
 }
 
 class _AppLocalizationsDelegate

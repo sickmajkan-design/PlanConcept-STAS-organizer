@@ -1,6 +1,6 @@
 import 'shift_reminder_settings.dart';
 
-enum ShiftReminderKind { start, end }
+enum ShiftReminderKind { start, end, diary }
 
 /// One reminder to be shown at [at] (the handset's local time).
 class ShiftReminderSlot {
@@ -39,7 +39,10 @@ class ShiftReminderPlanner {
   static const horizonDays = 14;
 
   static int _id(DateTime day, ShiftReminderKind kind) =>
-      (day.year * 10000 + day.month * 100 + day.day) * 10 + (kind == ShiftReminderKind.start ? 1 : 2);
+      (day.year * 10000 + day.month * 100 + day.day) * 10 + kind.index + 1;
+
+  static String _date(DateTime day) =>
+      '${day.year}-${day.month.toString().padLeft(2, '0')}-${day.day.toString().padLeft(2, '0')}';
 
   static List<ShiftReminderSlot> plan({
     required ShiftReminderSettings settings,
@@ -59,6 +62,18 @@ class ShiftReminderPlanner {
       final at = day.add(Duration(minutes: settings.startMinutes));
       if (at.isAfter(now)) {
         slots.add(ShiftReminderSlot(id: _id(day, ShiftReminderKind.start), kind: ShiftReminderKind.start, at: at));
+      }
+    }
+
+    for (var offset = 0; settings.diaryEnabled && offset < horizonDays; offset++) {
+      final day = DateTime(today.year, today.month, today.day + offset);
+
+      if (!settings.weekdays.contains(day.weekday)) continue;
+      if (offset == 0 && settings.diaryDoneDay == _date(day)) continue;
+
+      final at = day.add(Duration(minutes: settings.diaryMinutes));
+      if (at.isAfter(now)) {
+        slots.add(ShiftReminderSlot(id: _id(day, ShiftReminderKind.diary), kind: ShiftReminderKind.diary, at: at));
       }
     }
 

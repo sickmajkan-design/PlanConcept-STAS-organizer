@@ -1657,6 +1657,7 @@ export const sr: Record<MessageKey, Message> = {
   'releaseNotes.diary1212.entry': 'Svako gradilište ima dnevnik: jedan unos po danu s izvedenim radovima, vremenom, zastojima i slikama. Otvara se dugmetom Dnevnik na stranici projekta.',
   'releaseNotes.diary1212.filled': 'Radnici, sati i oprema popunjavaju se sami, a vidi se i ko je na rasporedu bez smjene.',
   'releaseNotes.diary1212.lock': 'Zaključan dan čuva svoje brojke, štampa se u PDF, a Ctrl+K otvara pregled svih gradilišta.',
+  'releaseNotes.diary1212.phone': 'Nova Android aplikacija 1.1.44: dnevnik se piše na gradilištu, slika i zaključava i bez signala. Podsjetnik se po želji uključuje kod podsjetnika za smjenu.',
   'releaseNotes.app1143.title': 'Android aplikacija 1.1.43',
   'releaseNotes.app1143.sheets': 'Donji meni više ne prekriva prozore u aplikaciji, pa se dugme za potvrdu odjave sa smjene uvijek vidi.',
   'releaseNotes.app1143.rent': 'Kiriju stana više ne vidi ni Admin koji nema pravo na finansije.',

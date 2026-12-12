@@ -27,7 +27,9 @@ class ShiftReminderSettingsController extends AsyncNotifier<ShiftReminderSetting
   /// will not do. Returns false in that case.
   Future<bool> save(ShiftReminderSettings next) async {
     final current = state.value ?? const ShiftReminderSettings();
-    final turnedOn = (next.startEnabled && !current.startEnabled) || (next.endEnabled && !current.endEnabled);
+    final turnedOn = (next.startEnabled && !current.startEnabled) ||
+        (next.endEnabled && !current.endEnabled) ||
+        (next.diaryEnabled && !current.diaryEnabled);
 
     var settings = next;
     var granted = true;
@@ -39,6 +41,7 @@ class ShiftReminderSettingsController extends AsyncNotifier<ShiftReminderSetting
         settings = next.copyWith(
           startEnabled: current.startEnabled,
           endEnabled: current.endEnabled,
+          diaryEnabled: current.diaryEnabled,
         );
       }
     }
@@ -91,6 +94,8 @@ final shiftReminderSyncProvider = Provider<void>((ref) {
         endTitle: l10n.shiftReminderEndTitle,
         endBody: l10n.shiftReminderEndBody,
         channelName: l10n.shiftReminderChannel,
+        diaryTitle: l10n.diaryReminderTitle,
+        diaryBody: l10n.diaryReminderBody,
       ),
     );
   }());
