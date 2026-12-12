@@ -73,6 +73,8 @@ class AppTheme {
         scrolledUnderElevation: 2,
       ),
       inputDecorationTheme: InputDecorationTheme(
+        // A field's refusal is a sentence; cut off it says nothing.
+        errorMaxLines: 3,
         filled: true,
         fillColor: scheme.surfaceContainerHighest.withValues(alpha: 0.4),
         border: OutlineInputBorder(

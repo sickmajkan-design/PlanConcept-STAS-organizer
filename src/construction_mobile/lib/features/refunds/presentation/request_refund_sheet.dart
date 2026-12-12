@@ -11,9 +11,8 @@ import 'refunds_controller.dart';
 import '../../../core/time/company_time.dart';
 
 Future<void> showRequestRefundSheet(BuildContext context) {
-  return showModalBottomSheet<void>(
+  return showAppSheet<void>(
     context: context,
-    sheetAnimationStyle: sheetMotion(context),
     isScrollControlled: true,
     builder: (_) => const _RequestRefundSheet(),
   );

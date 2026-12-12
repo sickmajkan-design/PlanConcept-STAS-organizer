@@ -32,6 +32,15 @@ void main() {
     expect(offenders, isEmpty, reason: 'These cards set their own margin: $offenders');
   });
 
+  test('a bottom sheet is opened with showAppSheet, or the floating bar covers its buttons', () {
+    final offenders = [
+      for (final file in sources)
+        if (file.readAsStringSync().contains('showModalBottomSheet')) file.path,
+    ];
+
+    expect(offenders, isEmpty, reason: 'Use showAppSheet: $offenders');
+  });
+
   test('a filter is a FilterChip, as on every other list', () {
     final offenders = [
       for (final file in sources)

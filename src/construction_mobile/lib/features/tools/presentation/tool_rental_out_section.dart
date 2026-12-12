@@ -208,9 +208,8 @@ Future<void> showToolRentalOutFormSheet(
   required String toolId,
   ToolRentalOut? existing,
 }) {
-  return showModalBottomSheet<void>(
+  return showAppSheet<void>(
     context: context,
-    sheetAnimationStyle: sheetMotion(context),
     isScrollControlled: true,
     builder: (_) => _RentalOutFormSheet(toolId: toolId, existing: existing),
   );

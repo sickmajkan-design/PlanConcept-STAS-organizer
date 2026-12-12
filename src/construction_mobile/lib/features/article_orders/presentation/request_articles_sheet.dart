@@ -8,9 +8,8 @@ import '../../../core/network/api_exception.dart';
 import 'article_orders_controller.dart';
 
 Future<void> showRequestArticlesSheet(BuildContext context) {
-  return showModalBottomSheet<void>(
+  return showAppSheet<void>(
     context: context,
-    sheetAnimationStyle: sheetMotion(context),
     isScrollControlled: true,
     builder: (_) => const _RequestArticlesSheet(),
   );

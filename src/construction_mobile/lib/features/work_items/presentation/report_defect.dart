@@ -135,9 +135,8 @@ class _ReportDefectButtonState extends ConsumerState<ReportDefectButton> {
       return sites.single.id;
     }
 
-    return showModalBottomSheet<String>(
+    return showAppSheet<String>(
       context: context,
-      sheetAnimationStyle: sheetMotion(context),
       isDismissible: false,
       enableDrag: false,
       builder: (_) => SitePickerSheet(sites: sites),
@@ -154,9 +153,8 @@ class _ReportDefectButtonState extends ConsumerState<ReportDefectButton> {
     }
 
     final result =
-        await showModalBottomSheet<({String title, String? description, XFile? photo})>(
+        await showAppSheet<({String title, String? description, XFile? photo})>(
       context: context,
-      sheetAnimationStyle: sheetMotion(context),
       isScrollControlled: true,
       // Not dismissible by a tap outside or a swipe, for the same reason as
       // the clock-out sheet: a dismissal resolves to the same null as pressing

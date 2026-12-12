@@ -28,9 +28,8 @@ Future<void> showProjectFormSheet(
   WidgetRef ref, {
   ProjectDetail? existing,
 }) {
-  return showModalBottomSheet<void>(
+  return showAppSheet<void>(
     context: context,
-    sheetAnimationStyle: sheetMotion(context),
     isScrollControlled: true,
     builder: (_) => _ProjectFormSheet(existing: existing),
   );

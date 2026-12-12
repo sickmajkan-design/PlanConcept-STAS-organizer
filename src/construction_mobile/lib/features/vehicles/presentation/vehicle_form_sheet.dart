@@ -24,9 +24,8 @@ Future<void> showVehicleFormSheet(
   WidgetRef ref, {
   Vehicle? existing,
 }) {
-  return showModalBottomSheet<void>(
+  return showAppSheet<void>(
     context: context,
-    sheetAnimationStyle: sheetMotion(context),
     isScrollControlled: true,
     builder: (_) => _VehicleFormSheet(existing: existing),
   );

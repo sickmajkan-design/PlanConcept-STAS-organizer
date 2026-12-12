@@ -69,9 +69,8 @@ Future<void> showProposeAbsenceEditSheet(
   WidgetRef ref,
   Absence absence,
 ) {
-  return showModalBottomSheet<void>(
+  return showAppSheet<void>(
     context: context,
-    sheetAnimationStyle: sheetMotion(context),
     isScrollControlled: true,
     builder: (_) => _ProposeAbsenceEditSheet(absence: absence),
   );

@@ -316,18 +316,16 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   }
 
   Future<Employee?> _pickEmployee() {
-    return showModalBottomSheet<Employee>(
+    return showAppSheet<Employee>(
       context: context,
-      sheetAnimationStyle: sheetMotion(context),
       isScrollControlled: true,
       builder: (_) => const _EmployeePickerSheet(),
     );
   }
 
   Future<Project?> _pickProject() {
-    return showModalBottomSheet<Project>(
+    return showAppSheet<Project>(
       context: context,
-      sheetAnimationStyle: sheetMotion(context),
       isScrollControlled: true,
       builder: (_) => const _ProjectPickerSheet(),
     );

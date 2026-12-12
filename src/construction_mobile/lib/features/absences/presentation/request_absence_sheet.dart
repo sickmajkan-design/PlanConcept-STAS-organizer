@@ -31,9 +31,8 @@ const _maxLeadDays = 550;
 const _maxBackdatingDays = 90;
 
 Future<void> showRequestAbsenceSheet(BuildContext context, WidgetRef ref) {
-  return showModalBottomSheet<void>(
+  return showAppSheet<void>(
     context: context,
-    sheetAnimationStyle: sheetMotion(context),
     isScrollControlled: true,
     builder: (_) => const _RequestAbsenceSheet(),
   );

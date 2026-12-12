@@ -19,9 +19,8 @@ Future<void> showNotifyEmployeeSheet(
   required String employeeId,
   required String employeeName,
 }) {
-  return showModalBottomSheet<void>(
+  return showAppSheet<void>(
     context: context,
-    sheetAnimationStyle: sheetMotion(context),
     isScrollControlled: true,
     builder: (_) => _NotifyEmployeeSheet(
       employeeId: employeeId,

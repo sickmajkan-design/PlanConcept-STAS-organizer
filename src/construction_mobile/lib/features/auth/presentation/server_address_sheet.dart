@@ -17,9 +17,8 @@ import '../../../core/l10n/app_locales.dart';
 class ServerAddressSheet extends ConsumerStatefulWidget {
   const ServerAddressSheet({super.key});
 
-  static Future<void> show(BuildContext context) => showModalBottomSheet<void>(
+  static Future<void> show(BuildContext context) => showAppSheet<void>(
         context: context,
-        sheetAnimationStyle: sheetMotion(context),
         isScrollControlled: true,
         builder: (_) => const ServerAddressSheet(),
       );

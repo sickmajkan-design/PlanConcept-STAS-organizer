@@ -247,9 +247,8 @@ class MoreScreen extends ConsumerWidget {
   Future<void> _pickLanguage(BuildContext context, WidgetRef ref) async {
     final current = Localizations.localeOf(context);
 
-    final chosen = await showModalBottomSheet<Locale>(
+    final chosen = await showAppSheet<Locale>(
       context: context,
-      sheetAnimationStyle: sheetMotion(context),
       builder: (sheetContext) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,

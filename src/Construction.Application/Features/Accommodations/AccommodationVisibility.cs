@@ -8,8 +8,8 @@ namespace Construction.Application.Features.Accommodations;
 
 /// <summary>
 /// What a Foreman or Project Manager sees of housing: only places where someone from their own
-/// sites lives, and no rent, deposit or provider unless they hold the finance grant (the
-/// accommodation cost and rate endpoints are already closed to them; the list must not reopen it).
+/// sites lives. Rent, deposit and provider are shown to nobody without the finance grant, an Admin
+/// included (the accommodation cost and rate endpoints are already closed to them; the list must not reopen it).
 /// </summary>
 public static class AccommodationVisibility
 {
@@ -22,7 +22,7 @@ public static class AccommodationVisibility
     {
         var own = await SiteScope.OwnProjectIdsAsync(context, user, clock.Today, cancellationToken);
 
-        return (own, own is null || await FinanceRules.HasFullAsync(context, user, cancellationToken));
+        return (own, await FinanceRules.HasFullAsync(context, user, cancellationToken));
     }
 
     public static IQueryable<Accommodation> Narrow(this IQueryable<Accommodation> query, IReadOnlyList<Guid>? own) =>

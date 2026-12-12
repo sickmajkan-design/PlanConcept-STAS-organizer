@@ -23,9 +23,8 @@ final _allGroupsProvider = FutureProvider.autoDispose((ref) {
 /// Writes one message to everyone, or to a role, a project's crew, and/or a
 /// named group — Admin and above, mirroring desktop's `AnnounceDialog`.
 Future<void> showSendAnnouncementSheet(BuildContext context, WidgetRef ref) {
-  return showModalBottomSheet<void>(
+  return showAppSheet<void>(
     context: context,
-    sheetAnimationStyle: sheetMotion(context),
     isScrollControlled: true,
     builder: (_) => const _SendAnnouncementSheet(),
   );

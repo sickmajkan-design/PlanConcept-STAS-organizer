@@ -45,9 +45,8 @@ Future<void> showAttachmentFormSheet(
   required String ownerType,
   required String ownerId,
 }) {
-  return showModalBottomSheet<void>(
+  return showAppSheet<void>(
     context: context,
-    sheetAnimationStyle: sheetMotion(context),
     isScrollControlled: true,
     builder: (_) => _AttachmentFormSheet(ownerType: ownerType, ownerId: ownerId),
   );

@@ -15,9 +15,8 @@ import '../../auth/presentation/auth_controller.dart';
 const _recordableKinds = <String>['Repair', 'Maintenance', 'Calibration', 'Other'];
 
 Future<void> showRecordToolExpenseSheet(BuildContext context) {
-  return showModalBottomSheet<void>(
+  return showAppSheet<void>(
     context: context,
-    sheetAnimationStyle: sheetMotion(context),
     isScrollControlled: true,
     builder: (_) => const _RecordToolExpenseSheet(),
   );

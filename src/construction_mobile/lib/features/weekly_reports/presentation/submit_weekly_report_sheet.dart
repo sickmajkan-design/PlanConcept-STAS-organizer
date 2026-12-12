@@ -37,9 +37,8 @@ Future<void> showSubmitWeeklyReportSheet(
   WidgetRef ref, {
   WeeklySiteReport? resend,
 }) {
-  return showModalBottomSheet<void>(
+  return showAppSheet<void>(
     context: context,
-    sheetAnimationStyle: sheetMotion(context),
     isScrollControlled: true,
     builder: (_) => _SubmitWeeklyReportSheet(resend: resend),
   );
@@ -476,9 +475,8 @@ class _SubmitWeeklyReportSheetState
   }
 
   Future<void> _addWorker() async {
-    final picked = await showModalBottomSheet<ReportWorker>(
+    final picked = await showAppSheet<ReportWorker>(
       context: context,
-      sheetAnimationStyle: sheetMotion(context),
       isScrollControlled: true,
       builder: (_) => _WorkerPickerSheet(
         alreadyListed: {for (final line in _lines) line.employeeId},

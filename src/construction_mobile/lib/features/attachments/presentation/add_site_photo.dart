@@ -41,9 +41,8 @@ class _AddSitePhotoButtonState extends ConsumerState<AddSitePhotoButton> {
   Future<void> _pick() async {
     final l10n = context.l10n;
 
-    final source = await showModalBottomSheet<ImageSource>(
+    final source = await showAppSheet<ImageSource>(
       context: context,
-      sheetAnimationStyle: sheetMotion(context),
       builder: (sheetContext) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,

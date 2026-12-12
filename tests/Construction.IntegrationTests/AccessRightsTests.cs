@@ -10,6 +10,8 @@ using Construction.Application.Features.Attachments.Queries.GetAttachmentContent
 using Construction.Application.Features.Attachments.Queries.GetAttachments;
 using Construction.Application.Features.Audit;
 using Construction.Application.Features.Audit.Queries.GetAuditTrail;
+using Construction.Application.Features.Accommodations.Queries.GetAccommodationById;
+using Construction.Application.Features.Accommodations.Queries.GetAccommodations;
 using Construction.Application.Features.Costs.Commands.SetAccommodationRate;
 using Construction.Application.Features.Planning;
 using Construction.Application.Features.Users.Commands.SetUserPassword;
@@ -158,6 +160,34 @@ public class AccessRightsTests : IntegrationTestBase
 
         var trusted = await UserAsync(UserRole.Admin, FinanceAccess.Full);
         Assert.Equal(400m, (await AsAsync(trusted, scope => scope.Send(command))).Amount);
+    }
+
+    [Fact]
+    public async Task An_admin_without_the_finance_right_sees_no_rent_or_deposit()
+    {
+        var accommodation = await InScope(async scope =>
+        {
+            var housing = await TestData.SeedAccommodationAsync(scope);
+            housing.DepositAmount = 999m;
+            await TestData.SeedAccommodationRateAsync(scope, housing.Id);
+            await scope.Db.SaveChangesAsync();
+            return housing;
+        });
+
+        var admin = await UserAsync(UserRole.Admin);
+        var one = await AsAsync(admin, scope => scope.Send(new GetAccommodationByIdQuery(accommodation.Id)));
+        var listed = (await AsAsync(admin, scope => scope.Send(new GetAccommodationsQuery { PageSize = 100 })))
+            .Items.Single(a => a.Id == accommodation.Id);
+
+        foreach (var seen in new[] { one, listed })
+        {
+            Assert.Null(seen.CurrentMonthlyAmount);
+            Assert.Null(seen.CurrentProvider);
+            Assert.Null(seen.DepositAmount);
+        }
+
+        var trusted = await UserAsync(UserRole.Admin, FinanceAccess.Full);
+        Assert.Equal(999m, (await AsAsync(trusted, scope => scope.Send(new GetAccommodationByIdQuery(accommodation.Id)))).DepositAmount);
     }
 
     [Fact]

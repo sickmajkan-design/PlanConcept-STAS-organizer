@@ -21,9 +21,8 @@ Future<void> showEmployeeFormSheet(
   WidgetRef ref, {
   EmployeeDetail? existing,
 }) {
-  return showModalBottomSheet<void>(
+  return showAppSheet<void>(
     context: context,
-    sheetAnimationStyle: sheetMotion(context),
     isScrollControlled: true,
     builder: (_) => _EmployeeFormSheet(existing: existing),
   );

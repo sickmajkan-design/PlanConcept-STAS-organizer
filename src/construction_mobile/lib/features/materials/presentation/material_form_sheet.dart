@@ -21,9 +21,8 @@ Future<void> showMaterialFormSheet(
   WidgetRef ref, {
   MaterialItem? existing,
 }) {
-  return showModalBottomSheet<void>(
+  return showAppSheet<void>(
     context: context,
-    sheetAnimationStyle: sheetMotion(context),
     isScrollControlled: true,
     builder: (_) => _MaterialFormSheet(existing: existing),
   );

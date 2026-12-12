@@ -158,9 +158,8 @@ Future<void> showVehicleRentalRateFormSheet(
   required String vehicleId,
   VehicleRentalRate? existing,
 }) {
-  return showModalBottomSheet<void>(
+  return showAppSheet<void>(
     context: context,
-    sheetAnimationStyle: sheetMotion(context),
     isScrollControlled: true,
     builder: (_) => _RentalRateFormSheet(vehicleId: vehicleId, existing: existing),
   );

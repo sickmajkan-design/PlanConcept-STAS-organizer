@@ -39,9 +39,8 @@ Future<void> startShift(BuildContext context, WidgetRef ref) async {
 
     // Not dismissible, for the reason the break sheet is not: a stray tap must not read as a
     // clock-in that silently did nothing. Cancelling is the explicit button.
-    projectId = await showModalBottomSheet<String>(
+    projectId = await showAppSheet<String>(
       context: context,
-      sheetAnimationStyle: sheetMotion(context),
       isDismissible: false,
       enableDrag: false,
       builder: (_) => SitePickerSheet(sites: sites),
@@ -420,9 +419,8 @@ class _ShiftCardState extends ConsumerState<ShiftCard> {
     // same silent "nothing happened" result as pressing Cancel — the only way
     // out is the explicit Cancel button, so a dismissal is never mistaken for
     // "clock out didn't work."
-    final breakMinutes = await showModalBottomSheet<int>(
+    final breakMinutes = await showAppSheet<int>(
       context: context,
-      sheetAnimationStyle: sheetMotion(context),
       isScrollControlled: true,
       isDismissible: false,
       enableDrag: false,

@@ -22,9 +22,8 @@ import '../../auth/presentation/auth_controller.dart';
 const _recordableKinds = <String>['Fuel', 'Repair', 'Service', 'Other'];
 
 Future<void> showRecordExpenseSheet(BuildContext context) {
-  return showModalBottomSheet<void>(
+  return showAppSheet<void>(
     context: context,
-    sheetAnimationStyle: sheetMotion(context),
     isScrollControlled: true,
     builder: (_) => const _RecordExpenseSheet(),
   );
@@ -303,9 +302,8 @@ class _RecordExpenseSheetState extends ConsumerState<_RecordExpenseSheet> {
   Future<void> _pickReceipt() async {
     final l10n = context.l10n;
 
-    final source = await showModalBottomSheet<ImageSource>(
+    final source = await showAppSheet<ImageSource>(
       context: context,
-      sheetAnimationStyle: sheetMotion(context),
       builder: (sheetContext) => SafeArea(
         child: Column(
           mainAxisSize: MainAxisSize.min,
