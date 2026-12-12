@@ -52,7 +52,7 @@ public class SendSecurityAlertsCommandHandler : IRequestHandler<SendSecurityAler
 
         foreach (var person in fresh.GroupBy(d => d.UserId))
         {
-            if (DeniedBursts.Latest(person.Select(d => d.OccurredAt)) is not { } burst)
+            if (DeniedBursts.Latest(person.Select(d => new Refusal(d.OccurredAt, d.Method, d.Route, d.Reason))) is not { } burst)
             {
                 continue;
             }

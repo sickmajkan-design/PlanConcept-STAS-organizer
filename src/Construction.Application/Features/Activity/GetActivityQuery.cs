@@ -53,28 +53,71 @@ public record ActivityDto(
     IReadOnlyList<ActivityDeniedDto> DeniedRequests,
     IReadOnlyList<ActivityAlertDto> Alerts);
 
-/// <summary>When the refusals of one account are many enough, close enough together, to be worth a warning.</summary>
+/// <summary>One refusal, as far as judging it goes.</summary>
+public readonly record struct Refusal(DateTime At, string Method, string Route, string? Reason);
+
+/// <summary>
+/// When the refusals of one account are worth a warning: many, close together, and looking like somebody trying things
+/// rather than a screen asking over and over for what the account may not read.
+/// </summary>
 public static class DeniedBursts
 {
     public const int Threshold = 10;
 
+    /// <summary>Above what one or two screens ask for at once.</summary>
+    public const int ManyRoutes = 8;
+
+    /// <summary>The reason recorded when a record was hidden behind "not found".</summary>
+    public const string HiddenReason = "The record is outside what this account may see.";
+
     public static readonly TimeSpan Window = TimeSpan.FromMinutes(10);
 
-    /// <summary>The latest run of at least <see cref="Threshold"/> refusals within <see cref="Window"/>, or null.</summary>
-    public static (int Count, DateTime From, DateTime To)? Latest(IEnumerable<DateTime> times)
+    /// <summary>
+    /// Areas no screen asks for without the right to them, so a single kind of read there is already probing.
+    /// </summary>
+    private static readonly HashSet<string> SensitiveAreas = ["activity", "book", "ledgers", "privacy", "system", "users"];
+
+    /// <summary>
+    /// The latest run of at least <see cref="Threshold"/> refusals within <see cref="Window"/> that looks like
+    /// probing, or null. A later harmless run does not hide an earlier suspicious one.
+    /// </summary>
+    public static (int Count, DateTime From, DateTime To)? Latest(IEnumerable<Refusal> refusals)
     {
-        var sorted = times.Order().ToList();
+        var sorted = refusals.OrderBy(r => r.At).ToList();
+        (int, DateTime, DateTime)? latest = null;
 
-        for (var end = sorted.Count - 1; end >= Threshold - 1; end--)
+        // One pass with a sliding window: a flood of harmless refusals must not make the check slow.
+        var routes = new Dictionary<string, int>();
+        var telling = 0;
+        var start = 0;
+
+        for (var end = 0; end < sorted.Count; end++)
         {
-            var start = end;
-            while (start > 0 && sorted[end] - sorted[start - 1] <= Window) start--;
+            routes[sorted[end].Route] = routes.GetValueOrDefault(sorted[end].Route) + 1;
+            if (IsTelling(sorted[end])) telling++;
 
-            if (end - start + 1 >= Threshold) return (end - start + 1, sorted[start], sorted[end]);
+            for (; sorted[end].At - sorted[start].At > Window; start++)
+            {
+                var old = sorted[start];
+                if (IsTelling(old)) telling--;
+                if (--routes[old.Route] == 0) routes.Remove(old.Route);
+            }
+
+            var count = end - start + 1;
+            if (count >= Threshold && (telling > 0 || routes.Count >= ManyRoutes))
+            {
+                latest = (count, sorted[start].At, sorted[end].At);
+            }
         }
 
-        return null;
+        return latest;
     }
+
+    /// <summary>A refusal that says by itself that this is more than a screen loading.</summary>
+    // shortcut: other ids tried in the query string of one list address are not told apart from a screen, because only
+    // the route pattern is kept; record the query string if that is ever seen.
+    private static bool IsTelling(Refusal r) =>
+        r.Method != "GET" || r.Reason == HiddenReason || r.Route.Contains('{') || SensitiveAreas.Contains(r.Route.Split('/')[0]);
 }
 
 public class GetActivityQueryHandler : IRequestHandler<GetActivityQuery, ActivityDto>
@@ -208,12 +251,12 @@ public class GetActivityQueryHandler : IRequestHandler<GetActivityQuery, Activit
             .Where(d => chosen.Contains(d.UserId))
             .OrderByDescending(d => d.OccurredAt)
             .Take(DeniedForAlerts)
-            .Select(d => new { d.UserId, d.OccurredAt })
+            .Select(d => new { d.UserId, d.OccurredAt, d.Method, d.Route, d.Reason })
             .ToListAsync(cancellationToken);
 
         var alerts = recent
             .GroupBy(d => d.UserId)
-            .Select(g => (g.Key, Burst: DeniedBursts.Latest(g.Select(d => d.OccurredAt))))
+            .Select(g => (g.Key, Burst: DeniedBursts.Latest(g.Select(d => new Refusal(d.OccurredAt, d.Method, d.Route, d.Reason)))))
             .Where(x => x.Burst != null)
             .Select(x => new ActivityAlertDto(
                 x.Key, NameOf(x.Key), accounts[x.Key].Role, x.Burst!.Value.Count, x.Burst.Value.From, x.Burst.Value.To))

@@ -124,8 +124,9 @@ export function useDeleteEmployeeRate() {
 // ---- stock movements -------------------------------------------------------
 
 export function useMaterialMovementsQuery(query: MaterialMovementListQuery, enabled = true) {
+  const canRead = useCanReadSpending();
   const scoped = useBranchScoped(query);
-  return useResourceList(movementKeys, costsApi.movements.list, scoped, { enabled });
+  return useResourceList(movementKeys, costsApi.movements.list, scoped, { enabled: enabled && canRead });
 }
 
 export function useMovementSuppliersQuery(enabled = true) {
@@ -138,11 +139,13 @@ export function useMovementSuppliersQuery(enabled = true) {
 }
 
 export function useMaterialMovementsSummaryQuery(query: MaterialMovementListQuery) {
+  const canRead = useCanReadSpending();
   const scoped = useBranchScoped(query);
   const params = summaryParams(scoped);
   return useQuery({
     queryKey: [...movementKeys.all, 'summary', params],
     queryFn: () => costsApi.movements.summary(params),
+    enabled: canRead,
   });
 }
 
@@ -185,11 +188,13 @@ export function useVehicleExpensesQuery(query: VehicleExpenseListQuery, enabled 
 }
 
 export function useVehicleExpensesSummaryQuery(query: VehicleExpenseListQuery) {
+  const canRead = useCanReadSpending();
   const scoped = useBranchScoped(query);
   const params = summaryParams(scoped);
   return useQuery({
     queryKey: [...vehicleExpenseKeys.all, 'summary', params],
     queryFn: () => costsApi.vehicleExpenses.summary(params),
+    enabled: canRead,
   });
 }
 
@@ -251,10 +256,12 @@ export function useVehicleRentalRatesQuery(query: VehicleRentalRateListQuery) {
 }
 
 export function useVehicleRentalRatesSummaryQuery(query: VehicleRentalRateListQuery) {
+  const canRead = useCanReadSpending();
   const params = summaryParams(query);
   return useQuery({
     queryKey: [...vehicleRentalRateKeys.all, 'summary', params],
     queryFn: () => costsApi.vehicleRentalRates.summary(params),
+    enabled: canRead,
   });
 }
 
@@ -341,11 +348,13 @@ export function useToolExpensesQuery(query: ToolExpenseListQuery) {
 }
 
 export function useToolExpensesSummaryQuery(query: ToolExpenseListQuery) {
+  const canRead = useCanReadSpending();
   const scoped = useBranchScoped(query);
   const params = summaryParams(scoped);
   return useQuery({
     queryKey: [...toolExpenseKeys.all, 'summary', params],
     queryFn: () => costsApi.toolExpenses.summary(params),
+    enabled: canRead,
   });
 }
 
@@ -379,10 +388,12 @@ export function useToolRentalRatesQuery(query: ToolRentalRateListQuery) {
 }
 
 export function useToolRentalRatesSummaryQuery(query: ToolRentalRateListQuery) {
+  const canRead = useCanReadSpending();
   const params = summaryParams(query);
   return useQuery({
     queryKey: [...toolRentalRateKeys.all, 'summary', params],
     queryFn: () => costsApi.toolRentalRates.summary(params),
+    enabled: canRead,
   });
 }
 
@@ -500,16 +511,19 @@ export function useDeleteFinanceEntry() {
 // ---- general expenses --------------------------------------------------------
 
 export function useGeneralExpensesQuery(query: GeneralExpenseListQuery) {
+  const canRead = useCanReadSpending();
   const scoped = useBranchScoped(query);
-  return useResourceList(generalExpenseKeys, costsApi.generalExpenses.list, scoped);
+  return useResourceList(generalExpenseKeys, costsApi.generalExpenses.list, scoped, { enabled: canRead });
 }
 
 export function useGeneralExpensesSummaryQuery(query: GeneralExpenseListQuery) {
+  const canRead = useCanReadSpending();
   const scoped = useBranchScoped(query);
   const params = summaryParams(scoped);
   return useQuery({
     queryKey: [...generalExpenseKeys.all, 'summary', params],
     queryFn: () => costsApi.generalExpenses.summary(params),
+    enabled: canRead,
   });
 }
 
@@ -543,10 +557,12 @@ export function useAccommodationRatesQuery(query: AccommodationRateListQuery) {
 }
 
 export function useAccommodationRatesSummaryQuery(query: AccommodationRateListQuery) {
+  const canRead = useCanReadSpending();
   const params = summaryParams(query);
   return useQuery({
     queryKey: [...accommodationRateKeys.all, 'summary', params],
     queryFn: () => costsApi.accommodationRates.summary(params),
+    enabled: canRead,
   });
 }
 

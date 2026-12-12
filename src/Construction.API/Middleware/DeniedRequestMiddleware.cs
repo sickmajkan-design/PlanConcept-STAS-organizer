@@ -1,6 +1,7 @@
 using System.Text.RegularExpressions;
 using Construction.Application.Common.Exceptions;
 using Construction.Application.Common.Interfaces;
+using Construction.Application.Features.Activity;
 using Construction.Domain.Entities;
 
 namespace Construction.API.Middleware;
@@ -25,7 +26,7 @@ public partial class DeniedRequestMiddleware
     public const string RoleReason = "The account's role is not allowed to use this part of the system.";
 
     /// <summary>Never the exception's own text here: it names the record that was hidden.</summary>
-    public const string HiddenReason = "The record is outside what this account may see.";
+    public const string HiddenReason = DeniedBursts.HiddenReason;
 
     [GeneratedRegex(@"^/?api/(v\{version:apiVersion\}/)?")]
     private static partial Regex ApiPrefix();

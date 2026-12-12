@@ -26,10 +26,10 @@ export interface ReleaseSection {
 
 export const releaseSections: ReleaseSection[] = [
   {
-    id: 'housingTemplate1212',
-    titleKey: 'releaseNotes.housingTemplate1212.title',
-    itemKeys: ['releaseNotes.housingTemplate1212.template', 'releaseNotes.housingTemplate1212.creates'],
-    audience: canManageAssignments,
+    id: 'alerts1212',
+    titleKey: 'releaseNotes.alerts1212.title',
+    itemKeys: ['releaseNotes.alerts1212.probing'],
+    audience: (user) => user.role === 'SuperAdmin',
   },
   {
     id: 'horizon1211',
