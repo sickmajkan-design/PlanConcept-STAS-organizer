@@ -7,6 +7,7 @@ import {
   MonitorHeartOutlined,
   UploadFileOutlined,
   SchoolOutlined,
+  MenuBookOutlined,
 } from '@mui/icons-material';
 import type { ReactNode } from 'react';
 
@@ -40,6 +41,17 @@ export function buildPaletteActions(
 ): PaletteAction[] {
   const plus = <AddCircleOutlined fontSize="small" />;
   const actions: PaletteAction[] = [];
+
+  if (canViewDirectory(user)) {
+    // The diary of one site opens from the site's own page; the list of all of them is offered here.
+    actions.push({
+      key: 'diary',
+      label: t('diary.overviewTitle'),
+      path: paths.diaryOverview,
+      icon: <MenuBookOutlined fontSize="small" />,
+      keywords: 'dnevnik radova gradilišta građevinski dnevni izvještaj site diary daily report zastoj fotografije',
+    });
+  }
 
   if (canSeeSpending(user)) {
     actions.push({

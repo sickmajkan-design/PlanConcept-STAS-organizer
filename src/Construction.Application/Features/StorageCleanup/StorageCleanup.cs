@@ -82,6 +82,8 @@ internal static class StorageCleanupFinder
             .Select(p => p.StorageKey).ToListAsync(cancellationToken));
         referenced.UnionWith(await context.WeeklySiteReports.IgnoreQueryFilters()
             .Select(r => r.StorageKey).ToListAsync(cancellationToken));
+        referenced.UnionWith(await context.SiteDiaryPhotos.IgnoreQueryFilters()
+            .Select(p => p.StorageKey).ToListAsync(cancellationToken));
 
         foreach (var branch in await context.Branches.IgnoreQueryFilters()
                      .Select(b => new { b.LogoStorageKey, b.LogoDarkStorageKey, b.LogoRasterStorageKey })

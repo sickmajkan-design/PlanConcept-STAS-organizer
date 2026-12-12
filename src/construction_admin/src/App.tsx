@@ -167,6 +167,10 @@ const AbsencesListPage = lazy(() =>
     default: m.AbsencesListPage,
   })),
 );
+const DiaryPage = lazy(() => import('./pages/diary/DiaryPage').then((m) => ({ default: m.DiaryPage })));
+const DiaryOverviewPage = lazy(() =>
+  import('./pages/diary/DiaryOverviewPage').then((m) => ({ default: m.DiaryOverviewPage })),
+);
 const WeeklySiteReportsListPage = lazy(() =>
   import('./pages/weeklySiteReports/WeeklySiteReportsListPage').then((m) => ({
     default: m.WeeklySiteReportsListPage,
@@ -558,6 +562,8 @@ function Layout() {
                 <Route path={paths.invoices} element={<InvoicesPage />} />
               </Route>
               <Route path={paths.weeklyReports} element={<WeeklySiteReportsListPage />} />
+              <Route path={paths.diaryOverview} element={<DiaryOverviewPage />} />
+              <Route path={`${paths.projects}/:id/diary`} element={<DiaryPage />} />
 
               <Route path={paths.timeEntrySummary} element={<TimeEntrySummaryPage />} />
               <Route path={paths.timeQuality} element={<TimeQualityPage />} />

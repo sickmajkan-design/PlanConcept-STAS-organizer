@@ -5,6 +5,7 @@ import {
   EditOutlined,
   HandymanOutlined,
   LocalShippingOutlined,
+  MenuBookOutlined,
 } from '@mui/icons-material';
 import {
   Alert,
@@ -60,7 +61,7 @@ import {
   useVehiclesQuery,
 } from '../../features/vehicles/useVehicles';
 import { useI18n, useT } from '../../i18n/useI18n';
-import { canAdministerAccounts, canViewFinance } from '../../auth/authHelpers';
+import { canAdministerAccounts, canViewDirectory, canViewFinance } from '../../auth/authHelpers';
 import { useAuth } from '../../auth/useAuth';
 import { ProjectBudgetCard } from '../../features/finance/ProjectBudgetCard';
 import { useRecordVisit } from '../../layout/useRecentRecords';
@@ -268,7 +269,12 @@ export function ProjectDetailPage() {
                 </Typography>
               )}
             </Box>
-            <Stack direction="row" spacing={1}>
+            <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
+              {canViewDirectory(user) && (
+                <Button variant="outlined" startIcon={<MenuBookOutlined />} onClick={() => navigate(paths.diary(project.id))}>
+                  {t('diary.button')}
+                </Button>
+              )}
               <Button
                 variant="outlined"
                 startIcon={<EditOutlined />}

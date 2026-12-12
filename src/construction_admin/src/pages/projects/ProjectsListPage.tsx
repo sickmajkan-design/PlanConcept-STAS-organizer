@@ -4,8 +4,10 @@ import {
   DeleteOutlined,
   EditOutlined,
   SubdirectoryArrowRightOutlined,
+  MenuBookOutlined,
 } from '@mui/icons-material';
 import {
+  Button,
   Box,
   Chip,
   CircularProgress,
@@ -224,6 +226,11 @@ export function ProjectsListPage() {
           icon: <AddOutlined />,
           onClick: () => navigate(paths.projectNew),
         }}
+        secondaryActions={
+          <Button startIcon={<MenuBookOutlined />} onClick={() => navigate(paths.diaryOverview)}>
+            {t('diary.overviewTitle')}
+          </Button>
+        }
       />
 
       <FilterBar

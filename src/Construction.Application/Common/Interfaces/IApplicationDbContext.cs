@@ -209,6 +209,12 @@ public interface IApplicationDbContext
 
     DbSet<WeeklySiteReportLine> WeeklySiteReportLines { get; }
 
+    DbSet<SiteDiaryDay> SiteDiaryDays { get; }
+
+    DbSet<SiteDiaryStall> SiteDiaryStalls { get; }
+
+    DbSet<SiteDiaryPhoto> SiteDiaryPhotos { get; }
+
     DbSet<WeeklyReportReminder> WeeklyReportReminders { get; }
 
     DbSet<AuditEntry> AuditEntries { get; }

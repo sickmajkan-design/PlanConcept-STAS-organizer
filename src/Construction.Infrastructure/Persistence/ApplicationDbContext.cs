@@ -206,6 +206,12 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
 
     public DbSet<WeeklySiteReportLine> WeeklySiteReportLines => Set<WeeklySiteReportLine>();
 
+    public DbSet<SiteDiaryDay> SiteDiaryDays => Set<SiteDiaryDay>();
+
+    public DbSet<SiteDiaryStall> SiteDiaryStalls => Set<SiteDiaryStall>();
+
+    public DbSet<SiteDiaryPhoto> SiteDiaryPhotos => Set<SiteDiaryPhoto>();
+
     public DbSet<WeeklyReportReminder> WeeklyReportReminders => Set<WeeklyReportReminder>();
 
     public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();

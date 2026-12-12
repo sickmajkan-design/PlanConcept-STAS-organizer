@@ -897,6 +897,50 @@ export const helpTopics: HelpTopic[] = [
     },
   },
   {
+    id: 'dnevnik-gradilista',
+    group: 'work',
+    path: paths.diaryOverview,
+    audience: staff,
+    content: {
+      sr: {
+        title: 'Dnevnik gradilišta',
+        summary: 'Radni dnevnik firme: jedan unos po gradilištu i danu. Ne zamjenjuje zakonski propisan građevinski dnevnik.',
+        steps: [
+          'Otvorite Projekti, izaberite gradilište i pritisnite Dnevnik. Lijevo su dani mjeseca sa stanjem, desno izabrani dan.',
+          'Radnici, sati i oprema popunjavaju se sami iz smjena, rasporeda i opreme. Sati se računaju kao svuda u programu: cijele minute po smjeni minus pauza, bez odbijenih; smjena koja još traje nije u zbiru.',
+          'Izaberite vrste radova i vrijeme, upišite detalje, zastoje, materijal, posjetioce i incidente, pa dodajte slike. Sačuvajte.',
+          'Zaključaj dan zamrzava brojke. Ko je zaključao može otključati u roku od 10 minuta; poslije toga voditelj projekta ili kancelarija, uz razlog.',
+          'Štampaj dan ili Štampaj mjesec daje list za PDF. Imena radnika se ne štampaju, a incidenti samo ako to izaberete.',
+          'Sva gradilišta (ili Ctrl+K, Dnevnici gradilišta) pokazuje za posljednjih sedam dana gdje je dan zaključan, gdje je nacrt, a gdje ima smjena bez unosa.',
+        ],
+        example: 'Poslovođa popodne doda tri slike, izabere Armatura i Zidanje i zaključa dan. Kancelarija u pregledu vidi da Objekat B nema unos i pozove poslovođu.',
+        tips: [
+          'Poslovođa piše samo svoja gradilišta, i najviše 14 dana unazad.',
+          'Ako se smjene isprave poslije zaključavanja, dnevnik zadržava stare brojke i ispiše i sadašnje.',
+        ],
+        keywords: ['dnevnik', 'građevinski dnevnik', 'dnevni izvještaj', 'zastoj', 'fotografije', 'zaključaj', 'štampa'],
+      },
+      en: {
+        title: 'Site diary',
+        summary: 'The company\'s own work diary: one entry per site and day. It does not replace a legally required construction diary.',
+        steps: [
+          'Open Projects, choose the site and press Diary. The days of the month and their state are on the left, the chosen day on the right.',
+          'Workers, hours and equipment fill in by themselves from shifts, the schedule and equipment. Hours are counted as everywhere in the program: whole minutes per shift less the break, rejected shifts left out; a running shift is not added.',
+          'Choose the kinds of work and the weather, write details, stoppages, material, visitors and incidents, then add pictures. Save.',
+          'Lock the day freezes the numbers. Whoever locked it can unlock it within 10 minutes; after that the project manager or the office, with a reason.',
+          'Print day or Print month gives a sheet for PDF. Workers\' names are not printed, and incidents only if you choose.',
+          'All sites (or Ctrl+K, Site diaries) shows for the last seven days where a day is locked, where it is a draft and where there are shifts and no entry.',
+        ],
+        example: 'In the afternoon the foreman adds three pictures, chooses Rebar and Masonry and locks the day. The office sees in the overview that Site B has no entry and calls its foreman.',
+        tips: [
+          'A foreman writes only their own sites, and at most 14 days back.',
+          'If shifts are corrected after locking, the diary keeps the old numbers and shows the current ones too.',
+        ],
+        keywords: ['diary', 'site diary', 'daily report', 'stoppage', 'pictures', 'lock', 'print'],
+      },
+    },
+  },
+  {
     id: 'sedmicni-izvjestaji',
     group: 'work',
     path: paths.weeklyReports,

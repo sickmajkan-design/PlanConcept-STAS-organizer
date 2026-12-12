@@ -2,6 +2,7 @@ using ClosedXML.Excel;
 using Construction.Application.Common.Exceptions;
 using Construction.Application.Features.Exports.Queries;
 using Construction.Application.Features.Costs.Queries.GetProjectCosts;
+using Construction.Application.Features.SiteDiary;
 using Construction.Application.Features.TimeEntries.Commands.ClockIn;
 using Construction.Application.Features.TimeEntries.Commands.ClockOut;
 using Construction.Application.Features.TimeEntries.Commands.CreateTimeEntry;
@@ -1037,6 +1038,11 @@ public class TimeEntryTests : IntegrationTestBase
         var start = DateOnly.FromDateTime(day);
         var priced = await InScope(scope => ProjectLabourPricing.LoadAsync(scope.Db, start, start, project.Id, CancellationToken.None));
         Assert.Equal(960, priced.Sum(p => p.Minutes));
+
+        // The site diary takes the same minutes for the day.
+        var diary = await InScope(scope =>
+            SiteDiaryNumbers.LoadAsync(scope.Db, project.Id, start, start, CancellationToken.None));
+        Assert.Equal(960, diary[start].Numbers.Minutes);
 
         // The Excel file with "approved only" off: waiting hours count, a rejected shift is listed without hours,
         // a running one is not in the file.

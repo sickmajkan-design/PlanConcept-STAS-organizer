@@ -122,6 +122,8 @@ export const paths = {
 
   scheduledReports: '/scheduled-reports',
   weeklyReports: '/weekly-reports',
+  diary: (projectId: string) => `/projects/${projectId}/diary`,
+  diaryOverview: '/diary',
 
   notifications: '/notifications',
   notificationsNew: '/notifications/new',

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<title>Dnevnik za štampu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#bf4300}a:hover{color:#8f3200}
+button{font:inherit;cursor:pointer;transition:transform 140ms cubic-bezier(0.23,1,0.32,1)}
+button:active{transform:scale(0.97)}
+@media (prefers-reduced-motion: reduce){button{transition:none}button:active{transform:none}}
+</style>
+</helmet>
+<div style="width:794px;height:1123px;box-sizing:border-box;padding:56px;background:#ffffff;color:#1d1d1f;font-family:-apple-system,BlinkMacSystemFont,Inter,'Segoe UI',Roboto,sans-serif;font-size:13px;display:flex;flex-direction:column;gap:20px">
+<div style="display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #bf4300;padding-bottom:12px"><div><div style="font-size:12px;color:#5f5f66">[NAZIV FIRME]</div><h1 style="margin:4px 0 0;font-size:24px">Dnevnik radova</h1></div><div style="text-align:right"><strong>Objekat A</strong><div>Petak, 4.12.2026. · sunčano</div></div></div>
+<div style="display:flex;flex-direction:column;gap:5px"><h3 style="margin:0;font-size:15px">Radnici i sati</h3><div style="line-height:1.5">Zidar 3 · Tesar 2 · Pomoćni 1 — ukupno 6 radnika, 48:30 h</div></div>
+<div style="display:flex;flex-direction:column;gap:5px"><h3 style="margin:0;font-size:15px">Oprema</h3><div style="line-height:1.5">Mini bager, kombi, 2 vibro ploče</div></div>
+<div style="display:flex;flex-direction:column;gap:5px"><h3 style="margin:0;font-size:15px">Izvedeni radovi</h3><div style="line-height:1.5">Postavljena armatura ploče na 2. spratu. Zidanje pregradnih zidova u prizemlju, osa A do C.</div></div>
+<div style="display:flex;flex-direction:column;gap:5px"><h3 style="margin:0;font-size:15px">Materijal</h3><div style="line-height:1.5">Armatura B500, 2,4 t · opeka, 6 paleta</div></div>
+<div style="display:flex;flex-direction:column;gap:5px"><h3 style="margin:0;font-size:15px">Zastoj</h3><div style="line-height:1.5">Materijal: 1:30 h, isporuka opeke kasnila</div></div>
+<div style="display:flex;flex-direction:column;gap:5px"><h3 style="margin:0;font-size:15px">Posjetioci</h3><div style="line-height:1.5">Nadzorni inženjer, 11:00</div></div>
+<div style="display:flex;flex-direction:column;gap:5px"><h3 style="margin:0;font-size:15px">Fotografije</h3></div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><div style="height:150px;border-radius:12px;background:#d9d4cc;display:flex;align-items:flex-end;padding:6px 8px;box-sizing:border-box;font-size:12px">Armatura · 09:40</div><div style="height:150px;border-radius:12px;background:#cfd6da;display:flex;align-items:flex-end;padding:6px 8px;box-sizing:border-box;font-size:12px">Zidovi · 12:05</div></div>
+<div style="margin-top:auto;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px"><div style="display:flex;flex-direction:column;gap:36px"><span>Voditelj gradilišta</span><span style="border-top:1px solid #5f5f66"></span></div><div style="display:flex;flex-direction:column;gap:36px"><span>Nadzor ili kupac</span><span style="border-top:1px solid #5f5f66"></span></div></div>
+<div style="font-size:11px;color:#5f5f66">Radni dnevnik firme. Ne zamjenjuje zakonski propisan građevinski dnevnik. Imena radnika se ne štampaju.</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":794,"height":1123}}'>
+class Component extends DCLogic {
+state = {};
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

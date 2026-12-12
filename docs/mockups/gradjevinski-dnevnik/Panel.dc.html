@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<title>Dnevnik gradilišta u panelu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#bf4300}a:hover{color:#8f3200}
+button{font:inherit;cursor:pointer;transition:transform 140ms cubic-bezier(0.23,1,0.32,1)}
+button:active{transform:scale(0.97)}
+@media (prefers-reduced-motion: reduce){button{transition:none}button:active{transform:none}}
+</style>
+</helmet>
+<div style="min-height:980px;box-sizing:border-box;padding:28px clamp(14px,3vw,36px);background:#f5f5f7;color:#1d1d1f;font-family:-apple-system,BlinkMacSystemFont,Inter,'Segoe UI',Roboto,sans-serif;font-size:14px;display:flex;flex-direction:column;gap:16px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px"><div style="display:flex;flex-direction:column;gap:4px"><div style="font-size:13px;color:#5f5f66">Projekti / Objekat A / Dnevnik</div><h1 style="margin:0;font-size:28px">Dnevnik gradilišta</h1></div><a href="Print.dc.html" style="display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:999px;background:#e6e6ea;color:#1d1d1f;font-weight:700;text-decoration:none">Štampa / PDF</a></div>
+<div style="display:flex;flex-wrap:wrap;align-items:flex-start;gap:16px">
+<div style="background:#ffffff;border-radius:18px;box-shadow:0 8px 24px rgba(0,0,0,0.05);display:flex;flex-direction:column;flex:1 1 300px;max-width:100%;padding:16px;gap:6px"><div style="display:flex;justify-content:space-between;font-weight:700;font-size:16px"><span>‹ Decembar 2026. ›</span></div>
+<div style="font-size:13px;color:#5f5f66">Zaključano 3 od 5 dana s radom</div>
+<div style="min-height:52px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-radius:12px;padding:6px 12px;background:#ffffff"><span style="display:flex;flex-direction:column;gap:2px"><strong>Sub 5.12.</strong><span style="font-size:12px;color:#5f5f66">6 radnika · 1 smjena traje</span></span><span style="padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600;background:#ececef;color:#3a3a3f;white-space:nowrap">Nacrt</span></div>
+<div style="min-height:52px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-radius:12px;padding:6px 12px;background:#fdece1"><span style="display:flex;flex-direction:column;gap:2px"><strong>Pet 4.12.</strong><span style="font-size:12px;color:#5f5f66">6 radnika · zastoj 1:30</span></span><span style="padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600;background:#e3f2e6;color:#1b5e20;white-space:nowrap">Zaključan</span></div>
+<div style="min-height:52px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-radius:12px;padding:6px 12px;background:#ffffff"><span style="display:flex;flex-direction:column;gap:2px"><strong>Čet 3.12.</strong><span style="font-size:12px;color:#5f5f66">5 radnika · 40:00 h</span></span><span style="padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600;background:#fdecea;color:#8c1d18;white-space:nowrap">Nema unosa</span></div>
+<div style="min-height:52px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-radius:12px;padding:6px 12px;background:#ffffff"><span style="display:flex;flex-direction:column;gap:2px"><strong>Sri 2.12.</strong><span style="font-size:12px;color:#5f5f66">7 radnika · 56:15 h</span></span><span style="padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600;background:#e3f2e6;color:#1b5e20;white-space:nowrap">Zaključan</span></div>
+<div style="min-height:52px;display:flex;justify-content:space-between;align-items:center;gap:10px;border-radius:12px;padding:6px 12px;background:#ffffff"><span style="display:flex;flex-direction:column;gap:2px"><strong>Uto 1.12.</strong><span style="font-size:12px;color:#5f5f66">7 radnika · 55:45 h</span></span><span style="padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600;background:#e3f2e6;color:#1b5e20;white-space:nowrap">Zaključan</span></div>
+</div>
+<div style="background:#ffffff;border-radius:18px;box-shadow:0 8px 24px rgba(0,0,0,0.05);display:flex;flex-direction:column;flex:999 1 560px;min-width:0;padding:22px;gap:16px">
+<div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px"><div style="display:flex;flex-direction:column;gap:3px"><h2 style="margin:0;font-size:20px">Petak, 4.12.2026.</h2><div style="font-size:13px;color:#5f5f66">Zaključao poslovođa, 4.12. u 16:12 · sunčano</div></div><button type="button" style="min-height:44px;padding:0 18px;border-radius:999px;border:0;font-weight:700;background:#e6e6ea">Otključaj uz razlog</button></div>
+<div style="font-size:13px;color:#8a4b00;background:#fff3e0;border-radius:10px;padding:8px 10px">Smjene su mijenjane poslije zaključavanja: u dnevniku je 48:30, a sada je 48:00.</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px"><div style="background:#f5f5f7;border-radius:12px;padding:12px"><div style="font-size:12px;color:#5f5f66">Radnici</div><div style="font-size:22px;font-weight:700;font-variant-numeric:tabular-nums">6</div><div style="font-size:12px;color:#5f5f66">Zidar 3 · Tesar 2 · Pomoćni 1</div></div><div style="background:#f5f5f7;border-radius:12px;padding:12px"><div style="font-size:12px;color:#5f5f66">Sati pri zaključavanju</div><div style="font-size:22px;font-weight:700;font-variant-numeric:tabular-nums">48:30</div><div style="font-size:12px;color:#5f5f66">bez odbijenih smjena</div></div><div style="background:#f5f5f7;border-radius:12px;padding:12px"><div style="font-size:12px;color:#5f5f66">Oprema</div><div style="font-size:22px;font-weight:700;font-variant-numeric:tabular-nums">4</div><div style="font-size:12px;color:#5f5f66">mini bager, kombi, 2 vibro ploče</div></div></div>
+<div style="display:flex;flex-direction:column;gap:5px"><h3 style="margin:0;font-size:15px">Izvedeni radovi</h3><div style="line-height:1.5">Postavljena armatura ploče na 2. spratu. Zidanje pregradnih zidova u prizemlju, osa A do C.</div></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px"><div style="display:flex;flex-direction:column;gap:5px"><h3 style="margin:0;font-size:15px">Zastoj</h3><div style="line-height:1.5">Materijal: 1:30 h, isporuka opeke kasnila</div></div><div style="display:flex;flex-direction:column;gap:5px"><h3 style="margin:0;font-size:15px">Materijal</h3><div style="line-height:1.5">Armatura B500, 2,4 t · opeka, 6 paleta</div></div><div style="display:flex;flex-direction:column;gap:5px"><h3 style="margin:0;font-size:15px">Posjetioci</h3><div style="line-height:1.5">Nadzorni inženjer, 11:00</div></div><div style="display:flex;flex-direction:column;gap:5px"><h3 style="margin:0;font-size:15px">Nesklad</h3><div style="line-height:1.5">Na rasporedu 6, smjenu ima 6</div></div></div>
+<div style="display:flex;flex-direction:column;gap:5px"><h3 style="margin:0;font-size:15px">Fotografije (4)</h3></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px"><div style="height:100px;border-radius:12px;background:#d9d4cc;display:flex;align-items:flex-end;padding:6px 8px;box-sizing:border-box;font-size:12px">Armatura · 09:40</div><div style="height:100px;border-radius:12px;background:#cfd6da;display:flex;align-items:flex-end;padding:6px 8px;box-sizing:border-box;font-size:12px">Zidovi · 12:05</div><div style="height:100px;border-radius:12px;background:#ddd2c6;display:flex;align-items:flex-end;padding:6px 8px;box-sizing:border-box;font-size:12px">Otpremnica · 12:30</div><div style="height:100px;border-radius:12px;background:#d3d8cd;display:flex;align-items:flex-end;padding:6px 8px;box-sizing:border-box;font-size:12px">Kraj dana · 15:55</div></div>
+<div style="padding-top:14px;border-top:1px solid rgba(0,0,0,0.08);display:flex;flex-direction:column;gap:4px"><h3 style="margin:0;font-size:15px">Istorija</h3><div style="font-size:13px;color:#5f5f66">4.12. 12:31 nacrt napravljen na telefonu</div><div style="font-size:13px;color:#5f5f66">4.12. 16:12 zaključan</div><div style="font-size:13px;color:#5f5f66">5.12. 08:05 voditelj projekta ispravio jednu smjenu</div></div>
+</div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":980}}'>
+class Component extends DCLogic {
+state = {};
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

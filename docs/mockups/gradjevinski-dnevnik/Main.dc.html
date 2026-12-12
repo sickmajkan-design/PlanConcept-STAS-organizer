@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="sr-Latn">
+<head>
+<meta charset="utf-8">
+<title>Dnevnik: unos dana</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+a{color:#bf4300}a:hover{color:#8f3200}
+button{font:inherit;cursor:pointer;transition:transform 140ms cubic-bezier(0.23,1,0.32,1)}
+button:active{transform:scale(0.97)}
+@media (prefers-reduced-motion: reduce){button{transition:none}button:active{transform:none}}
+</style>
+</helmet>
+<div style="width:390px;height:844px;display:flex;flex-direction:column;background:#f5f5f7;color:#1d1d1f;font-family:-apple-system,BlinkMacSystemFont,Inter,'Segoe UI',Roboto,sans-serif;font-size:15px">
+<div style="padding:12px 16px 8px;display:flex;justify-content:space-between;align-items:center;gap:8px"><a href="Days.dc.html" aria-label="Nazad na dane" style="display:flex;align-items:center;min-height:44px;min-width:32px;font-size:26px;text-decoration:none">‹</a><h1 style="margin:0;font-size:20px;flex:1">Sub 5.12. · Objekat A</h1><span style="padding:5px 10px;border-radius:999px;font-size:12px;font-weight:600;background:{{badgeBg}};color:{{badgeColor}}">{{badge}}</span></div>
+<div style="flex:1;overflow-y:auto;padding:0 16px 16px;display:flex;flex-direction:column;gap:10px">
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px"><button type="button" aria-label="Slikaj" onClick="{{shoot}}" style="height:84px;border-radius:14px;border:0;background:#bf4300;color:#ffffff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;font-weight:700"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"></path><circle cx="12" cy="13" r="3.5"></circle></svg>Slikaj</button><sc-for list="{{photos}}" as="p" hint-placeholder-count="3"><div style="height:84px;border-radius:14px;background:{{p.bg}};display:flex;align-items:flex-end;padding:6px 8px;box-sizing:border-box;font-size:11px">{{p.time}}</div></sc-for></div>
+<div style="background:#ffffff;border-radius:16px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,0.05);display:flex;flex-direction:column;gap:8px">
+<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><label for="radovi" style="font-weight:700;font-size:17px">Šta se radilo?</label><button type="button" onClick="{{asYesterday}}" style="min-height:44px;padding:0 14px;border-radius:999px;border:0;background:#fdece1;color:#8f3200;font-weight:700;font-size:14px">Kao juče</button></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{works}}" as="c" hint-placeholder-count="6"><button type="button" aria-pressed="{{c.on}}" onClick="{{c.toggle}}" style="min-height:44px;padding:0 13px;border-radius:999px;border:0;background:{{c.bg}};color:{{c.color}};font-weight:600;font-size:14px">{{c.label}}</button></sc-for></div>
+<textarea id="radovi" rows="2" value="{{text}}" onChange="{{type}}" readOnly="{{locked}}" placeholder="Dodaj detalj: sprat, osa… (može i glasom)" style="font:inherit;border:1px solid rgba(0,0,0,0.16);border-radius:12px;padding:10px 12px;resize:none"></textarea></div>
+<div style="background:#ffffff;border-radius:16px;padding:6px 14px;box-shadow:0 8px 24px rgba(0,0,0,0.05);display:flex;flex-direction:column">
+<button type="button" aria-expanded="{{crew}}" onClick="{{toggleCrew}}" style="min-height:52px;border:0;background:none;padding:0;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;color:#1d1d1f"><span style="display:flex;flex-direction:column;gap:2px"><strong style="font-variant-numeric:tabular-nums">6 radnika · 40:00 h · 4 kom. opreme</strong><span style="font-size:12px;color:#8a4b00">Bez smjene: Radnik 7 · 1 smjena još traje</span></span><span aria-hidden="true">{{chevron}}</span></button>
+<sc-if value="{{crew}}" hint-placeholder-val="{{false}}"><div style="font-size:13px;color:#5f5f66;padding:0 0 10px;line-height:1.6">Zidar 3 · Tesar 2 · Pomoćni 1<br>Mini bager, kombi, 2 vibro ploče<br>Smjena koja traje nije u zbiru.</div></sc-if></div>
+<div style="background:#ffffff;border-radius:16px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,0.05);display:flex;flex-direction:column;gap:8px">
+<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px" role="group" aria-label="Vrijeme"><sc-for list="{{weather}}" as="c" hint-placeholder-count="4"><button type="button" aria-pressed="{{c.on}}" onClick="{{c.toggle}}" style="min-height:44px;padding:0;border-radius:12px;border:0;background:{{c.bg}};color:{{c.color}};font-weight:600;font-size:13px">{{c.label}}</button></sc-for></div>
+<div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{extras}}" as="c" hint-placeholder-count="4"><button type="button" aria-pressed="{{c.on}}" onClick="{{c.toggle}}" style="min-height:44px;padding:0 13px;border-radius:999px;border:0;background:{{c.bg}};color:{{c.color}};font-weight:600;font-size:14px">{{c.label}}</button></sc-for></div>
+<sc-if value="{{hasStall}}" hint-placeholder-val="{{false}}"><div style="display:flex;flex-direction:column;gap:8px"><div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{stalls}}" as="c" hint-placeholder-count="4"><button type="button" aria-pressed="{{c.on}}" onClick="{{c.toggle}}" style="min-height:44px;padding:0 13px;border-radius:999px;border:0;background:{{c.bg}};color:{{c.color}};font-weight:600;font-size:14px">{{c.label}}</button></sc-for></div><div style="display:flex;flex-wrap:wrap;gap:6px"><sc-for list="{{lengths}}" as="c" hint-placeholder-count="4"><button type="button" aria-pressed="{{c.on}}" onClick="{{c.toggle}}" style="min-height:44px;padding:0 13px;border-radius:999px;border:0;background:{{c.bg}};color:{{c.color}};font-weight:600;font-size:14px;font-variant-numeric:tabular-nums">{{c.label}}</button></sc-for></div></div></sc-if>
+<sc-for list="{{open}}" as="f" hint-placeholder-count="0"><input aria-label="{{f.name}}" placeholder="{{f.name}}" style="font:inherit;min-height:44px;box-sizing:border-box;border:1px solid rgba(0,0,0,0.16);border-radius:12px;padding:0 12px"></sc-for></div>
+</div>
+<div style="padding:8px 16px 16px;background:#ffffff;border-top:1px solid rgba(0,0,0,0.08);display:flex;flex-direction:column;gap:6px">
+<div role="status" style="display:flex;justify-content:center;align-items:center;gap:10px;min-height:20px;font-size:13px;color:#5f5f66"><span>{{hint}}</span><sc-if value="{{locked}}" hint-placeholder-val="{{false}}"><button type="button" onClick="{{undo}}" style="min-height:44px;padding:0 12px;border:0;background:none;color:#bf4300;font-weight:700">Poništi</button></sc-if></div>
+<button type="button" onClick="{{lock}}" style="min-height:52px;border:0;border-radius:999px;background:{{buttonBg}};color:{{buttonColor}};font-weight:700;font-size:17px">{{button}}</button>
+</div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+state = { locked: false, crew: false, weather: 'Oblačno', works: {}, extra: {}, stall: 'Materijal', len: '1:30', text: '', shots: 0 };
+renderVals() {
+const s = this.state, locked = s.locked;
+const set = (o) => { if (!locked) this.setState(o); };
+const chip = (on, label, toggle) => ({ on, label: (on ? '✓ ' : '') + label, toggle, bg: on ? '#37474f' : '#ececef', color: on ? '#ffffff' : '#1d1d1f' });
+const flip = (key, name) => () => set({ [key]: { ...s[key], [name]: !s[key][name] } });
+const names = { z: 'Zastoj', m: 'Materijal', p: 'Posjetioci', i: 'Incident' };
+const filled = s.text.trim() !== '' || Object.values(s.works).some(Boolean);
+const times = ['09:40', '12:05', '12:30'];
+const colors = ['#d9d4cc', '#cfd6da', '#ddd2c6'];
+return {
+locked, crew: s.crew, text: s.text,
+chevron: s.crew ? '▴' : '▾',
+toggleCrew: () => this.setState({ crew: !s.crew }),
+type: (e) => set({ text: e.target.value }),
+shoot: () => set({ shots: s.shots + 1 }),
+photos: times.concat(Array(s.shots).fill('sada')).slice(-3).map((time, i) => ({ time, bg: colors[i] })),
+asYesterday: () => set({ works: { Armatura: true, Zidanje: true }, text: 'Ploča na 2. spratu, pregradni zidovi u prizemlju.' }),
+works: ['Armatura', 'Zidanje', 'Betoniranje', 'Oplata', 'Iskop', 'Malter'].map((w) => chip(!!s.works[w], w, flip('works', w))),
+weather: ['Sunčano', 'Oblačno', 'Kiša', 'Snijeg'].map((w) => chip(s.weather === w, w, () => set({ weather: w }))),
+extras: Object.keys(names).map((k) => chip(!!s.extra[k], names[k], flip('extra', k))),
+hasStall: !!s.extra.z,
+stalls: ['Vrijeme', 'Materijal', 'Kvar', 'Kupac'].map((w) => chip(s.stall === w, w, () => set({ stall: w }))),
+lengths: ['0:30', '1:00', '1:30', '2:00', 'više'].map((w) => chip(s.len === w, w, () => set({ len: w }))),
+open: Object.keys(names).filter((k) => k !== 'z' && s.extra[k]).map((k) => ({ name: names[k] })),
+badge: locked ? 'Zaključan' : 'Nacrt', badgeBg: locked ? '#e3f2e6' : '#ececef', badgeColor: locked ? '#1b5e20' : '#3a3a3f',
+hint: locked ? 'Zaključano. 10 minuta možeš poništiti.' : filled ? 'Sačuvano na telefonu' : 'Još fali: šta se radilo',
+button: locked ? 'Dan je zaključan' : 'Zaključi dan',
+buttonBg: locked ? '#37474f' : filled ? '#bf4300' : '#ececef',
+buttonColor: locked || filled ? '#ffffff' : '#5f5f66',
+lock: () => { if (filled) this.setState({ locked: true }); },
+undo: () => this.setState({ locked: false })
+};
+}
+}
+</script>
+</body>
+</html>
