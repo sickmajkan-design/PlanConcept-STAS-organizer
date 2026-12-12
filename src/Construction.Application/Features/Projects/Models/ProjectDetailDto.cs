@@ -84,6 +84,7 @@ public static class ProjectDetailMapping
             Kind = project.ParentProjectId == null ? "Main" : "Sub",
             SubProjectCount = project.SubProjects.Count,
             Address = project.Address,
+            SiteContactPhone = project.SiteContactPhone,
             Latitude = project.Latitude,
             Longitude = project.Longitude,
             CountryCode = project.CountryCode,

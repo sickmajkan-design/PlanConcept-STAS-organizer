@@ -150,7 +150,7 @@ export function buildPaletteActions(
         label: t('action.importAccommodation'),
         path: paths.accommodationImport,
         icon: <UploadFileOutlined fontSize="small" />,
-        keywords: 'uvoz smještaj excel import housing',
+        keywords: 'uvoz smještaj šablon stan radnici više ljudi excel import housing template',
       },
       {
         key: 'importDeliveries',

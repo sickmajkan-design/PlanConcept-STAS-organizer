@@ -108,8 +108,28 @@ public class AccommodationRowResolverTests
         Assert.Equal(AccommodationImportRowStatus.UnknownEmployee, rows[1].Status);
         Assert.Equal(2, rows.Count(r => r.CreatesStay));
         Assert.Single(rows, r => r.CreatesAccommodation);
-        Assert.All(rows, r => Assert.Equal(("Firma", "+49 171 000", 2), (r.Name, r.LandlordPhone, r.RowNumber)));
+        Assert.All(rows, r => Assert.Equal(("Firma", "+49 171 000", 2), (r.CompanyName, r.LandlordPhone, r.RowNumber)));
         Assert.Null(rows[0].ProjectId);
+    }
+
+    [Fact]
+    public void The_new_columns_build_full_addresses_and_say_what_will_be_created()
+    {
+        var rows = Resolve([
+            ["Ulica i broj stana", "Poštanski broj i grad stana", "Ime i prezime radnika", "Ime firme", "Ime gradilišta", "Telefon nadređene osobe na gradilištu"],
+            ["Ulica 1", "68219 Mannheim", "E-1, E-2", "Firma", "Novo", "+49 1"],
+            ["Ulica 1", "80331 München", "", "firma", "Most", ""],
+            ["", "68219 Mannheim", "", "", "", ""],
+            ["Ulica 2", "", "", new string('x', 257), "", ""]]);
+
+        Assert.Equal(("Ulica 1, 68219 Mannheim", "Mannheim", "+49 1"), (rows[0].Address, rows[0].City, rows[0].SiteContactPhone));
+        Assert.Equal((true, true), (rows[0].CreatesCustomer, rows[0].CreatesProject));
+        Assert.Equal((false, false), (rows[1].CreatesCustomer, rows[1].CreatesProject));
+        Assert.True(rows[2].CreatesAccommodation); // the same street in another town is another flat
+        Assert.False(rows[2].CreatesProject);
+        Assert.Equal(AccommodationImportRowStatus.MissingAddress, rows[3].Status);
+        Assert.Equal(AccommodationImportRowStatus.TooLong, rows[4].Status);
+        Assert.False(rows[4].CreatesCustomer);
     }
 
     [Fact]

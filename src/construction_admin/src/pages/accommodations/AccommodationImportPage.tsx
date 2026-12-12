@@ -31,25 +31,8 @@ import { DropArea } from '../../components/files/DropArea';
 
 const MAX_BYTES = 10 * 1024 * 1024;
 
-/** The header row and two example flats, in the column names the importer looks for. */
-const TEMPLATE =
-  '\uFEFFsep=;\r\n' +
-  'Adresa stana;Naziv firme;Grad;Tip;Sprat;Sobe;Ležajevi;Kirija;Radnik;Broj gazde stana;Useljenje;Iseljenje;Gradilište\r\n' +
-  'Hauptstr. 1, 80331 München;Naziv firme;München;stan;;2;4;;Ime Prezime, Drugo Prezime;+49 170 0000000;01.12.2026;;Naziv gradilišta\r\n' +
-  'Bahnhofstr. 5, 86956 Schongau;Naziv firme;Schongau;stan;1;1;2;650,00;R-001;+49 170 0000000;01.12.2026;;\r\n';
-
-function downloadTemplate() {
-  const url = URL.createObjectURL(new Blob([TEMPLATE], { type: 'text/csv;charset=utf-8' }));
-  const link = document.createElement('a');
-
-  link.href = url;
-  link.download = 'smjestaj-sablon.csv';
-  link.click();
-  URL.revokeObjectURL(url);
-}
-
 /**
- * Bring in a whole housing list: one row per person, checked before anything
+ * Bring in a whole housing list, one row per flat and day of moving in, checked before anything
  * is saved. Columns are found by name, so a list kept in Excel works as long
  * as the headings say what each column holds.
  */
@@ -138,6 +121,8 @@ export function AccommodationImportPage() {
               {t('accommodationImport.doneSummary', {
                 accommodations: result.createdAccommodations,
                 stays: result.createdStays,
+                customers: result.createdCustomers,
+                projects: result.createdProjects,
                 skipped: result.skippedCount,
               })}
             </Typography>
@@ -176,7 +161,12 @@ export function AccommodationImportPage() {
                 >
                   {file ? t('accommodationImport.chooseOther') : t('accommodationImport.choose')}
                 </Button>
-                <Button variant="outlined" startIcon={<FileDownloadOutlined />} onClick={downloadTemplate}>
+                <Button
+                  variant="outlined"
+                  startIcon={<FileDownloadOutlined />}
+                  href={`${import.meta.env.BASE_URL}smjestaj-sablon.xlsx`}
+                  download
+                >
                   {t('accommodationImport.template')}
                 </Button>
               </Stack>
@@ -208,6 +198,12 @@ export function AccommodationImportPage() {
                     color="success"
                     label={t('accommodationImport.newStays', { count: preview.newStayCount })}
                   />
+                )}
+                {preview.newCustomerCount > 0 && (
+                  <Chip label={t('accommodationImport.newCustomers', { count: preview.newCustomerCount })} />
+                )}
+                {preview.newProjectCount > 0 && (
+                  <Chip label={t('accommodationImport.newProjects', { count: preview.newProjectCount })} />
                 )}
                 {preview.problemCount > 0 && (
                   <Chip
@@ -253,6 +249,12 @@ export function AccommodationImportPage() {
                           {[
                             row.createsAccommodation ? t('accommodationImport.createsAccommodation') : null,
                             row.createsStay ? t('accommodationImport.createsStay') : null,
+                            row.createsCustomer
+                              ? t('accommodationImport.createsCustomer', { name: row.companyName ?? '' })
+                              : null,
+                            row.createsProject
+                              ? t('accommodationImport.createsProject', { name: row.projectText ?? '' })
+                              : null,
                           ]
                             .filter(Boolean)
                             .join(' + ') || '—'}
@@ -264,11 +266,6 @@ export function AccommodationImportPage() {
                             color={row.status === 'Ready' ? 'success' : 'error'}
                             label={enumLabel('accommodationImportRowStatus', row.status)}
                           />
-                          {row.createsStay && row.projectText && !row.projectId && (
-                            <Typography variant="caption" color="warning.main" sx={{ display: 'block' }}>
-                              {t('accommodationImport.noProject', { name: row.projectText })}
-                            </Typography>
-                          )}
                         </TableCell>
                       </TableRow>
                     ))}

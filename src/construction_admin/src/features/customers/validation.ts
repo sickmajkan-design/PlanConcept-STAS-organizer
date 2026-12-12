@@ -32,6 +32,12 @@ export const customerFormSchema = z.object({
     .optional()
     .or(z.literal('')),
   email: optionalEmailString,
+  address: z
+    .string()
+    .trim()
+    .max(512, { error: zodMsg('validation.maxLength', { max: 512 }) })
+    .optional()
+    .or(z.literal('')),
   note: z
     .string()
     .trim()

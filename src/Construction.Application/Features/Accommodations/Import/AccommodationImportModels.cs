@@ -17,7 +17,10 @@ public enum AccommodationImportRowStatus
     StayConflict,
 
     /// <summary>The accommodation and the stay are already there; the row adds nothing.</summary>
-    AlreadyImported
+    AlreadyImported,
+
+    /// <summary>A text is longer than its field.</summary>
+    TooLong
 }
 
 /// <summary>One person of one row of the uploaded list (or the row itself, when it names nobody).</summary>
@@ -48,6 +51,22 @@ public class AccommodationImportRowResult
 
     public string? EmployeeName { get; init; }
 
+    public string? CompanyName { get; init; }
+
+    public string? CompanyAddress { get; init; }
+
+    public Guid? CustomerId { get; init; }
+
+    /// <summary>No company has this name yet, so the row creates one.</summary>
+    public bool CreatesCustomer { get; init; }
+
+    public string? ProjectAddress { get; init; }
+
+    public string? SiteContactPhone { get; init; }
+
+    /// <summary>No site has this name yet, so the row creates one.</summary>
+    public bool CreatesProject { get; init; }
+
     public string? ProjectText { get; init; }
 
     public Guid? ProjectId { get; init; }
@@ -76,6 +95,10 @@ public class AccommodationImportPreviewDto
 
     public int NewStayCount { get; init; }
 
+    public int NewCustomerCount { get; init; }
+
+    public int NewProjectCount { get; init; }
+
     public int ProblemCount { get; init; }
 
     public IReadOnlyList<AccommodationImportRowResult> Rows { get; init; } = [];
@@ -88,6 +111,10 @@ public class AccommodationImportResultDto
     public int CreatedAccommodations { get; init; }
 
     public int CreatedStays { get; init; }
+
+    public int CreatedCustomers { get; init; }
+
+    public int CreatedProjects { get; init; }
 
     public int SkippedCount { get; init; }
 

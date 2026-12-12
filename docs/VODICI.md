@@ -12,6 +12,7 @@ Sve na srpskom (ijekavica). Isti sadržaj, kraće, nalazi se u aplikaciji: izbor
 | [VODIC_POSLOVNE_JEDINICE.md](VODIC_POSLOVNE_JEDINICE.md) | Admin, Super Admin | filijale, predstavništva, zaposleni po jedinicama |
 | [VODIC_ALATI_KOFERI.md](VODIC_ALATI_KOFERI.md) | Admin, Super Admin | koferi s alatom (sastav, nestanak, kvar, kopiranje), brzi unos vozila i alata, kupac uz projekat |
 | [VODIC_GORIVO_VOZILA_SMJESTAJ.md](VODIC_GORIVO_VOZILA_SMJESTAJ.md) | kancelarija | gorivo, vozila i smještaj |
+| [VODIC_UVOZ_SMJESTAJA.md](VODIC_UVOZ_SMJESTAJA.md) | kancelarija | šablon za uvoz smještaja: kolone, više ljudi odjednom, firme i gradilišta |
 | [VODIC_PRETRAGA_I_PRECICE.md](VODIC_PRETRAGA_I_PRECICE.md) | svi | Ctrl+K, radnje, prečice |
 | [VODIC_PRIJAVA_I_SIGURNOST.md](VODIC_PRIJAVA_I_SIGURNOST.md) | svi | prijava, lozinka, drugi faktor, trag izmjena |
 | [DIZAJN_PRAVILA.md](DIZAJN_PRAVILA.md) | razvoj | boje, prazna stanja, pravila za telefon i aplikaciju |

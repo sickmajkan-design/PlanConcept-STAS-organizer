@@ -36,6 +36,8 @@ public class ProjectDto
 
     public string? Address { get; init; }
 
+    public string? SiteContactPhone { get; set; }
+
     public double? Latitude { get; init; }
 
     public double? Longitude { get; init; }
@@ -100,6 +102,7 @@ public static class ProjectMapping
             Kind = project.ParentProjectId == null ? "Main" : "Sub",
             SubProjectCount = project.SubProjects.Count,
             Address = project.Address,
+            SiteContactPhone = project.SiteContactPhone,
             Latitude = project.Latitude,
             Longitude = project.Longitude,
             CountryCode = project.CountryCode,

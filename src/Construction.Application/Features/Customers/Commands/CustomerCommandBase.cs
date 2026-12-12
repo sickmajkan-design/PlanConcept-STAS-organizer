@@ -16,6 +16,8 @@ public abstract record CustomerCommandBase
 
     public string? Email { get; init; }
 
+    public string? Address { get; init; }
+
     public string? Note { get; init; }
 
     /// <summary>Two-letter country code of the customer; blank clears it.</summary>
@@ -53,6 +55,9 @@ public abstract class CustomerCommandBaseValidator<T> : AbstractValidator<T>
             .MaximumLength(256)
             .EmailAddress().WithMessage("Not a valid email address.")
             .When(x => !string.IsNullOrWhiteSpace(x.Email));
+
+        RuleFor(x => x.Address)
+            .MaximumLength(512);
 
         RuleFor(x => x.Note)
             .MaximumLength(2000);

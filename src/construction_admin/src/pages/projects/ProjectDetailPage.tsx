@@ -306,6 +306,7 @@ export function ProjectDetailPage() {
                 <InfoRow label={t('projects.customer')} value={project.customerName} />
                 <InfoRow label={t('branches.single')} value={project.branchName} />
                 <InfoRow label={t('projects.address')} value={project.address} />
+                <InfoRow label={t('projects.siteContactPhone')} value={project.siteContactPhone} />
                 <InfoRow label={t('projects.country')} value={countryLabel(project.countryCode) || null} />
                 <InfoRow
                   label={t('projects.coordinates')}

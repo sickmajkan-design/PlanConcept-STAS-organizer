@@ -34,6 +34,7 @@ public class CreateCustomerCommandHandler : IRequestHandler<CreateCustomerComman
             ContactPerson = request.ContactPerson?.Trim(),
             Phone = request.Phone?.Trim(),
             Email = request.Email?.Trim(),
+            Address = request.Address?.Trim(),
             Note = request.Note?.Trim(),
             CountryCode = string.IsNullOrWhiteSpace(request.CountryCode) ? null : request.CountryCode.Trim().ToUpperInvariant(),
             TaxId = canEditTaxDetails ? request.TaxId?.Trim() : null,

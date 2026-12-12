@@ -32,6 +32,9 @@ public class Project : BaseEntity, ISoftDeletable, IAuditable
 
     public string? Address { get; set; }
 
+    /// <summary>Phone of the person in charge on the site.</summary>
+    public string? SiteContactPhone { get; set; }
+
     public double? Latitude { get; set; }
 
     public double? Longitude { get; set; }

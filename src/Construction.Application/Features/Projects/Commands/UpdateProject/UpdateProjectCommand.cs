@@ -110,6 +110,7 @@ public class UpdateProjectCommandHandler : IRequestHandler<UpdateProjectCommand,
         project.BranchId = branchId;
         project.ParentProjectId = request.ParentProjectId;
         project.Address = request.Address?.Trim();
+        project.SiteContactPhone = request.SiteContactPhone?.Trim();
         project.Latitude = request.Latitude;
         project.Longitude = request.Longitude;
         project.CountryCode = countryCode;

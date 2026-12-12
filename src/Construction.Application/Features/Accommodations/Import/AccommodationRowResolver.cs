@@ -16,19 +16,26 @@ public static class AccommodationRowResolver
 {
     private static readonly Dictionary<string, string[]> Aliases = new()
     {
-        ["address"] = ["address", "adresa", "ulica", "adresastana"],
-        ["name"] = ["name", "naziv", "smjestaj", "smestaj", "objekat", "nazivfirme", "firma"],
+        ["address"] = ["address", "adresa", "ulica", "adresastana", "ulicaibrojstana"],
+        ["name"] = ["name", "naziv", "smjestaj", "smestaj", "objekat"],
         ["city"] = ["city", "grad", "mjesto"],
-        ["type"] = ["type", "tip", "vrsta"],
+        ["zipcity"] = ["postanskibrojigradstana"],
+        ["type"] = ["type", "tip", "vrsta", "vrstasmjestaja"],
         ["floor"] = ["floor", "sprat", "kat"],
         ["rooms"] = ["rooms", "sobe", "brojsoba"],
         ["beds"] = ["beds", "lezajevi", "kreveti", "brojlezaja", "brojkreveta"],
-        ["rent"] = ["rent", "monthlyrent", "kirija", "mjesecnakirija", "najam"],
-        ["employee"] = ["employee", "radnik", "zaposleni", "brojradnika", "employeenumber", "sifraradnika"],
+        ["rent"] = ["rent", "monthlyrent", "kirija", "mjesecnakirija", "najam", "mjesecnakirijaeur"],
+        ["employee"] = ["employee", "radnik", "zaposleni", "brojradnika", "employeenumber", "sifraradnika", "imeiprezimeradnika"],
         ["movein"] = ["movein", "from", "od", "useljenje", "datumuseljenja", "pocetak"],
         ["moveout"] = ["moveout", "to", "do", "iseljenje", "datumiseljenja", "kraj"],
-        ["project"] = ["project", "gradiliste", "projekat", "projekt"],
-        ["landlordphone"] = ["landlordphone", "brojgazdestana", "brojgazde", "telefongazde", "telefonvlasnika"],
+        ["project"] = ["project", "gradiliste", "projekat", "projekt", "imegradilista"],
+        ["landlordphone"] = ["landlordphone", "brojgazdestana", "brojgazde", "telefongazde", "telefonvlasnika", "telefonvlasnikastana"],
+        ["company"] = ["company", "nazivfirme", "imefirme", "firma"],
+        ["companystreet"] = ["ulicaibrojfirme", "adresafirme"],
+        ["companyzip"] = ["postanskibrojigradfirme"],
+        ["projectstreet"] = ["ulicaibrojgradilista", "adresagradilista"],
+        ["projectzip"] = ["postanskibrojigradgradilista"],
+        ["sitephone"] = ["telefonnadredeneosobenagradilistu", "telefonnadredeneosobe"],
     };
 
     private static readonly Dictionary<string, AccommodationType> Types = new()
@@ -47,9 +54,9 @@ public static class AccommodationRowResolver
         ["other"] = AccommodationType.Other,
     };
 
-    /// <summary>Lowercase, spaces collapsed: "Ulica  1" and "ulica 1" name the same place.</summary>
+    /// <summary>Lowercase, spaces and commas collapsed: "Ulica  1, Grad" and "ulica 1 grad" name the same place.</summary>
     public static string AddressKey(string address) =>
-        string.Join(' ', address.Trim().ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries));
+        string.Join(' ', address.ToLowerInvariant().Split([' ', ','], StringSplitOptions.RemoveEmptyEntries));
 
     /// <summary>How a person is looked up: without diacritics, and "Djukić" is "Đukić".</summary>
     public static string NameKey(string name) => MaterialDeliveryRowResolver.Normalise(name).Replace("dj", "d");
@@ -60,7 +67,8 @@ public static class AccommodationRowResolver
         IReadOnlyDictionary<string, (Guid Id, string Name)> employeesByKey,
         IReadOnlyDictionary<string, Guid> projectIdsByName,
         IReadOnlyCollection<KnownStay> existingStays,
-        DateOnly today)
+        DateOnly today,
+        IReadOnlyDictionary<string, Guid>? customerIdsByName = null)
     {
         if (rows.Count == 0)
         {
@@ -94,13 +102,22 @@ public static class AccommodationRowResolver
 
         var results = new List<AccommodationImportRowResult>();
         var newAddresses = new HashSet<string>();
+        var newCompanies = new HashSet<string>();
+        var newSites = new HashSet<string>();
         var stays = existingStays.ToList();
 
         for (var i = 1; i < rows.Count; i++)
         {
             var row = rows[i];
 
-            var address = Cell(row, "address");
+            // "Gartenstr. 1" + "68219 Mannheim" make one address, so the same street in two towns stays two flats.
+            var zipCity = Cell(row, "zipcity");
+            var address = JoinAddress(Cell(row, "address"), zipCity);
+            var city = Cell(row, "city") ?? TownOf(zipCity);
+            var company = Cell(row, "company");
+            var companyAddress = JoinAddress(Cell(row, "companystreet"), Cell(row, "companyzip"));
+            var projectAddress = JoinAddress(Cell(row, "projectstreet"), Cell(row, "projectzip"));
+            var sitePhone = Cell(row, "sitephone");
             var typeText = Cell(row, "type");
             var roomsText = Cell(row, "rooms");
             var bedsText = Cell(row, "beds");
@@ -127,10 +144,19 @@ public static class AccommodationRowResolver
                 Guid? projectId = null;
                 var creates = false;
                 var createsStay = false;
+                Guid? customerId = null;
+                var createsCustomer = false;
+                var createsProject = false;
 
-                if (address is null)
+                if (address is null || Cell(row, "address") is null)
                 {
                     status = AccommodationImportRowStatus.MissingAddress;
+                }
+                else if (address.Length > 512 || city?.Length > 120 || Cell(row, "name")?.Length > 200
+                    || Cell(row, "floor")?.Length > 40 || company?.Length > 256 || companyAddress?.Length > 512
+                    || projectText?.Length > 256 || projectAddress?.Length > 512 || sitePhone?.Length > 64)
+                {
+                    status = AccommodationImportRowStatus.TooLong;
                 }
                 else if (typeText is not null
                     && !Types.TryGetValue(MaterialDeliveryRowResolver.Normalise(typeText), out type))
@@ -164,7 +190,6 @@ public static class AccommodationRowResolver
                     }
                 }
 
-                // An unknown site does not hold the person back; the preview says the stay has no project.
                 if (projectText is not null
                     && projectIdsByName.TryGetValue(MaterialDeliveryRowResolver.Normalise(projectText), out var foundProject))
                 {
@@ -212,6 +237,22 @@ public static class AccommodationRowResolver
                     {
                         newAddresses.Add(key);
                     }
+
+                    if (company is not null)
+                    {
+                        var companyKey = MaterialDeliveryRowResolver.Normalise(company);
+                        customerId = customerIdsByName is not null && customerIdsByName.TryGetValue(companyKey, out var known)
+                            ? known
+                            : null;
+                        createsCustomer = status == AccommodationImportRowStatus.Ready
+                            && customerId is null && newCompanies.Add(companyKey);
+                    }
+
+                    if (projectText is not null)
+                    {
+                        createsProject = status == AccommodationImportRowStatus.Ready && projectId is null
+                            && newSites.Add(MaterialDeliveryRowResolver.Normalise(projectText));
+                    }
                 }
 
                 results.Add(new AccommodationImportRowResult
@@ -219,7 +260,14 @@ public static class AccommodationRowResolver
                     RowNumber = i + 1,
                     Address = address,
                     Name = Cell(row, "name"),
-                    City = Cell(row, "city"),
+                    City = city,
+                    CompanyName = company,
+                    CompanyAddress = companyAddress,
+                    CustomerId = customerId,
+                    CreatesCustomer = createsCustomer,
+                    ProjectAddress = projectAddress,
+                    SiteContactPhone = sitePhone,
+                    CreatesProject = createsProject,
                     Type = type,
                     Floor = Cell(row, "floor"),
                     Rooms = rooms,
@@ -241,6 +289,16 @@ public static class AccommodationRowResolver
         }
 
         return results;
+    }
+
+    private static string? JoinAddress(string? street, string? zipCity) =>
+        street is null ? zipCity : zipCity is null ? street : $"{street}, {zipCity}";
+
+    /// <summary>"68219 Mannheim" is Mannheim.</summary>
+    private static string? TownOf(string? zipCity)
+    {
+        var town = zipCity?.TrimStart("0123456789- ".ToCharArray());
+        return string.IsNullOrEmpty(town) ? null : town;
     }
 
     private static bool TryPositiveInt(string text, out int? value)

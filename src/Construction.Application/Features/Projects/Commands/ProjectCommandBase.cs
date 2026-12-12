@@ -31,6 +31,9 @@ public abstract record ProjectCommandBase
 
     public string? Address { get; init; }
 
+    /// <summary>Phone of the person in charge on the site.</summary>
+    public string? SiteContactPhone { get; init; }
+
     public double? Latitude { get; init; }
 
     public double? Longitude { get; init; }
@@ -77,6 +80,9 @@ public abstract class ProjectCommandBaseValidator<T> : AbstractValidator<T>
 
         RuleFor(x => x.Address)
             .MaximumLength(512);
+
+        RuleFor(x => x.SiteContactPhone)
+            .MaximumLength(64);
 
         RuleFor(x => x.CountryCode)
             .Length(2).WithMessage("Use the two-letter country code (ISO 3166-1 alpha-2).")

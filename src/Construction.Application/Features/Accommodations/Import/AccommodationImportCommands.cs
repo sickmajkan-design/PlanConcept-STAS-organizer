@@ -110,6 +110,18 @@ internal static class AccommodationImportSupport
             }
         }
 
+        var customers = await context.Customers
+            .AsNoTracking()
+            .Select(c => new { c.Id, c.Name })
+            .ToListAsync(cancellationToken);
+
+        var customersByName = new Dictionary<string, Guid>();
+
+        foreach (var customer in customers)
+        {
+            customersByName.TryAdd(MaterialDeliveryRowResolver.Normalise(customer.Name), customer.Id);
+        }
+
         var projects = await context.Projects
             .AsNoTracking()
             .Select(p => new { p.Id, p.Name })
@@ -133,7 +145,8 @@ internal static class AccommodationImportSupport
             byKey,
             projectsByName,
             stays,
-            dateTimeProvider.Today);
+            dateTimeProvider.Today,
+            customersByName);
     }
 }
 
@@ -168,6 +181,8 @@ public class PreviewAccommodationImportCommandHandler
             TotalRows = rows.Count,
             NewAccommodationCount = rows.Count(r => r.CreatesAccommodation),
             NewStayCount = rows.Count(r => r.CreatesStay),
+            NewCustomerCount = rows.Count(r => r.CreatesCustomer),
+            NewProjectCount = rows.Count(r => r.CreatesProject),
             ProblemCount = rows.Count(r => !r.WillImport),
             Rows = rows.Take(MaxPreviewRows).ToList()
         };
@@ -218,11 +233,70 @@ public class ImportAccommodationsCommandHandler
             idsByAddress.TryAdd(AccommodationRowResolver.AddressKey(accommodation.Address), accommodation.Id);
         }
 
+        var createdCustomers = 0;
+        var createdProjects = 0;
+
         await _context.ExecuteInTransactionAsync(
             async token =>
             {
+                // Tracked, because what the list knows and the record does not is filled in.
+                var customers = new Dictionary<string, Customer>();
+                var projects = new Dictionary<string, Project>();
+
+                foreach (var customer in await _context.Customers.ToListAsync(token))
+                {
+                    customers.TryAdd(MaterialDeliveryRowResolver.Normalise(customer.Name), customer);
+                }
+
+                foreach (var project in await _context.Projects.ToListAsync(token))
+                {
+                    projects.TryAdd(MaterialDeliveryRowResolver.Normalise(project.Name), project);
+                }
+
                 foreach (var row in importable)
                 {
+                    Customer? company = null;
+
+                    if (row.CompanyName is not null)
+                    {
+                        var companyKey = MaterialDeliveryRowResolver.Normalise(row.CompanyName);
+
+                        if (!customers.TryGetValue(companyKey, out company))
+                        {
+                            company = new Customer { Name = row.CompanyName };
+                            _context.Customers.Add(company);
+                            customers[companyKey] = company;
+                            createdCustomers++;
+                        }
+
+                        company.Address ??= row.CompanyAddress;
+                    }
+
+                    Project? site = null;
+
+                    if (row.ProjectText is not null)
+                    {
+                        var siteKey = MaterialDeliveryRowResolver.Normalise(row.ProjectText);
+
+                        if (!projects.TryGetValue(siteKey, out site))
+                        {
+                            // People already live next to it, so it is running.
+                            site = new Project { Name = row.ProjectText, Status = ProjectStatus.Active };
+                            _context.Projects.Add(site);
+                            projects[siteKey] = site;
+                            createdProjects++;
+                        }
+
+                        site.Address ??= row.ProjectAddress;
+                        site.SiteContactPhone ??= row.SiteContactPhone;
+
+                        // A sub-project's company is its main project's, never its own.
+                        if (company is not null && site.CustomerId is null && site.ParentProjectId is null)
+                        {
+                            site.CustomerId = company.Id;
+                        }
+                    }
+
                     var key = AccommodationRowResolver.AddressKey(row.Address!);
 
                     if (!idsByAddress.TryGetValue(key, out var accommodationId))
@@ -263,7 +337,7 @@ public class ImportAccommodationsCommandHandler
                         {
                             AccommodationId = accommodationId,
                             EmployeeId = row.EmployeeId!.Value,
-                            ProjectId = row.ProjectId,
+                            ProjectId = site?.Id,
                             StartDate = row.MoveIn ?? today,
                             EndDate = row.MoveOut
                         });
@@ -282,6 +356,8 @@ public class ImportAccommodationsCommandHandler
             TotalRows = rows.Count,
             CreatedAccommodations = createdAccommodations,
             CreatedStays = createdStays,
+            CreatedCustomers = createdCustomers,
+            CreatedProjects = createdProjects,
             SkippedCount = skipped.Count,
             Skipped = skipped
         };

@@ -50,6 +50,12 @@ export const projectFormSchema = z
       .max(512, { error: zodMsg('validation.maxLength', { max: 512 }) })
       .optional()
       .or(z.literal('')),
+    siteContactPhone: z
+      .string()
+      .trim()
+      .max(64, { error: zodMsg('validation.maxLength', { max: 64 }) })
+      .optional()
+      .or(z.literal('')),
     countryCode: z.string().optional().or(z.literal('')),
     latitude: optionalCoordinate,
     longitude: optionalCoordinate,

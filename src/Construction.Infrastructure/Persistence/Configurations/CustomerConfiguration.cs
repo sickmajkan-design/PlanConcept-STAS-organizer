@@ -42,6 +42,8 @@ public class CustomerConfiguration : IEntityTypeConfiguration<Customer>
         builder.Property(c => c.VatNumber)
             .HasMaxLength(64);
 
+        builder.Property(c => c.Address).HasMaxLength(512);
+
         builder.HasIndex(c => c.Name);
     }
 }

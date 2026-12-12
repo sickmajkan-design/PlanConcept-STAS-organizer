@@ -45,6 +45,7 @@ const emptyValues: CustomerFormValues = {
   contactPerson: '',
   phone: '',
   email: '',
+  address: '',
   note: '',
   taxId: '',
   registrationNumber: '',
@@ -86,6 +87,7 @@ export function CustomerFormPage() {
         contactPerson: existing.contactPerson ?? '',
         phone: existing.phone ?? '',
         email: existing.email ?? '',
+        address: existing.address ?? '',
         note: existing.note ?? '',
         taxId: existing.taxId ?? '',
         registrationNumber: existing.registrationNumber ?? '',
@@ -109,6 +111,7 @@ export function CustomerFormPage() {
       contactPerson: values.contactPerson || null,
       phone: values.phone || null,
       email: values.email || null,
+      address: values.address || null,
       note: values.note || null,
       ...(canEditTaxDetails
         ? {
@@ -229,6 +232,21 @@ export function CustomerFormPage() {
                     <TextField
                       {...field}
                       label={t('customers.email')}
+                      fullWidth
+                      error={!!fieldState.error}
+                      helperText={fieldState.error?.message}
+                    />
+                  )}
+                />
+              </Grid>
+              <Grid size={12}>
+                <Controller
+                  name="address"
+                  control={control}
+                  render={({ field, fieldState }) => (
+                    <TextField
+                      {...field}
+                      label={t('customers.address')}
                       fullWidth
                       error={!!fieldState.error}
                       helperText={fieldState.error?.message}

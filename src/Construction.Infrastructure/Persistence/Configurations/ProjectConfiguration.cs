@@ -76,6 +76,8 @@ public class ProjectConfiguration : IEntityTypeConfiguration<Project>
             .HasForeignKey(p => p.ParentProjectId)
             .OnDelete(DeleteBehavior.Restrict);
 
+        builder.Property(p => p.SiteContactPhone).HasMaxLength(64);
+
         builder.HasIndex(p => p.Name);
         builder.HasIndex(p => p.Status);
         builder.HasIndex(p => p.CustomerId);

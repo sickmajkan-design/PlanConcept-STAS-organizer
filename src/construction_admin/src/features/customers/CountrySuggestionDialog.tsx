@@ -84,6 +84,7 @@ export function CountrySuggestionDialog({ onClose }: { onClose: () => void }) {
           contactPerson: c.contactPerson,
           phone: c.phone,
           email: c.email,
+          address: c.address,
           note: c.note,
           taxId: c.taxId,
           registrationNumber: c.registrationNumber,

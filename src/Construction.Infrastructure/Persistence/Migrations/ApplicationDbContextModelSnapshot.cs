@@ -1532,6 +1532,10 @@ namespace Construction.Infrastructure.Persistence.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<string>("Address")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
                     b.Property<string>("ContactPerson")
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
@@ -3806,6 +3810,10 @@ namespace Construction.Infrastructure.Persistence.Migrations
 
                     b.Property<TimeOnly?>("ShiftStartTime")
                         .HasColumnType("time without time zone");
+
+                    b.Property<string>("SiteContactPhone")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
 
                     b.Property<DateOnly?>("StartDate")
                         .HasColumnType("date");

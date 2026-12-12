@@ -12,6 +12,9 @@ public class Customer : BaseEntity, ISoftDeletable, IAuditable
 
     public string? Email { get; set; }
 
+    /// <summary>Street and number, postal code and town of the company's seat, as one line.</summary>
+    public string? Address { get; set; }
+
     public string? Note { get; set; }
 
     /// <summary>

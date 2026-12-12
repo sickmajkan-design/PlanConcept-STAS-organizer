@@ -257,6 +257,7 @@ export interface Project {
   /** How many sub-projects this project has. Always 0 for a Sub project. */
   subProjectCount: number;
   address: string | null;
+  siteContactPhone: string | null;
   latitude: number | null;
   longitude: number | null;
   /** ISO 3166-1 alpha-2 (e.g. "BA") — which country's holiday calendar applies here. */
@@ -387,6 +388,7 @@ export interface ProjectInput {
   /** Set to make this a sub-project of another (Main) project. */
   parentProjectId?: string | null;
   address?: string | null;
+  siteContactPhone?: string | null;
   latitude?: number | null;
   longitude?: number | null;
   countryCode?: string | null;
@@ -408,6 +410,7 @@ export interface Customer {
   contactPerson: string | null;
   phone: string | null;
   email: string | null;
+  address: string | null;
   note: string | null;
   /** Two-letter country code of the customer, or null when it was never entered. */
   countryCode: string | null;
@@ -432,6 +435,7 @@ export interface CustomerInput {
   contactPerson?: string | null;
   phone?: string | null;
   email?: string | null;
+  address?: string | null;
   note?: string | null;
   /** Only ever applied by the API when the caller is a SuperAdmin — sent by anyone else, silently ignored. */
   taxId?: string | null;
@@ -825,7 +829,8 @@ export type AccommodationImportRowStatus =
   | 'InvalidDate'
   | 'UnknownEmployee'
   | 'StayConflict'
-  | 'AlreadyImported';
+  | 'AlreadyImported'
+  | 'TooLong';
 
 export interface AccommodationImportRow {
   rowNumber: number;
@@ -842,6 +847,9 @@ export interface AccommodationImportRow {
   moveOut: string | null;
   createsAccommodation: boolean;
   createsStay: boolean;
+  companyName: string | null;
+  createsCustomer: boolean;
+  createsProject: boolean;
   projectId?: string | null;
   status: AccommodationImportRowStatus;
 }
@@ -850,6 +858,8 @@ export interface AccommodationImportPreview {
   totalRows: number;
   newAccommodationCount: number;
   newStayCount: number;
+  newCustomerCount: number;
+  newProjectCount: number;
   problemCount: number;
   rows: AccommodationImportRow[];
 }
@@ -858,6 +868,8 @@ export interface AccommodationImportResult {
   totalRows: number;
   createdAccommodations: number;
   createdStays: number;
+  createdCustomers: number;
+  createdProjects: number;
   skippedCount: number;
   skipped: AccommodationImportRow[];
 }

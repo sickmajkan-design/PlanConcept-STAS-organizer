@@ -51,6 +51,7 @@ const emptyValues: ProjectFormValues = {
   branchId: '',
   parentProjectId: '',
   address: '',
+  siteContactPhone: '',
   countryCode: '',
   latitude: '',
   longitude: '',
@@ -145,6 +146,7 @@ export function ProjectFormPage() {
         branchId: existing.branchId ?? '',
         parentProjectId: existing.parentProjectId ?? '',
         address: existing.address ?? '',
+        siteContactPhone: existing.siteContactPhone ?? '',
         countryCode: countryLabel(existing.countryCode),
         latitude: existing.latitude?.toString() ?? '',
         longitude: existing.longitude?.toString() ?? '',
@@ -189,6 +191,7 @@ export function ProjectFormPage() {
       branchId: kind === 'Sub' ? null : values.branchId || null,
       parentProjectId: kind === 'Sub' ? values.parentProjectId || null : null,
       address: values.address || null,
+      siteContactPhone: values.siteContactPhone || null,
       countryCode: kind === 'Sub' ? null : resolveCountryCode(values.countryCode ?? ''),
       latitude: values.latitude ? Number(values.latitude) : null,
       longitude: values.longitude ? Number(values.longitude) : null,
@@ -405,6 +408,22 @@ export function ProjectFormPage() {
                     <TextField
                       {...field}
                       label={t('projects.address')}
+                      fullWidth
+                      error={!!fieldState.error}
+                      helperText={fieldState.error?.message}
+                    />
+                  )}
+                />
+              </Grid>
+              <Grid size={12}>
+                <Controller
+                  name="siteContactPhone"
+                  control={control}
+                  render={({ field, fieldState }) => (
+                    <TextField
+                      {...field}
+                      type="tel"
+                      label={t('projects.siteContactPhone')}
                       fullWidth
                       error={!!fieldState.error}
                       helperText={fieldState.error?.message}

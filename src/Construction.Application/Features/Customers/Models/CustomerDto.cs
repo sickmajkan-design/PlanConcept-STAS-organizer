@@ -15,6 +15,8 @@ public class CustomerDto
 
     public string? Email { get; init; }
 
+    public string? Address { get; init; }
+
     public string? Note { get; init; }
 
     /// <summary>Two-letter country code of the customer, or null when it was never entered.</summary>
@@ -65,6 +67,7 @@ public static class CustomerMapping
             ContactPerson = customer.ContactPerson,
             Phone = customer.Phone,
             Email = customer.Email,
+            Address = customer.Address,
             Note = customer.Note,
             CountryCode = customer.CountryCode,
             TaxId = canViewTaxDetails ? customer.TaxId : null,
