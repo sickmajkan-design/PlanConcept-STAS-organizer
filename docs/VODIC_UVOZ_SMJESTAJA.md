@@ -2,6 +2,8 @@
 
 Jednim fajlom upisujete stanove, radnike koji u njima stanuju, firme i gradilišta. Ništa se ne upisuje dok ne vidite pregled i ne kliknete **Uvezi**. Uvoz mogu raditi voditelji, Admin i Super Admin.
 
+**Vodič u aplikaciji:** na stranici uvoza kliknite **Vodič** (ili Ctrl+K pa „vodič uvoz“). Pokazuje korak po korak na samoj stranici, s primjerom pregleda koji ništa ne upisuje.
+
 ## Prije uvoza
 
 Radnici moraju već postojati u **Zaposlenima**. Uvoz ih traži po punom imenu i prezimenu ili po broju radnika i ne pravi nove. Kvačice nisu presudne („Ilic“ i „Ilić“ su isto). Ako dva radnika imaju isto ime, upišite broj radnika.

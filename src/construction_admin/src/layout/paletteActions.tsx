@@ -6,6 +6,7 @@ import {
   LocalGasStationOutlined,
   MonitorHeartOutlined,
   UploadFileOutlined,
+  SchoolOutlined,
 } from '@mui/icons-material';
 import type { ReactNode } from 'react';
 
@@ -151,6 +152,13 @@ export function buildPaletteActions(
         path: paths.accommodationImport,
         icon: <UploadFileOutlined fontSize="small" />,
         keywords: 'uvoz smještaj šablon stan radnici više ljudi excel import housing template',
+      },
+      {
+        key: 'importAccommodationGuide',
+        label: t('action.importAccommodationGuide'),
+        path: `${paths.accommodationImport}?vodic=1`,
+        icon: <SchoolOutlined fontSize="small" />,
+        keywords: 'vodič uputstvo kako uvoz smještaj šablon guide import housing',
       },
       {
         key: 'importDeliveries',

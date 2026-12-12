@@ -1,4 +1,4 @@
-import { CheckCircleOutlined, FileDownloadOutlined, UploadFileOutlined } from '@mui/icons-material';
+import { CheckCircleOutlined, FileDownloadOutlined, SchoolOutlined, UploadFileOutlined } from '@mui/icons-material';
 import {
   Alert,
   Box,
@@ -13,11 +13,12 @@ import {
   TableRow,
   Typography,
 } from '@mui/material';
-import { useRef, useState } from 'react';
-import { Link as RouterLink } from 'react-router-dom';
+import { useCallback, useRef, useState } from 'react';
+import { Link as RouterLink, useSearchParams } from 'react-router-dom';
 
 import { toApiError } from '../../api/apiError';
 import type { AccommodationImportPreview, AccommodationImportResult } from '../../api/types';
+import { GuidedTour } from '../../components/GuidedTour';
 import { PageHeader } from '../../components/PageHeader';
 import {
   useImportAccommodations,
@@ -28,6 +29,7 @@ import { useI18n, useT } from '../../i18n/useI18n';
 import { paths } from '../../routes/paths';
 import { formatDate, formatMoney } from '../../utils/formatting';
 import { DropArea } from '../../components/files/DropArea';
+import { EXAMPLE_PREVIEW, IMPORT_TOUR, IMPORT_TOUR_PREVIEW_FROM } from './importTour';
 
 const MAX_BYTES = 10 * 1024 * 1024;
 
@@ -44,7 +46,14 @@ export function AccommodationImportPage() {
 
   const [file, setFile] = useState<File | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
-  const [preview, setPreview] = useState<AccommodationImportPreview | null>(null);
+  const [filePreview, setPreview] = useState<AccommodationImportPreview | null>(null);
+  // The guide opens from its button, or straight away when somebody comes from the help page.
+  const [params] = useSearchParams();
+  const [tourOpen, setTourOpen] = useState(params.get('vodic') === '1');
+  const [tourStep, setTourStep] = useState(0);
+  const onTourStep = useCallback((index: number) => setTourStep(index), []);
+  const example = tourOpen && tourStep >= IMPORT_TOUR_PREVIEW_FROM;
+  const preview = example ? EXAMPLE_PREVIEW : filePreview;
   const [result, setResult] = useState<AccommodationImportResult | null>(null);
 
   const previewMutation = usePreviewAccommodationImport();
@@ -102,6 +111,26 @@ export function AccommodationImportPage() {
       <PageHeader
         title={t('accommodationImport.title')}
         description={t('accommodationImport.description')}
+        action={{
+          label: t('importTour.button'),
+          icon: <SchoolOutlined />,
+          onClick: () => {
+            setTourStep(0);
+            setTourOpen(true);
+          },
+        }}
+      />
+
+      <GuidedTour
+        open={tourOpen}
+        onClose={() => setTourOpen(false)}
+        onStep={onTourStep}
+        label={t('importTour.button')}
+        steps={IMPORT_TOUR.map((step) => ({
+          target: 'target' in step ? step.target : undefined,
+          title: t(`importTour.${step.key}.title`),
+          body: t(`importTour.${step.key}.body`),
+        }))}
       />
 
       {problem && (
@@ -110,7 +139,7 @@ export function AccommodationImportPage() {
         </Alert>
       )}
 
-      {result ? (
+      {result && !tourOpen ? (
         <Paper variant="outlined" sx={{ p: 3 }}>
           <Stack spacing={2} sx={{ alignItems: 'flex-start' }}>
             <Stack direction="row" spacing={1} sx={{ alignItems: 'center' }}>
@@ -154,6 +183,7 @@ export function AccommodationImportPage() {
                   }}
                 />
                 <Button
+                  data-tour="choose"
                   variant="contained"
                   startIcon={<UploadFileOutlined />}
                   loading={previewMutation.isPending}
@@ -162,6 +192,7 @@ export function AccommodationImportPage() {
                   {file ? t('accommodationImport.chooseOther') : t('accommodationImport.choose')}
                 </Button>
                 <Button
+                  data-tour="template"
                   variant="outlined"
                   startIcon={<FileDownloadOutlined />}
                   href={`${import.meta.env.BASE_URL}smjestaj-sablon.xlsx`}
@@ -180,8 +211,14 @@ export function AccommodationImportPage() {
 </DropArea>
 
           {preview && (
-            <Paper variant="outlined">
+            <Paper variant="outlined" data-tour="preview">
+              {example && (
+                <Alert severity="info" sx={{ m: 2, mb: 0 }}>
+                  {t('importTour.example')}
+                </Alert>
+              )}
               <Stack
+                data-tour="summary"
                 direction="row"
                 spacing={1}
                 useFlexGap
@@ -213,8 +250,9 @@ export function AccommodationImportPage() {
                 )}
                 <Box sx={{ flex: 1 }} />
                 <Button
+                  data-tour="commit"
                   variant="contained"
-                  disabled={preview.newAccommodationCount + preview.newStayCount === 0 || importable === 0}
+                  disabled={example || preview.newAccommodationCount + preview.newStayCount === 0 || importable === 0}
                   loading={importMutation.isPending}
                   onClick={() => void commit()}
                 >

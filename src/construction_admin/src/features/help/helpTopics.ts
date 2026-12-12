@@ -1645,14 +1645,16 @@ export const helpTopics: HelpTopic[] = [
   {
     id: 'smjestaj-uvoz',
     group: 'work',
-    path: paths.accommodationImport,
+    // Opens the step-by-step guide on the page itself.
+    path: `${paths.accommodationImport}?vodic=1`,
     audience: canManageAssignments,
     content: {
       sr: {
         title: 'Uvoz smještaja iz šablona',
         summary: 'Sve stanove, radnike u njima, firme i gradilišta upisujete jednim fajlom, s provjerom prije upisa.',
         steps: [
-          'Prvo provjerite da radnici postoje u Zaposlenima. Uvoz ih traži po punom imenu i prezimenu ili broju radnika i ne pravi nove.',
+          'Dugme „Otvori“ ispod pokreće vodič koji sve pokazuje na samoj stranici.',
+        'Prvo provjerite da radnici postoje u Zaposlenima. Uvoz ih traži po punom imenu i prezimenu ili broju radnika i ne pravi nove.',
           'Otvorite Smještaji > Uvoz iz fajla i kliknite Preuzmi šablon. Na listu „Uputstvo“ piše šta ide u koju kolonu.',
           'Obrišite primjere i upišite svoje redove. Nazive kolona u prvom redu ne mijenjajte.',
           'Jedan red je jedan stan i radnici koji su se uselili istog dana. Više radnika upišite u isto polje, odvojene zarezom.',
@@ -1684,7 +1686,8 @@ export const helpTopics: HelpTopic[] = [
         title: 'Importing housing from the template',
         summary: 'Flats, the employees in them, companies and sites are entered with one file, checked before anything is saved.',
         steps: [
-          'First make sure the employees exist. The import finds them by full name or employee number and does not create them.',
+          'The Open button below starts a guide that shows all of this on the page itself.',
+        'First make sure the employees exist. The import finds them by full name or employee number and does not create them.',
           'Open Accommodations > Import from file and click Download template. The instructions sheet says what goes in each column (the template is in Serbian).',
           'Delete the examples and add your rows. Leave the column names in the first row as they are.',
           'One row is one flat and the employees who moved in the same day. Put several names in one cell, separated by commas.',
