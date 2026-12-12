@@ -42,7 +42,8 @@ class ServerAddress {
       return null;
     }
 
-    if (uri.scheme != 'http' && uri.scheme != 'https') {
+    // Unencrypted only where the password does not cross the internet.
+    if (uri.scheme != 'https' && !(uri.scheme == 'http' && _isLocal(uri.host))) {
       return null;
     }
 
@@ -52,6 +53,12 @@ class ServerAddress {
 
     return withoutTrailingSlash;
   }
+
+  static bool _isLocal(String host) =>
+      !host.contains('.') ||
+      host.endsWith('.local') ||
+      RegExp(r'^(10|127)(\.\d{1,3}){3}$|^192\.168(\.\d{1,3}){2}$|^172\.(1[6-9]|2\d|3[01])(\.\d{1,3}){2}$')
+          .hasMatch(host);
 
   /// Reads the stored address, or null if the device has never been told one.
   static Future<String?> read(FlutterSecureStorage storage) async {

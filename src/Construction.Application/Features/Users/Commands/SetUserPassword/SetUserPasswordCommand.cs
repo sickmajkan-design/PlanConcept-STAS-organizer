@@ -72,6 +72,7 @@ public class SetUserPasswordCommandHandler : IRequestHandler<SetUserPasswordComm
         }
 
         RoleAdministration.EnsureCanManage(callerRole, user.Role);
+        await RoleAdministration.EnsureSeesNoMoreAsync(_context, _currentUserService, user, cancellationToken);
 
         var utcNow = _dateTimeProvider.UtcNow;
 

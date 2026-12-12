@@ -12,6 +12,28 @@ class AppLocalizationsSr extends AppLocalizations {
   String get appName => 'QPlan';
 
   @override
+  String get noRightTitle => 'Nemate pravo';
+
+  @override
+  String get noRightVehicleRates =>
+      'Nemate pravo da vidite ni upisujete cijene najma vozila.';
+
+  @override
+  String get noRightVehicleRentals =>
+      'Nemate pravo da vidite ni upisujete iznajmljivanja vozila i njihove cijene.';
+
+  @override
+  String get noRightToolRates =>
+      'Nemate pravo da vidite ni upisujete cijene najma alata.';
+
+  @override
+  String get noRightToolRentals =>
+      'Nemate pravo da vidite ni upisujete iznajmljivanja alata i njihove cijene.';
+
+  @override
+  String get noRightFinance => 'Pravo na finansije dodjeljuje Super Admin.';
+
+  @override
   String get commonCancel => 'Otkaži';
 
   @override
@@ -2988,7 +3010,7 @@ class AppLocalizationsSr extends AppLocalizations {
 
   @override
   String get serverAddressInvalid =>
-      'Unesite punu adresu, koja počinje sa http:// ili https://';
+      'Unesite punu adresu, koja počinje sa https:// (http:// samo za server u lokalnoj mreži)';
 
   @override
   String get commonSave => 'Sačuvaj';

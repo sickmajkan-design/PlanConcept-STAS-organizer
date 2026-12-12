@@ -1,3 +1,4 @@
+using Construction.Application.Common.Behaviours;
 using Construction.Application.Common.Exceptions;
 using Construction.Application.Common.Interfaces;
 using Construction.Application.Features.Costs.Models;
@@ -15,7 +16,7 @@ namespace Construction.Application.Features.Costs.Commands.SetVehicleRentalRate;
 /// was in force is closed off the day before, rather than edited — editing it
 /// would rewrite what last month's fleet report said the van cost.
 /// </remarks>
-public record SetVehicleRentalRateCommand : IRequest<VehicleRentalRateDto>
+public record SetVehicleRentalRateCommand : IRequest<VehicleRentalRateDto>, IRequiresFullFinance
 {
     public Guid VehicleId { get; init; }
 

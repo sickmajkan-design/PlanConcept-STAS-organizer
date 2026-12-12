@@ -64,10 +64,12 @@ public class GetAuditTrailQueryHandler
     : IRequestHandler<GetAuditTrailQuery, PagedList<AuditEntryDto>>
 {
     private readonly IApplicationDbContext _context;
+    private readonly ICurrentUserService _currentUser;
 
-    public GetAuditTrailQueryHandler(IApplicationDbContext context)
+    public GetAuditTrailQueryHandler(IApplicationDbContext context, ICurrentUserService currentUser)
     {
         _context = context;
+        _currentUser = currentUser;
     }
 
     public async Task<PagedList<AuditEntryDto>> Handle(
@@ -110,7 +112,10 @@ public class GetAuditTrailQueryHandler
             query = query.Where(a => a.OccurredAt <= AsUtc(to));
         }
 
-        return await PagedList<AuditEntryDto>.CreateAsync(
+        var closed = await AuditVisibility.ClosedEntitiesAsync(_context, _currentUser, cancellationToken);
+        query = query.Where(a => !closed.Contains(a.EntityName));
+
+        var page = await PagedList<AuditEntryDto>.CreateAsync(
             query
                 .OrderByDescending(a => a.OccurredAt)
                 // Several rows share a timestamp — one save writes them all
@@ -121,6 +126,10 @@ public class GetAuditTrailQueryHandler
             request.PageNumber,
             request.PageSize,
             cancellationToken);
+
+        await AuditVisibility.HideAmountsAsync(page.Items, _context, _currentUser, cancellationToken);
+
+        return page;
     }
 
     private static DateTime AsUtc(DateTime value) => value.Kind switch

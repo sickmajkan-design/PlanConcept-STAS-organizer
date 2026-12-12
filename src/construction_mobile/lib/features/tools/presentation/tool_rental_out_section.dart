@@ -1,3 +1,4 @@
+import '../../../core/widgets/no_right_dialog.dart';
 import '../../../core/theme/sheet_motion.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -55,11 +56,13 @@ class ToolRentalOutSection extends ConsumerWidget {
               ),
               if (canRecord && tool.status == 'Available')
                 TextButton.icon(
-                  onPressed: () => showToolRentalOutFormSheet(
-                    context,
-                    ref,
-                    toolId: tool.id,
-                  ),
+                  onPressed: () => isRefused(rentals.error)
+                      ? showNoRightDialog(context, l10n.noRightToolRentals)
+                      : showToolRentalOutFormSheet(
+                        context,
+                        ref,
+                        toolId: tool.id,
+                      ),
                   icon: const Icon(Icons.handshake_outlined, size: 18),
                   label: Text(l10n.rentalOutAdd),
                 ),

@@ -73,6 +73,11 @@ public class CreateEmployeeInvitationCommandHandler
             .FirstOrDefaultAsync(e => e.Id == request.EmployeeId, cancellationToken)
             ?? throw new NotFoundException(nameof(Employee), request.EmployeeId);
 
+        if (employee.Type == EmployeeType.Subcontractor)
+        {
+            Employees.Commands.ContractorRules.EnsureWorker(request.Role, null);
+        }
+
         if (await _context.Users.AnyAsync(u => u.EmployeeId == employee.Id, cancellationToken))
         {
             throw new ConflictException($"{employee.FullName} already has an account.");

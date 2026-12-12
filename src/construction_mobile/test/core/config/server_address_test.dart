@@ -47,6 +47,15 @@ void main() {
       expect(ServerAddress.normalize('organizer.example.com'), isNull);
     });
 
+    test('takes plain http only for a server on the local network', () {
+      expect(ServerAddress.normalize('http://organizer.example.com'), isNull);
+      expect(ServerAddress.normalize('http://8.8.8.8'), isNull);
+      expect(ServerAddress.normalize('http://172.32.0.1'), isNull);
+      for (final local in ['http://10.0.2.2:5000', 'http://172.20.1.1', 'http://localhost', 'http://office.local']) {
+        expect(ServerAddress.normalize(local), local);
+      }
+    });
+
     test('refuses a scheme that is not http or https', () {
       expect(ServerAddress.normalize('ftp://organizer.example.com'), isNull);
       expect(ServerAddress.normalize('javascript:alert(1)'), isNull);

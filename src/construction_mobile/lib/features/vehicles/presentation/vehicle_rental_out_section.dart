@@ -1,3 +1,4 @@
+import '../../../core/widgets/no_right_dialog.dart';
 import '../../../core/theme/sheet_motion.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -57,11 +58,13 @@ class VehicleRentalOutSection extends ConsumerWidget {
               ),
               if (canRecord && vehicle.status == 'Available')
                 TextButton.icon(
-                  onPressed: () => showVehicleRentalOutFormSheet(
-                    context,
-                    ref,
-                    vehicleId: vehicle.id,
-                  ),
+                  onPressed: () => isRefused(rentals.error)
+                      ? showNoRightDialog(context, l10n.noRightVehicleRentals)
+                      : showVehicleRentalOutFormSheet(
+                        context,
+                        ref,
+                        vehicleId: vehicle.id,
+                      ),
                   icon: const Icon(Icons.handshake_outlined, size: 18),
                   label: Text(l10n.rentalOutAdd),
                 ),

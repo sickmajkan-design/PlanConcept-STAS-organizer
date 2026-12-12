@@ -197,11 +197,11 @@ internal static class WeekPattern
 
     /// <summary>A person who may not be moved by this caller stops the whole thing before anything is written.</summary>
     public static async Task EnsureCanMoveAllAsync(
-        IApplicationDbContext context, PlanningAccess access, IEnumerable<WeekRange> ranges, CancellationToken cancellationToken)
+        IApplicationDbContext context, PlanningAccess access, IEnumerable<WeekRange> ranges, DateOnly today, CancellationToken cancellationToken)
     {
         foreach (var site in ranges.GroupBy(r => r.ProjectId))
         {
-            await PlanningRules.EnsureCanMoveAsync(context, access, site.Select(r => r.EmployeeId).Distinct().ToList(), site.Key, cancellationToken);
+            await PlanningRules.EnsureCanMoveAsync(context, access, site.Select(r => r.EmployeeId).Distinct().ToList(), site.Key, today, cancellationToken);
         }
     }
 }
@@ -234,12 +234,14 @@ public class CopyScheduleWeekCommandHandler : IRequestHandler<CopyScheduleWeekCo
     private readonly IApplicationDbContext _context;
     private readonly ICurrentUserService _currentUser;
     private readonly ISender _sender;
+    private readonly IDateTimeProvider _clock;
 
-    public CopyScheduleWeekCommandHandler(IApplicationDbContext context, ICurrentUserService currentUser, ISender sender)
+    public CopyScheduleWeekCommandHandler(IApplicationDbContext context, ICurrentUserService currentUser, IDateTimeProvider clock, ISender sender)
     {
         _context = context;
         _currentUser = currentUser;
         _sender = sender;
+        _clock = clock;
     }
 
     public async Task<WeekApplyResultDto> Handle(CopyScheduleWeekCommand request, CancellationToken cancellationToken)
@@ -252,7 +254,7 @@ public class CopyScheduleWeekCommandHandler : IRequestHandler<CopyScheduleWeekCo
 
         if (!request.DryRun)
         {
-            await WeekPattern.EnsureCanMoveAllAsync(_context, access, ranges, cancellationToken);
+            await WeekPattern.EnsureCanMoveAllAsync(_context, access, ranges, _clock.Today, cancellationToken);
             await WeekPattern.WriteAsync(_sender, ranges, cancellationToken);
         }
 

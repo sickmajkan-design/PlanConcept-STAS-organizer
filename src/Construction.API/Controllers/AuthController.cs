@@ -118,7 +118,11 @@ public class AuthController : ApiControllerBase
             },
             cancellationToken);
 
-        return Ok(IssueCookieIfAsked(response));
+        // A token that came from the cookie goes back into the cookie, header or not: otherwise a script on the
+        // page could call this without the header and read the new token out of the answer.
+        return Ok(string.IsNullOrWhiteSpace(request?.RefreshToken)
+            ? Cookie.Issue(HttpContext, response)
+            : IssueCookieIfAsked(response));
     }
 
     /// <summary>Revokes the presented refresh token, ending the session.</summary>

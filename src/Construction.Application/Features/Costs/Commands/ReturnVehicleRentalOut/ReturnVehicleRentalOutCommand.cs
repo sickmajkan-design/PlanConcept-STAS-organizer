@@ -1,3 +1,4 @@
+using Construction.Application.Common.Behaviours;
 using Construction.Application.Common.Exceptions;
 using Construction.Application.Common.Interfaces;
 using Construction.Application.Features.Costs.Models;
@@ -17,7 +18,7 @@ namespace Construction.Application.Features.Costs.Commands.ReturnVehicleRentalOu
 /// typo" command must never do that as a side effect of an unrelated field
 /// edit.
 /// </summary>
-public record ReturnVehicleRentalOutCommand : IRequest<VehicleRentalOutDto>
+public record ReturnVehicleRentalOutCommand : IRequest<VehicleRentalOutDto>, IRequiresFullFinance
 {
     public Guid Id { get; init; }
 

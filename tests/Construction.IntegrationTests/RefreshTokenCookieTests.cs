@@ -165,6 +165,30 @@ public class RefreshTokenCookieTests
     }
 
     [Fact]
+    public async Task A_token_that_came_from_the_cookie_is_not_handed_back_in_the_body()
+    {
+        var (email, _) = await _api.SeedSignInAccountAsync(UserRole.Worker);
+
+        using var client = _api.ClientWithoutCookieJar();
+
+        var (login, _) = await SignInAsync(client, email, wantCookie: true);
+
+        // The browser sends the cookie whether or not the script adds the header.
+        using var request = new HttpRequestMessage(HttpMethod.Post, "/api/v1/auth/refresh")
+        {
+            Content = JsonContent.Create(new { }),
+        };
+        request.Headers.Add("Cookie", SetCookieHeader(login)!.Split(';')[0]);
+
+        var response = await client.SendAsync(request);
+        var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(string.Empty, body.GetProperty("refreshToken").GetString());
+        Assert.NotNull(SetCookieHeader(response));
+    }
+
+    [Fact]
     public async Task A_browser_refreshes_with_the_cookie_and_an_empty_body()
     {
         var (email, _) = await _api.SeedSignInAccountAsync(UserRole.Worker);

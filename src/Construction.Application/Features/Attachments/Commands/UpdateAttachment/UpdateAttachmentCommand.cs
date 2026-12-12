@@ -101,6 +101,11 @@ public class UpdateAttachmentCommandHandler : IRequestHandler<UpdateAttachmentCo
             .FirstOrDefaultAsync(a => a.Id == request.Id, cancellationToken)
             ?? throw new NotFoundException(nameof(Attachment), request.Id);
 
+        if (attachment.SignedTimesheetId is not null && _currentUserService.Role != UserRole.SuperAdmin)
+        {
+            throw new ForbiddenAccessException("Signed timesheets are for the Super Admin only.");
+        }
+
         if (attachment.BookEntryId is not null)
         {
             await Features.Book.BookRules.EnsureWriteAsync(_context, _currentUserService, cancellationToken);

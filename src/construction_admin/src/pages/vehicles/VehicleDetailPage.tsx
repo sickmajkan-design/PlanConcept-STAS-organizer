@@ -12,6 +12,7 @@ import {
   PersonOffOutlined,
   QrCode2Outlined,
 } from '@mui/icons-material';
+import { NoRightDialog } from '../../components/NoRightDialog';
 import {
   Alert,
   Autocomplete,
@@ -105,7 +106,7 @@ import {
 import { useDeleteWithConfirm } from '../../hooks/useDeleteWithConfirm';
 import { useEnumLabel } from '../../i18n/enumLabels';
 import { useI18n, useT } from '../../i18n/useI18n';
-import { canAdministerAccounts, canSeeSpending } from '../../auth/authHelpers';
+import { canAdministerAccounts, canSeeSpending, canViewDirectory } from '../../auth/authHelpers';
 import { useAuth } from '../../auth/useAuth';
 import { SiblingNavButtons } from '../../components/SiblingNavButtons';
 import { useSiblingNavigation } from '../../hooks/useSiblingNavigation';
@@ -1215,9 +1216,11 @@ function AddFuelCardDialog({
 /** The rent/lease history for this vehicle, add a new rate to close off the one in force. */
 function VehicleRentalCard({ vehicleId }: { vehicleId: string }) {
   const canRead = canSeeSpending(useAuth().user);
+  const mayRecord = canViewDirectory(useAuth().user);
   const t = useT();
   const { locale } = useI18n();
   const [adding, setAdding] = useState(false);
+  const [refused, setRefused] = useState(false);
   const [editing, setEditing] = useState<VehicleRentalRate | null>(null);
 
   const query = useMemo(
@@ -1242,9 +1245,11 @@ function VehicleRentalCard({ vehicleId }: { vehicleId: string }) {
           <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
             {t('vehicleRentalRates.title')}
           </Typography>
-          <Button size="small" startIcon={<CarRentalOutlined />} onClick={() => setAdding(true)}>
-            {t('vehicleRentalRates.add')}
-          </Button>
+          {mayRecord && (
+            <Button size="small" startIcon={<CarRentalOutlined />} onClick={() => (canRead ? setAdding(true) : setRefused(true))}>
+              {t('vehicleRentalRates.add')}
+            </Button>
+          )}
         </Stack>
 
         {rows.length === 0 ? (
@@ -1296,6 +1301,7 @@ function VehicleRentalCard({ vehicleId }: { vehicleId: string }) {
             </Table>
           </TableContainer>
         )}
+        <NoRightDialog what="noRight.vehicleRates" open={refused} onClose={() => setRefused(false)} />
       </CardContent>
 
       <VehicleRentalRateDialog
@@ -1507,9 +1513,11 @@ function VehicleRentalOutCard({
   vehicleStatus: string;
 }) {
   const canRead = canSeeSpending(useAuth().user);
+  const mayRecord = canViewDirectory(useAuth().user);
   const t = useT();
   const { locale } = useI18n();
   const [adding, setAdding] = useState(false);
+  const [refused, setRefused] = useState(false);
   const [editing, setEditing] = useState<VehicleRentalOut | null>(null);
   const [returning, setReturning] = useState<VehicleRentalOut | null>(null);
 
@@ -1542,18 +1550,20 @@ function VehicleRentalOutCard({
               {t('vehicleRentalsOut.description')}
             </Typography>
           </Box>
-          <Tooltip title={canAdd ? '' : t('vehicleRentalsOut.notAvailableHint')}>
-            <span>
-              <Button
-                size="small"
-                startIcon={<CarRentalOutlined />}
-                disabled={!canAdd}
-                onClick={() => setAdding(true)}
-              >
-                {t('vehicleRentalsOut.add')}
-              </Button>
-            </span>
-          </Tooltip>
+          {mayRecord && (
+            <Tooltip title={canAdd ? '' : t('vehicleRentalsOut.notAvailableHint')}>
+              <span>
+                <Button
+                  size="small"
+                  startIcon={<CarRentalOutlined />}
+                  disabled={!canAdd}
+                  onClick={() => (canRead ? setAdding(true) : setRefused(true))}
+                >
+                  {t('vehicleRentalsOut.add')}
+                </Button>
+              </span>
+            </Tooltip>
+          )}
         </Stack>
 
         {summary && (
@@ -1636,6 +1646,7 @@ function VehicleRentalOutCard({
             </Table>
           </TableContainer>
         )}
+        <NoRightDialog what="noRight.vehicleRentals" open={refused} onClose={() => setRefused(false)} />
       </CardContent>
 
       <VehicleRentalOutDialog

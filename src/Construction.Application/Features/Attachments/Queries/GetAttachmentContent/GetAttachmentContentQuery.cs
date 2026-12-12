@@ -64,6 +64,14 @@ public class GetAttachmentContentQueryHandler
                 cancellationToken);
         }
 
+        if (allowed)
+        {
+            var visible = await _context.Attachments.AsNoTracking()
+                .Where(a => a.Id == attachment.Id)
+                .WithoutHiddenAsync(_context, _currentUserService, _dateTimeProvider, cancellationToken);
+            allowed = await visible.AnyAsync(cancellationToken);
+        }
+
         if (allowed && ownerType == AttachmentOwnerType.BookEntry)
         {
             allowed = await Book.BookRules.HasAccessAsync(_context, _currentUserService, cancellationToken);

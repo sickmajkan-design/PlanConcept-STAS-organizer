@@ -1,3 +1,4 @@
+using Construction.Application.Features.Finance;
 using Construction.Application.Common.Interfaces;
 using Construction.Application.Features.FuelCards.Import;
 using Construction.Application.Features.Materials.Import;
@@ -236,6 +237,9 @@ public class ImportAccommodationsCommandHandler
         var createdCustomers = 0;
         var createdProjects = 0;
 
+        // Rent is a price: without the finance right the list is imported, the rent column is not.
+        var writesRent = await FinanceRules.HasFullAsync(_context, _currentUserService, cancellationToken);
+
         await _context.ExecuteInTransactionAsync(
             async token =>
             {
@@ -318,7 +322,7 @@ public class ImportAccommodationsCommandHandler
                         idsByAddress[key] = accommodationId;
                         createdAccommodations++;
 
-                        if (row.MonthlyRent is { } rent)
+                        if (writesRent && row.MonthlyRent is { } rent)
                         {
                             _context.AccommodationRates.Add(new AccommodationRate
                             {

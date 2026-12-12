@@ -84,7 +84,8 @@ public class GetExpiringDocumentsQueryHandler
         GetExpiringDocumentsQuery request,
         CancellationToken cancellationToken)
     {
-        var query = _context.Attachments.AsNoTracking();
+        var query = await _context.Attachments.AsNoTracking()
+            .WithoutHiddenAsync(_context, _currentUserService, _dateTimeProvider, cancellationToken);
 
         // The documents of the book of money are listed only for those who may open the book.
         if (!await Book.BookRules.HasAccessAsync(_context, _currentUserService, cancellationToken))

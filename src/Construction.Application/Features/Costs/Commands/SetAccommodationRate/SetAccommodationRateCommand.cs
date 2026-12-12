@@ -1,3 +1,4 @@
+using Construction.Application.Common.Behaviours;
 using Construction.Application.Common.Exceptions;
 using Construction.Application.Common.Interfaces;
 using Construction.Application.Features.Costs.Models;
@@ -16,7 +17,7 @@ namespace Construction.Application.Features.Costs.Commands.SetAccommodationRate;
 /// in force is closed off the day before, rather than edited — editing it
 /// would rewrite what last month's report said housing cost.
 /// </remarks>
-public record SetAccommodationRateCommand : IRequest<AccommodationRateDto>
+public record SetAccommodationRateCommand : IRequest<AccommodationRateDto>, IRequiresFullFinance
 {
     public Guid AccommodationId { get; init; }
 

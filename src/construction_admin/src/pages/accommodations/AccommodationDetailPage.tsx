@@ -1,4 +1,5 @@
 import { PersonName } from '../../components/PersonName';
+import { NoRightDialog } from '../../components/NoRightDialog';
 import {
   GroupAddOutlined,
   AddOutlined,
@@ -49,7 +50,7 @@ import {
   type AccommodationRate,
   type AccommodationStay,
 } from '../../api/types';
-import { canAdministerAccounts, canSeeSpending } from '../../auth/authHelpers';
+import { canAdministerAccounts, canSeeSpending, canViewDirectory } from '../../auth/authHelpers';
 import { useAuth } from '../../auth/useAuth';
 import { AttachmentList } from '../../components/AttachmentList';
 import { ConfirmDialog } from '../../components/ConfirmDialog';
@@ -710,10 +711,12 @@ export const KIND_UNIT: Record<AccommodationChargeKind, 'accommodations.perMonth
 /** Rent, per-person daily charges and one-off fees; each recurring kind keeps its own history. */
 function ChargesCard({ accommodationId }: { accommodationId: string }) {
   const canRead = canSeeSpending(useAuth().user);
+  const mayRecord = canViewDirectory(useAuth().user);
   const t = useT();
   const { locale } = useI18n();
   const enumLabel = useEnumLabel();
   const [adding, setAdding] = useState(false);
+  const [refused, setRefused] = useState(false);
   const [editing, setEditing] = useState<AccommodationRate | null>(null);
 
   const query = useMemo(
@@ -742,9 +745,11 @@ function ChargesCard({ accommodationId }: { accommodationId: string }) {
           <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
             {t('accommodations.charges')}
           </Typography>
-          <Button size="small" startIcon={<AddOutlined />} onClick={() => setAdding(true)}>
-            {t('accommodations.addCharge')}
-          </Button>
+          {mayRecord && (
+            <Button size="small" startIcon={<AddOutlined />} onClick={() => (canRead ? setAdding(true) : setRefused(true))}>
+              {t('accommodations.addCharge')}
+            </Button>
+          )}
         </Stack>
 
         {rows.length === 0 ? (
@@ -808,6 +813,7 @@ function ChargesCard({ accommodationId }: { accommodationId: string }) {
             </Table>
           </TableContainer>
         )}
+        <NoRightDialog what="noRight.housingCosts" open={refused} onClose={() => setRefused(false)} />
       </CardContent>
 
       <ChargeDialog open={adding} accommodationId={accommodationId} onClose={() => setAdding(false)} />

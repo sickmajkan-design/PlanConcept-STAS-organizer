@@ -101,7 +101,7 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, AuthResponse>
 
         if (!passwordMatches)
         {
-            RegisterFailedAttempt(user, utcNow);
+            await RegisterFailedAttemptAsync(_context, user, utcNow, cancellationToken);
             await RecordFailureAsync(request, user, "WrongPassword", utcNow, cancellationToken);
 
             throw new UnauthorizedException(InvalidCredentialsMessage);
@@ -186,14 +186,14 @@ public class LoginCommandHandler : IRequestHandler<LoginCommand, AuthResponse>
     }
 
     /// <summary>Counts a failed attempt and locks the account at the limit. Public so the code step counts toward the same lockout.</summary>
-    public static void RegisterFailedAttempt(User user, DateTime utcNow)
+    public static Task RegisterFailedAttemptAsync(IApplicationDbContext context, User user, DateTime utcNow, CancellationToken cancellationToken)
     {
-        user.FailedLoginAttempts++;
+        DateTime? until = utcNow.Add(LockoutDuration);
 
-        if (user.FailedLoginAttempts >= MaxFailedAttempts)
-        {
-            user.LockoutEndsAt = utcNow.Add(LockoutDuration);
-            user.FailedLoginAttempts = 0;
-        }
+        return context.Users.Where(u => u.Id == user.Id).ExecuteUpdateAsync(
+            set => set
+                .SetProperty(u => u.LockoutEndsAt, u => u.FailedLoginAttempts + 1 >= MaxFailedAttempts ? until : u.LockoutEndsAt)
+                .SetProperty(u => u.FailedLoginAttempts, u => u.FailedLoginAttempts + 1 >= MaxFailedAttempts ? 0 : u.FailedLoginAttempts + 1),
+            cancellationToken);
     }
 }

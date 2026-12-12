@@ -1,5 +1,8 @@
 using Construction.Application.Common.Exceptions;
+using Construction.Application.Common.Interfaces;
+using Construction.Domain.Entities;
 using Construction.Domain.Enums;
+using Microsoft.EntityFrameworkCore;
 
 namespace Construction.Application.Common.Security;
 
@@ -59,6 +62,35 @@ public static class RoleAdministration
         {
             throw new ForbiddenAccessException(
                 $"A {caller} may not grant the {role} role.");
+        }
+    }
+
+    /// <summary>
+    /// Refuses to hand the caller an account that sees more than they do: whoever sets its password or e-mail
+    /// signs in as it, and reads what was never granted to them.
+    /// </summary>
+    public static async Task EnsureSeesNoMoreAsync(
+        IApplicationDbContext context, ICurrentUserService caller, User target, CancellationToken cancellationToken)
+    {
+        // Nothing granted on the target is nothing to take.
+        if (caller.Role == UserRole.SuperAdmin
+            || target is { FinanceAccess: FinanceAccess.None, BookAccess: false, CanViewCustomerTaxDetails: false })
+        {
+            return;
+        }
+
+        var own = await context.Users.AsNoTracking()
+            .Where(u => u.Id == caller.UserId)
+            .Select(u => new { u.FinanceAccess, u.BookAccess, u.CanViewCustomerTaxDetails })
+            .FirstOrDefaultAsync(cancellationToken);
+
+        if (own is null
+            || target.FinanceAccess > own.FinanceAccess
+            || (target.BookAccess && !own.BookAccess)
+            || (target.CanViewCustomerTaxDetails && !own.CanViewCustomerTaxDetails))
+        {
+            throw new ForbiddenAccessException(
+                "Only a Super Admin may change the sign-in of an account that sees more than yours.");
         }
     }
 }

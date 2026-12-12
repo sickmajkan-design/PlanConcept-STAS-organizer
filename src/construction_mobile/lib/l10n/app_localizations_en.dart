@@ -12,6 +12,27 @@ class AppLocalizationsEn extends AppLocalizations {
   String get appName => 'QPlan';
 
   @override
+  String get noRightTitle => 'Not allowed';
+
+  @override
+  String get noRightVehicleRates =>
+      'You may not see or enter vehicle rental prices.';
+
+  @override
+  String get noRightVehicleRentals =>
+      'You may not see or enter vehicle rentals and their prices.';
+
+  @override
+  String get noRightToolRates => 'You may not see or enter tool rental prices.';
+
+  @override
+  String get noRightToolRentals =>
+      'You may not see or enter tool rentals and their prices.';
+
+  @override
+  String get noRightFinance => 'The finance right is given by a Super Admin.';
+
+  @override
   String get commonCancel => 'Cancel';
 
   @override
@@ -2990,7 +3011,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get serverAddressInvalid =>
-      'Enter a full address, starting with http:// or https://';
+      'Enter a full address, starting with https:// (http:// only for a server on your local network)';
 
   @override
   String get commonSave => 'Save';

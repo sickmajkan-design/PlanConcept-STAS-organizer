@@ -1,3 +1,4 @@
+import '../../../core/widgets/no_right_dialog.dart';
 import '../../../core/theme/sheet_motion.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -55,11 +56,13 @@ class VehicleRentalRateSection extends ConsumerWidget {
               ),
               if (canRecord)
                 TextButton.icon(
-                  onPressed: () => showVehicleRentalRateFormSheet(
-                    context,
-                    ref,
-                    vehicleId: vehicleId,
-                  ),
+                  onPressed: () => isRefused(rates.error)
+                      ? showNoRightDialog(context, l10n.noRightVehicleRates)
+                      : showVehicleRentalRateFormSheet(
+                        context,
+                        ref,
+                        vehicleId: vehicleId,
+                      ),
                   icon: const Icon(Icons.add, size: 18),
                   label: Text(l10n.rentalRatesAdd),
                 ),

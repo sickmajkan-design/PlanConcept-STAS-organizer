@@ -87,9 +87,12 @@ public class ExportAttachmentsQueryHandler : IRequestHandler<ExportAttachmentsQu
             .Select(AttachmentMapping.Projection)
             .ToListAsync(cancellationToken);
 
-        var stored = await _context.Attachments
+        var shown = await _context.Attachments
             .AsNoTracking()
             .Where(a => ids.Contains(a.Id))
+            .WithoutHiddenAsync(_context, _currentUserService, _dateTimeProvider, cancellationToken);
+
+        var stored = await shown
             .Select(a => new
             {
                 a.Id,
@@ -105,6 +108,7 @@ public class ExportAttachmentsQueryHandler : IRequestHandler<ExportAttachmentsQu
             .ToDictionaryAsync(a => a.Id, cancellationToken);
 
         var rows = dtos
+            .Where(d => stored.ContainsKey(d.Id))
             .Select(d => new
             {
                 Dto = d,

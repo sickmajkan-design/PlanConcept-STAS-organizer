@@ -59,7 +59,8 @@ public class GetAttachmentCountsQueryHandler
         }
 
         var today = _dateTimeProvider.Today;
-        var query = _context.Attachments.AsNoTracking();
+        var query = await _context.Attachments.AsNoTracking()
+            .WithoutHiddenAsync(_context, _currentUserService, _dateTimeProvider, cancellationToken);
 
         // Exhaustive on purpose, like the single-record query: an owner kind the list pages do
         // not show is refused rather than answered with somebody else's numbers.

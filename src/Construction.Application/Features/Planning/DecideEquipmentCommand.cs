@@ -124,7 +124,22 @@ public class DecideEquipmentCommandHandler : IRequestHandler<DecideEquipmentComm
         if (receivers.Count > 0)
         {
             // A foreman may hand equipment only to people in their own unit.
-            await PlanningRules.EnsureCanMoveAsync(_context, access, receivers, null, cancellationToken);
+            await PlanningRules.EnsureCanMoveAsync(_context, access, receivers, null, _clock.Today, cancellationToken);
+        }
+
+        if (access.IsScoped)
+        {
+            foreach (var item in request.Items.Where(i => i.Choice != EquipmentChoice.Stay))
+            {
+                var inUnit = item.Kind == "Vehicle"
+                    ? await _context.Vehicles.InBranch(access.BranchId).AnyAsync(v => v.Id == item.Id, cancellationToken)
+                    : await _context.Tools.InBranch(access.BranchId).AnyAsync(t => t.Id == item.Id, cancellationToken);
+
+                if (!inUnit)
+                {
+                    throw new NotFoundException(item.Kind, item.Id);
+                }
+            }
         }
 
         var today = _clock.Today;

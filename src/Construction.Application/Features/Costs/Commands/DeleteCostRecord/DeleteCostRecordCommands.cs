@@ -1,3 +1,4 @@
+using Construction.Application.Common.Behaviours;
 using Construction.Application.Common.Exceptions;
 using Construction.Application.Common.Interfaces;
 using Construction.Domain.Entities;
@@ -244,7 +245,7 @@ public class DeleteToolExpenseCommandHandler
     }
 }
 
-public record DeleteVehicleRentalRateCommand(Guid Id) : IRequest;
+public record DeleteVehicleRentalRateCommand(Guid Id) : IRequest, IRequiresFullFinance;
 
 public class DeleteVehicleRentalRateCommandHandler : IRequestHandler<DeleteVehicleRentalRateCommand>
 {
@@ -302,7 +303,7 @@ public class DeleteVehicleRentalRateCommandHandler : IRequestHandler<DeleteVehic
     }
 }
 
-public record DeleteToolRentalRateCommand(Guid Id) : IRequest;
+public record DeleteToolRentalRateCommand(Guid Id) : IRequest, IRequiresFullFinance;
 
 public class DeleteToolRentalRateCommandHandler : IRequestHandler<DeleteToolRentalRateCommand>
 {
@@ -393,7 +394,7 @@ public class DeleteGeneralExpenseCommandHandler : IRequestHandler<DeleteGeneralE
     }
 }
 
-public record DeleteVehicleRentalOutCommand(Guid Id) : IRequest;
+public record DeleteVehicleRentalOutCommand(Guid Id) : IRequest, IRequiresFullFinance;
 
 public class DeleteVehicleRentalOutCommandHandler : IRequestHandler<DeleteVehicleRentalOutCommand>
 {
@@ -441,7 +442,7 @@ public class DeleteVehicleRentalOutCommandHandler : IRequestHandler<DeleteVehicl
     }
 }
 
-public record DeleteToolRentalOutCommand(Guid Id) : IRequest;
+public record DeleteToolRentalOutCommand(Guid Id) : IRequest, IRequiresFullFinance;
 
 public class DeleteToolRentalOutCommandHandler : IRequestHandler<DeleteToolRentalOutCommand>
 {
@@ -487,7 +488,7 @@ public class DeleteToolRentalOutCommandHandler : IRequestHandler<DeleteToolRenta
     }
 }
 
-public record DeleteAccommodationRateCommand(Guid Id) : IRequest;
+public record DeleteAccommodationRateCommand(Guid Id) : IRequest, IRequiresFullFinance;
 
 public class DeleteAccommodationRateCommandHandler : IRequestHandler<DeleteAccommodationRateCommand>
 {

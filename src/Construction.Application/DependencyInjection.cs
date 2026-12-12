@@ -33,6 +33,7 @@ public static class DependencyInjection
             cfg.AddOpenBehavior(typeof(FinanceAccessBehaviour<,>));
             cfg.AddOpenBehavior(typeof(SiteScopeBehaviour<,>));
             cfg.AddOpenBehavior(typeof(ValidationBehaviour<,>));
+            cfg.AddOpenBehavior(typeof(HideMoneyBehaviour<,>));
         });
 
         services.AddScoped<IAuthTokenService, AuthTokenService>();

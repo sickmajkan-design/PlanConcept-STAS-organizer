@@ -184,6 +184,12 @@ public class ErasePersonalDataCommandHandler
                 .Where(t => t.UserId == user.Id)
                 .ExecuteDeleteAsync(cancellationToken);
 
+            await _context.UserSessions.Where(x => x.UserId == user.Id).ExecuteDeleteAsync(cancellationToken);
+            await _context.MfaChallenges.Where(x => x.UserId == user.Id).ExecuteDeleteAsync(cancellationToken);
+            await _context.MfaRecoveryCodes.Where(x => x.UserId == user.Id).ExecuteDeleteAsync(cancellationToken);
+            user.MfaSecretProtected = null;
+            user.MfaEnabledAt = null;
+
             // The row survives so that everything referencing "who did this"
             // still resolves, but it identifies nobody and cannot be signed
             // into. A unique, non-routable address keeps the email index happy
@@ -219,7 +225,27 @@ public class ErasePersonalDataCommandHandler
             .IgnoreQueryFilters()
             .CountAsync(a => a.EmployeeId == employee.Id, cancellationToken);
 
+        await _context.EmployeeInvitations.Where(i => i.EmployeeId == employee.Id).ExecuteDeleteAsync(cancellationToken);
+
+        var userId = employee.User?.Id;
+
         await _context.SaveChangesAsync(cancellationToken);
+
+        // The trail keeps who did what and when; the values it quotes about this person go, the ones just
+        // written by the redaction above included.
+        var about = await _context.Absences.IgnoreQueryFilters()
+            .Where(a => a.EmployeeId == employee.Id).Select(a => a.Id).ToListAsync(cancellationToken);
+        about.Add(employee.Id);
+
+        if (userId is { } account)
+        {
+            about.Add(account);
+            await _context.AuditEntries.Where(a => a.UserId == account)
+                .ExecuteUpdateAsync(set => set.SetProperty(a => a.UserEmail, $"erased-{account:N}@invalid"), cancellationToken);
+        }
+
+        await _context.AuditEntries.Where(a => about.Contains(a.EntityId))
+            .ExecuteUpdateAsync(set => set.SetProperty(a => a.ChangesJson, "{}"), cancellationToken);
 
         return new ErasureResult(
             employee.Id,

@@ -1,5 +1,9 @@
 using Construction.Application.Common;
 using Construction.Application.Common.Interfaces;
+using Construction.Application.Features.Accommodations;
+using Construction.Application.Features.Finance;
+using Construction.Domain.Entities;
+using Construction.Domain.Enums;
 using Microsoft.EntityFrameworkCore;
 
 namespace Construction.Application.Features.Attachments;
@@ -10,6 +14,37 @@ namespace Construction.Application.Features.Attachments;
 /// </summary>
 public static class AttachmentSiteScope
 {
+    /// <summary>
+    /// Leaves out what a role alone does not open. Pay paperwork needs the finance right, whoever asks. A foreman or
+    /// project manager also sees the documents of the housing where their own people live only, and there, as on
+    /// rental prices, nothing that states amounts (leases included) without that right.
+    /// </summary>
+    public static async Task<IQueryable<Attachment>> WithoutHiddenAsync(
+        this IQueryable<Attachment> query, IApplicationDbContext context, ICurrentUserService user, IDateTimeProvider clock, CancellationToken ct)
+    {
+        var full = await FinanceRules.HasFullAsync(context, user, ct);
+
+        if (!full)
+        {
+            query = query.Where(a => a.EmployeeRateId == null && a.FinanceEntryId == null);
+        }
+
+        if (await OwnProjectsAsync(context, user, clock, ct) is not { } own)
+        {
+            return query;
+        }
+
+        var housing = context.Accommodations.Narrow(own).Select(a => a.Id);
+        query = query.Where(a => a.AccommodationId == null || housing.Contains(a.AccommodationId.Value));
+
+        return full
+            ? query
+            : query.Where(a => a.AccommodationRateId == null
+                && a.VehicleRentalRateId == null
+                && a.ToolRentalRateId == null
+                && (a.AccommodationId == null || a.Category != AttachmentCategory.Contract));
+    }
+
     /// <summary>The caller's own projects, or null when the caller's role is not site-scoped.</summary>
     public static Task<IReadOnlyList<Guid>?> OwnProjectsAsync(
         IApplicationDbContext context, ICurrentUserService user, IDateTimeProvider clock, CancellationToken ct) =>

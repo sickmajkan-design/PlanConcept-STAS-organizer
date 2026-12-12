@@ -106,7 +106,12 @@ public class VehicleFineTests : IntegrationTestBase
 
         async Task<(int Open, decimal Total, int Overdue)> CountsAsync()
         {
-            var page = await InScope(scope => scope.Send(new GetVehiclesQuery { PageSize = 100, Search = vehicle.RegistrationNumber }));
+            // Fine counts travel with the vehicle only to the office.
+            var page = await InScope(scope =>
+            {
+                scope.CurrentUser.SignInAs(Guid.NewGuid(), UserRole.Admin, null, "office@construction.test");
+                return scope.Send(new GetVehiclesQuery { PageSize = 100, Search = vehicle.RegistrationNumber });
+            });
             var v = page.Items.Single(x => x.Id == vehicle.Id);
 
             return (v.OpenFineCount, v.OpenFineTotal, v.OverdueFineCount);

@@ -104,6 +104,42 @@ abstract class AppLocalizations {
   /// **'QPlan'**
   String get appName;
 
+  /// No description provided for @noRightTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Not allowed'**
+  String get noRightTitle;
+
+  /// No description provided for @noRightVehicleRates.
+  ///
+  /// In en, this message translates to:
+  /// **'You may not see or enter vehicle rental prices.'**
+  String get noRightVehicleRates;
+
+  /// No description provided for @noRightVehicleRentals.
+  ///
+  /// In en, this message translates to:
+  /// **'You may not see or enter vehicle rentals and their prices.'**
+  String get noRightVehicleRentals;
+
+  /// No description provided for @noRightToolRates.
+  ///
+  /// In en, this message translates to:
+  /// **'You may not see or enter tool rental prices.'**
+  String get noRightToolRates;
+
+  /// No description provided for @noRightToolRentals.
+  ///
+  /// In en, this message translates to:
+  /// **'You may not see or enter tool rentals and their prices.'**
+  String get noRightToolRentals;
+
+  /// No description provided for @noRightFinance.
+  ///
+  /// In en, this message translates to:
+  /// **'The finance right is given by a Super Admin.'**
+  String get noRightFinance;
+
   /// No description provided for @commonCancel.
   ///
   /// In en, this message translates to:
@@ -5315,7 +5351,7 @@ abstract class AppLocalizations {
   /// No description provided for @serverAddressInvalid.
   ///
   /// In en, this message translates to:
-  /// **'Enter a full address, starting with http:// or https://'**
+  /// **'Enter a full address, starting with https:// (http:// only for a server on your local network)'**
   String get serverAddressInvalid;
 
   /// No description provided for @commonSave.

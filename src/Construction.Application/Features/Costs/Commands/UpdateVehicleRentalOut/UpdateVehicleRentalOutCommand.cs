@@ -1,3 +1,4 @@
+using Construction.Application.Common.Behaviours;
 using Construction.Application.Common.Exceptions;
 using Construction.Application.Common.Interfaces;
 using Construction.Application.Features.Costs.Models;
@@ -18,7 +19,7 @@ namespace Construction.Application.Features.Costs.Commands.UpdateVehicleRentalOu
 /// <see cref="VehicleRentalOut.EndDate"/> or the vehicle's status. Returning
 /// the vehicle is its own explicit action.
 /// </remarks>
-public record UpdateVehicleRentalOutCommand : IRequest<VehicleRentalOutDto>
+public record UpdateVehicleRentalOutCommand : IRequest<VehicleRentalOutDto>, IRequiresFullFinance
 {
     public Guid Id { get; init; }
 

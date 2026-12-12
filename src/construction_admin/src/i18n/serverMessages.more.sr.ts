@@ -30,6 +30,8 @@ const ACCESS: Pair[] = [
   ['You may not change the book of money.', 'Ne možete mijenjati Knjigu troškova.'],
   ['You may not use the schedule.', 'Ne možete koristiti raspored.'],
   ['You may not change the schedule.', 'Ne možete mijenjati raspored.'],
+  ['You may not post yourself to a site that is not yours.', 'Ne možete sami sebe rasporediti na gradilište na kojem niste.'],
+  ['Only a Super Admin may change the sign-in of an account that sees more than yours.', 'Pristupne podatke naloga koji vidi više od vas može promijeniti samo Super Admin.'],
   ['You may not change what a project needs.', 'Ne možete mijenjati šta je projektu potrebno.'],
   ['You may only move people of your own business unit.', 'Možete premještati samo ljude iz svoje poslovne jedinice.'],
   ['You may only post people to sites of your own business unit.', 'Možete rasporediti ljude samo na gradilišta svoje poslovne jedinice.'],

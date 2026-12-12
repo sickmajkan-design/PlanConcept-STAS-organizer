@@ -30,6 +30,15 @@ public interface ISiteScoped
     Task<IReadOnlyList<SiteTarget>> SiteTargetsAsync(IApplicationDbContext context, CancellationToken cancellationToken);
 }
 
+/// <summary>
+/// A request about one person, which a Foreman or Project Manager may send only for somebody posted to one of their
+/// sites (or for themself).
+/// </summary>
+public interface IPersonScoped
+{
+    Guid EmployeeId { get; }
+}
+
 /// <summary>Resolvers for the records commands usually name, so a command states what it touches in one line.</summary>
 public static class SiteTargets
 {
@@ -171,6 +180,15 @@ public class SiteScopeBehaviour<TRequest, TResponse> : IPipelineBehavior<TReques
                     throw new HiddenRecordException(target.Entity, target.Key);
                 }
             }
+        }
+
+        if (request is IPersonScoped person && person.EmployeeId != _currentUser.EmployeeId
+            && await SiteScope.OwnProjectIdsAsync(_context, _currentUser, _clock.Today, cancellationToken) is { } sites
+            && !await _context.EmployeeProjects.AnyAsync(
+                p => p.EmployeeId == person.EmployeeId && sites.Contains(p.ProjectId) && (p.EndDate == null || p.EndDate > _clock.Today),
+                cancellationToken))
+        {
+            throw new HiddenRecordException(nameof(Employee), person.EmployeeId);
         }
 
         return await next();

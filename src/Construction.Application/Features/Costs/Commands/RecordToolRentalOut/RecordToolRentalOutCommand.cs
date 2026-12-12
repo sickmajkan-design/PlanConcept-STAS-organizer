@@ -1,3 +1,4 @@
+using Construction.Application.Common.Behaviours;
 using Construction.Application.Common.Exceptions;
 using Construction.Application.Common.Interfaces;
 using Construction.Application.Features.Costs.Models;
@@ -10,7 +11,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Construction.Application.Features.Costs.Commands.RecordToolRentalOut;
 
 /// <summary>Records the tool going out to another company. See <c>RecordVehicleRentalOutCommand</c> for the full rationale.</summary>
-public record RecordToolRentalOutCommand : IRequest<ToolRentalOutDto>
+public record RecordToolRentalOutCommand : IRequest<ToolRentalOutDto>, IRequiresFullFinance
 {
     public Guid ToolId { get; init; }
 

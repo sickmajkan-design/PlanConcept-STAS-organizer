@@ -1,6 +1,12 @@
 {
   "@@locale": "sr",
   "appName": "QPlan",
+  "noRightTitle": "Nemate pravo",
+  "noRightVehicleRates": "Nemate pravo da vidite ni upisujete cijene najma vozila.",
+  "noRightVehicleRentals": "Nemate pravo da vidite ni upisujete iznajmljivanja vozila i njihove cijene.",
+  "noRightToolRates": "Nemate pravo da vidite ni upisujete cijene najma alata.",
+  "noRightToolRentals": "Nemate pravo da vidite ni upisujete iznajmljivanja alata i njihove cijene.",
+  "noRightFinance": "Pravo na finansije dodjeljuje Super Admin.",
   "commonCancel": "Otkaži",
   "commonDelete": "Obriši",
   "commonEdit": "Izmijeni",
@@ -1080,7 +1086,7 @@
   "serverAddressTitle": "Adresa servera",
   "serverAddressHint": "Adresa servera vaše firme. Pitajte onoga ko ga je postavio; na istom Wi-Fi-ju kao server obično izgleda kao http://192.168.1.20:5000.",
   "serverAddressLabel": "Adresa",
-  "serverAddressInvalid": "Unesite punu adresu, koja počinje sa http:// ili https://",
+  "serverAddressInvalid": "Unesite punu adresu, koja počinje sa https:// (http:// samo za server u lokalnoj mreži)",
   "commonSave": "Sačuvaj",
   "shiftWaitingToSend": "Zabilježeno na ovom telefonu. Biće poslato kad bude signala.",
   "@shiftWaitingToSend": {

@@ -70,6 +70,13 @@ public class ChangePasswordCommandHandler : IRequestHandler<ChangePasswordComman
 
         await RevokeAllActiveTokensAsync(user.Id, cancellationToken);
 
+        foreach (var reset in await _context.PasswordResetTokens
+            .Where(t => t.UserId == user.Id && t.UsedAt == null)
+            .ToListAsync(cancellationToken))
+        {
+            reset.UsedAt = _dateTimeProvider.UtcNow;
+        }
+
         await _context.SaveChangesAsync(cancellationToken);
     }
 

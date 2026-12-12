@@ -142,6 +142,12 @@ public class UpdateUserCommandHandler : IRequestHandler<UpdateUserCommand, UserD
 
         var email = request.Email.Trim().ToLowerInvariant();
 
+        // Whoever holds the e-mail can reset the password, so changing it is taking the account.
+        if (email != user.Email && user.Id != _currentUserService.UserId)
+        {
+            await RoleAdministration.EnsureSeesNoMoreAsync(_context, _currentUserService, user, cancellationToken);
+        }
+
         if (email != user.Email &&
             await _context.Users.AnyAsync(u => u.Email == email && u.Id != user.Id, cancellationToken))
         {

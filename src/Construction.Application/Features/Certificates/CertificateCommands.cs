@@ -1,3 +1,4 @@
+using Construction.Application.Common.Behaviours;
 using Construction.Application.Common.Exceptions;
 using Construction.Application.Common.Interfaces;
 using Construction.Application.Features.Planning;
@@ -21,7 +22,7 @@ public class CertificateDto
 }
 
 /// <summary>A worker's certificates, by name.</summary>
-public record GetEmployeeCertificatesQuery(Guid EmployeeId) : IRequest<List<CertificateDto>>;
+public record GetEmployeeCertificatesQuery(Guid EmployeeId) : IRequest<List<CertificateDto>>, IPersonScoped;
 
 public class GetEmployeeCertificatesQueryHandler : IRequestHandler<GetEmployeeCertificatesQuery, List<CertificateDto>>
 {
@@ -46,7 +47,7 @@ public class GetEmployeeCertificatesQueryHandler : IRequestHandler<GetEmployeeCe
 }
 
 /// <summary>Adds a certificate to a worker, or changes one they already have.</summary>
-public record SaveEmployeeCertificateCommand : IRequest<CertificateDto>
+public record SaveEmployeeCertificateCommand : IRequest<CertificateDto>, IPersonScoped
 {
     public Guid EmployeeId { get; init; }
 
@@ -124,7 +125,7 @@ public class SaveEmployeeCertificateCommandHandler : IRequestHandler<SaveEmploye
     }
 }
 
-public record DeleteEmployeeCertificateCommand(Guid EmployeeId, Guid Id) : IRequest;
+public record DeleteEmployeeCertificateCommand(Guid EmployeeId, Guid Id) : IRequest, IPersonScoped;
 
 public class DeleteEmployeeCertificateCommandHandler : IRequestHandler<DeleteEmployeeCertificateCommand>
 {

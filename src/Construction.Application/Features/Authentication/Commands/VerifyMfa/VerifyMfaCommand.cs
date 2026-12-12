@@ -101,7 +101,7 @@ public class VerifyMfaCommandHandler : IRequestHandler<VerifyMfaCommand, AuthRes
             // Spent: the person has to start over with the password, and the
             // misses count toward the account lockout so this cannot go on forever.
             challenge.UsedAt = utcNow;
-            LoginCommandHandler.RegisterFailedAttempt(user, utcNow);
+            await LoginCommandHandler.RegisterFailedAttemptAsync(_context, user, utcNow, cancellationToken);
         }
 
         _context.FailedLogins.Add(new FailedLogin

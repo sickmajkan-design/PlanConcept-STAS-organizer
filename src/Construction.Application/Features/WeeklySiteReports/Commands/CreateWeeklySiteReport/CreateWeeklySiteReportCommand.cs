@@ -1,3 +1,4 @@
+using System.Net;
 using System.Globalization;
 using Construction.Application.Common.Exceptions;
 using Construction.Application.Common.Interfaces;
@@ -239,9 +240,11 @@ public class CreateWeeklySiteReportCommandHandler
         // AttachmentRules.CanUpload uses for the roles below it.
         if (!isOfficeRole)
         {
+            var weekStart = DateOnly.FromDateTime(ISOWeek.ToDateTime(request.IsoYear, request.IsoWeek, DayOfWeek.Monday));
             var isAssigned = employeeId is not null && await _context.EmployeeProjects
                 .AnyAsync(
-                    a => a.EmployeeId == employeeId && a.ProjectId == request.ProjectId,
+                    a => a.EmployeeId == employeeId && a.ProjectId == request.ProjectId
+                        && (a.EndDate == null || a.EndDate >= weekStart),
                     cancellationToken);
 
             if (!isAssigned)
@@ -529,9 +532,9 @@ public class CreateWeeklySiteReportCommandHandler
             _outbox.Enqueue(new EmailPayload(
                 forwardTo,
                 $"KW{report.IsoWeek:D2}/{report.IsoYear} — {projectName}{part}",
-                $"<p>{fileName}</p>" +
+                $"<p>{WebUtility.HtmlEncode(fileName)}</p>" +
                 (report.Quantity is { } hours ? $"<p>{hours.ToString("0.##", CultureInfo.InvariantCulture)} h</p>" : "") +
-                (string.IsNullOrWhiteSpace(report.Note) ? "" : $"<p>{report.Note}</p>"),
+                (string.IsNullOrWhiteSpace(report.Note) ? "" : $"<p>{WebUtility.HtmlEncode(report.Note)}</p>"),
                 new EmailAttachment(fileName, contentType, buffer.ToArray())));
         }
     }

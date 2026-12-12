@@ -1,6 +1,12 @@
 {
   "@@locale": "en",
   "appName": "QPlan",
+  "noRightTitle": "Not allowed",
+  "noRightVehicleRates": "You may not see or enter vehicle rental prices.",
+  "noRightVehicleRentals": "You may not see or enter vehicle rentals and their prices.",
+  "noRightToolRates": "You may not see or enter tool rental prices.",
+  "noRightToolRentals": "You may not see or enter tool rentals and their prices.",
+  "noRightFinance": "The finance right is given by a Super Admin.",
   "commonCancel": "Cancel",
   "commonDelete": "Delete",
   "commonEdit": "Edit",
@@ -1490,7 +1496,7 @@
   "serverAddressTitle": "Server address",
   "serverAddressHint": "The address of your organisation's server. Ask whoever set it up; on the same Wi-Fi as the server it usually looks like http://192.168.1.20:5000.",
   "serverAddressLabel": "Address",
-  "serverAddressInvalid": "Enter a full address, starting with http:// or https://",
+  "serverAddressInvalid": "Enter a full address, starting with https:// (http:// only for a server on your local network)",
   "commonSave": "Save",
   "shiftWaitingToSend": "Recorded on this phone. It will be sent when there is signal.",
   "@shiftWaitingToSend": {

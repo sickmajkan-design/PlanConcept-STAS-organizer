@@ -55,7 +55,7 @@ describe('ReleaseNotesDialog', () => {
   it('tells an administrator about everything meant for administrators', async () => {
     renderScreen(<ReleaseNotesDialog />, { user: signedIn('SuperAdmin') });
 
-    await screen.findByText('Why an attempt was refused');
+    await screen.findByText('Tighter access rights');
     expect(screen.getByText('Fixes: amounts, records and the phone')).toBeDefined();
   }, SCREEN_TIMEOUT);
 

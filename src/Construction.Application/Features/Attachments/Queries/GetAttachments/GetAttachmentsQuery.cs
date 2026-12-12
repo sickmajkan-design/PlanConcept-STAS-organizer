@@ -158,6 +158,8 @@ public class GetAttachmentsQueryHandler
             query = query.Where(a => a.Category == category);
         }
 
+        query = await query.WithoutHiddenAsync(_context, _currentUserService, _clock, cancellationToken);
+
         return await query
             // Anything with a deadline first, soonest at the top, then the
             // rest newest-first. That puts a lapsed certificate where it is

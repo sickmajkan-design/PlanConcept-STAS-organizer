@@ -55,7 +55,7 @@ Broj redova nije ograničen na jedan stan: u istom fajlu mogu biti svi stanovi i
 
 ## Šta uvoz pravi
 
-- **Smještaj**, ako stan s tom adresom (ulica, broj, poštanski broj i grad) ne postoji. Kirija, telefon vlasnika, sobe i kreveti upisuju se samo uz novi stan.
+- **Smještaj**, ako stan s tom adresom (ulica, broj, poštanski broj i grad) ne postoji. Kirija, telefon vlasnika, sobe i kreveti upisuju se samo uz novi stan. Kirija se upisuje samo kad uvoz radi nalog s pravom na finansije; bez tog prava stan i radnici se uvoze, a kirija se preskače.
 - **Boravak** za svakog radnika, vezan za gradilište iz reda.
 - **Firmu** (kupca), ako firma s tim nazivom ne postoji.
 - **Gradilište** (projekat u stanju „Aktivan“), ako ne postoji, vezano za firmu.

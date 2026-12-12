@@ -9,6 +9,7 @@ import {
   PersonOffOutlined,
   QrCode2Outlined,
 } from '@mui/icons-material';
+import { NoRightDialog } from '../../components/NoRightDialog';
 import {
   Alert,
   Autocomplete,
@@ -79,7 +80,7 @@ import {
 } from '../../features/tools/useTools';
 import { useEnumLabel } from '../../i18n/enumLabels';
 import { useI18n, useT } from '../../i18n/useI18n';
-import { canAdministerAccounts, canSeeSpending } from '../../auth/authHelpers';
+import { canAdministerAccounts, canSeeSpending, canViewDirectory } from '../../auth/authHelpers';
 import { useAuth } from '../../auth/useAuth';
 import { SiblingNavButtons } from '../../components/SiblingNavButtons';
 import { useSiblingNavigation } from '../../hooks/useSiblingNavigation';
@@ -558,9 +559,11 @@ function ToolCostsCard({ toolId }: { toolId: string }) {
 /** The rent/lease history for this tool, add a new rate to close off the one in force. */
 function ToolRentalCard({ toolId }: { toolId: string }) {
   const canRead = canSeeSpending(useAuth().user);
+  const mayRecord = canViewDirectory(useAuth().user);
   const t = useT();
   const { locale } = useI18n();
   const [adding, setAdding] = useState(false);
+  const [refused, setRefused] = useState(false);
   const [editing, setEditing] = useState<ToolRentalRate | null>(null);
 
   const query = useMemo(
@@ -585,13 +588,15 @@ function ToolRentalCard({ toolId }: { toolId: string }) {
           <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
             {t('toolRentalRates.title')}
           </Typography>
-          <Button
-            size="small"
-            startIcon={<HomeRepairServiceOutlined />}
-            onClick={() => setAdding(true)}
-          >
-            {t('toolRentalRates.add')}
-          </Button>
+          {mayRecord && (
+            <Button
+              size="small"
+              startIcon={<HomeRepairServiceOutlined />}
+              onClick={() => (canRead ? setAdding(true) : setRefused(true))}
+            >
+              {t('toolRentalRates.add')}
+            </Button>
+          )}
         </Stack>
 
         {rows.length === 0 ? (
@@ -643,6 +648,7 @@ function ToolRentalCard({ toolId }: { toolId: string }) {
             </Table>
           </TableContainer>
         )}
+        <NoRightDialog what="noRight.toolRates" open={refused} onClose={() => setRefused(false)} />
       </CardContent>
 
       <ToolRentalRateDialog open={adding} toolId={toolId} onClose={() => setAdding(false)} />
@@ -844,9 +850,11 @@ function ToolRentalRateDialog({
 /** Loan-out history for this tool — the revenue direction. Record a new loan, return the open one. */
 function ToolRentalOutCard({ toolId, toolStatus }: { toolId: string; toolStatus: string }) {
   const canRead = canSeeSpending(useAuth().user);
+  const mayRecord = canViewDirectory(useAuth().user);
   const t = useT();
   const { locale } = useI18n();
   const [adding, setAdding] = useState(false);
+  const [refused, setRefused] = useState(false);
   const [editing, setEditing] = useState<ToolRentalOut | null>(null);
   const [returning, setReturning] = useState<ToolRentalOut | null>(null);
 
@@ -879,18 +887,20 @@ function ToolRentalOutCard({ toolId, toolStatus }: { toolId: string; toolStatus:
               {t('toolRentalsOut.description')}
             </Typography>
           </Box>
-          <Tooltip title={canAdd ? '' : t('toolRentalsOut.notAvailableHint')}>
-            <span>
-              <Button
-                size="small"
-                startIcon={<HomeRepairServiceOutlined />}
-                disabled={!canAdd}
-                onClick={() => setAdding(true)}
-              >
-                {t('toolRentalsOut.add')}
-              </Button>
-            </span>
-          </Tooltip>
+          {mayRecord && (
+            <Tooltip title={canAdd ? '' : t('toolRentalsOut.notAvailableHint')}>
+              <span>
+                <Button
+                  size="small"
+                  startIcon={<HomeRepairServiceOutlined />}
+                  disabled={!canAdd}
+                  onClick={() => (canRead ? setAdding(true) : setRefused(true))}
+                >
+                  {t('toolRentalsOut.add')}
+                </Button>
+              </span>
+            </Tooltip>
+          )}
         </Stack>
 
         {summary && (
@@ -967,6 +977,7 @@ function ToolRentalOutCard({ toolId, toolStatus }: { toolId: string; toolStatus:
             </Table>
           </TableContainer>
         )}
+        <NoRightDialog what="noRight.toolRentals" open={refused} onClose={() => setRefused(false)} />
       </CardContent>
 
       <ToolRentalOutDialog open={adding} toolId={toolId} onClose={() => setAdding(false)} />

@@ -1,3 +1,4 @@
+using Construction.Application.Common.Behaviours;
 using Construction.Application.Common.Exceptions;
 using Construction.Application.Common.Interfaces;
 using Construction.Application.Features.Costs.Models;
@@ -17,7 +18,7 @@ namespace Construction.Application.Features.Costs.Commands.RecordVehicleRentalOu
 /// and flips it to <see cref="VehicleStatus.RentedOut"/> — equipment already
 /// out with someone else, or assigned to the crew, cannot go out again.
 /// </remarks>
-public record RecordVehicleRentalOutCommand : IRequest<VehicleRentalOutDto>
+public record RecordVehicleRentalOutCommand : IRequest<VehicleRentalOutDto>, IRequiresFullFinance
 {
     public Guid VehicleId { get; init; }
 

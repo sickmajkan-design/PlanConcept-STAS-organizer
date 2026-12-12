@@ -1,3 +1,4 @@
+using Construction.Application.Common.Behaviours;
 using Construction.Application.Common.Exceptions;
 using Construction.Application.Common.Interfaces;
 using Construction.Application.Features.Costs.Models;
@@ -18,7 +19,7 @@ namespace Construction.Application.Features.Costs.Commands.UpdateVehicleRentalRa
 /// renewal is still recorded by adding a new rate, which closes off the one
 /// before it — that chaining behaviour stays untouched here.
 /// </remarks>
-public record UpdateVehicleRentalRateCommand : IRequest<VehicleRentalRateDto>
+public record UpdateVehicleRentalRateCommand : IRequest<VehicleRentalRateDto>, IRequiresFullFinance
 {
     public Guid Id { get; init; }
 

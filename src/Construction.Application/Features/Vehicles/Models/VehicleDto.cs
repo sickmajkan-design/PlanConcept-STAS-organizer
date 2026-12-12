@@ -1,3 +1,4 @@
+using Construction.Application.Common.Behaviours;
 using Construction.Application.Common;
 using System.Linq.Expressions;
 using Construction.Domain.Entities;
@@ -5,7 +6,7 @@ using Construction.Domain.Enums;
 
 namespace Construction.Application.Features.Vehicles.Models;
 
-public class VehicleDto
+public class VehicleDto : IHidesMoney
 {
     public Guid Id { get; init; }
 
@@ -55,14 +56,14 @@ public class VehicleDto
     public string OwnershipType { get; init; } = null!;
 
     /// <summary>Set when a rental/lease rate is currently in force (EndDate null). Null for an owned vehicle, or one with no rate on file.</summary>
-    public decimal? CurrentRentalMonthlyAmount { get; init; }
+    public decimal? CurrentRentalMonthlyAmount { get; set; }
 
-    public string? CurrentRentalProvider { get; init; }
+    public string? CurrentRentalProvider { get; set; }
 
     /// <summary>Set when this vehicle is currently loaned out to another company (EndDate null on the rental-out row). Null otherwise.</summary>
-    public string? CurrentRentalOutRenterName { get; init; }
+    public string? CurrentRentalOutRenterName { get; set; }
 
-    public decimal? CurrentRentalOutDailyRate { get; init; }
+    public decimal? CurrentRentalOutDailyRate { get; set; }
 
     public DateOnly? CurrentRentalOutStartDate { get; init; }
 
@@ -70,7 +71,7 @@ public class VehicleDto
     public DateOnly? CurrentRentalOutExpectedEndDate { get; init; }
 
     /// <summary>Renter on the most recently closed rental-out loan (EndDate not null). Null if never loaned out.</summary>
-    public string? LastRentalOutRenterName { get; init; }
+    public string? LastRentalOutRenterName { get; set; }
 
     public DateOnly? LastRentalOutEndDate { get; init; }
 
@@ -109,12 +110,33 @@ public class VehicleDto
     public DateOnly? NextTollValidUntil { get; init; }
 
     /// <summary>Fines still open (not paid, not contested).</summary>
-    public int OpenFineCount { get; init; }
+    public int OpenFineCount { get; set; }
 
-    public decimal OpenFineTotal { get; init; }
+    public decimal OpenFineTotal { get; set; }
 
     /// <summary>Open fines whose due date has passed.</summary>
-    public int OverdueFineCount { get; init; }
+    public int OverdueFineCount { get; set; }
+
+    public void HideMoney(bool seesSpending, bool seesFines)
+    {
+        if (!seesSpending)
+        {
+            CurrentRentalMonthlyAmount = null;
+            CurrentRentalProvider = null;
+            CurrentRentalOutDailyRate = null;
+            LastRentalOutRenterName = null;
+
+            // Still says that it is out, not to whom: the panel and the app read "has a renter" as "loaned".
+            CurrentRentalOutRenterName = CurrentRentalOutRenterName is null ? null : "—";
+        }
+
+        if (!seesFines)
+        {
+            OpenFineCount = 0;
+            OpenFineTotal = 0;
+            OverdueFineCount = 0;
+        }
+    }
 
     public DateTime CreatedAt { get; init; }
 

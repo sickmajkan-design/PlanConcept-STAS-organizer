@@ -77,7 +77,7 @@ public class SetEmployeeScheduleCommandHandler : IRequestHandler<SetEmployeeSche
     public async Task Handle(SetEmployeeScheduleCommand request, CancellationToken cancellationToken)
     {
         var access = await PlanningRules.ResolveAsync(_context, _currentUser, cancellationToken);
-        await PlanningRules.EnsureCanMoveAsync(_context, access, [request.EmployeeId], request.ProjectId, cancellationToken);
+        await PlanningRules.EnsureCanMoveAsync(_context, access, [request.EmployeeId], request.ProjectId, _clock.Today, cancellationToken);
 
         var employee = await _context.Employees
             .Include(e => e.User)
@@ -186,7 +186,7 @@ public class SwapEmployeeSchedulesCommandHandler : IRequestHandler<SwapEmployeeS
     public async Task Handle(SwapEmployeeSchedulesCommand request, CancellationToken cancellationToken)
     {
         var access = await PlanningRules.ResolveAsync(_context, _currentUser, cancellationToken);
-        await PlanningRules.EnsureCanMoveAsync(_context, access, [request.EmployeeAId, request.EmployeeBId], null, cancellationToken);
+        await PlanningRules.EnsureCanMoveAsync(_context, access, [request.EmployeeAId, request.EmployeeBId], null, _clock.Today, cancellationToken);
 
         var a = await _context.Employees.Include(e => e.User).FirstOrDefaultAsync(e => e.Id == request.EmployeeAId, cancellationToken)
             ?? throw new NotFoundException(nameof(Employee), request.EmployeeAId);
@@ -201,6 +201,13 @@ public class SwapEmployeeSchedulesCommandHandler : IRequestHandler<SwapEmployeeS
 
         var segmentsA = PostingRanges.Segments(beforeA, request.From, request.To);
         var segmentsB = PostingRanges.Segments(beforeB, request.From, request.To);
+
+        // Swapping yourself is taking the other person's sites.
+        if (access.SiteBoundSelf is { } self && (self == a.Id || self == b.Id))
+        {
+            var taken = (self == a.Id ? segmentsB : segmentsA).Select(s => s.ProjectId).Distinct().ToList();
+            await PlanningRules.EnsureAlreadyOwnSitesAsync(_context, self, taken, today, cancellationToken);
+        }
 
         var afterA = Fill(PostingRanges.Clear(beforeA, request.From, request.To), segmentsB);
         var afterB = Fill(PostingRanges.Clear(beforeB, request.From, request.To), segmentsA);

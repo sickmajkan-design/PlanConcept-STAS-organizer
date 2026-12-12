@@ -1,3 +1,4 @@
+using Construction.Application.Common.Behaviours;
 using Construction.Application.Common.Exceptions;
 using Construction.Application.Common.Interfaces;
 using Construction.Application.Features.Costs.Models;
@@ -10,7 +11,7 @@ using Microsoft.EntityFrameworkCore;
 namespace Construction.Application.Features.Costs.Commands.ReturnToolRentalOut;
 
 /// <summary>Closes an open loan-out — the tool came back. See <c>ReturnVehicleRentalOutCommand</c> for the full rationale.</summary>
-public record ReturnToolRentalOutCommand : IRequest<ToolRentalOutDto>
+public record ReturnToolRentalOutCommand : IRequest<ToolRentalOutDto>, IRequiresFullFinance
 {
     public Guid Id { get; init; }
 

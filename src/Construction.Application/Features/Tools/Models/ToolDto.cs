@@ -1,9 +1,10 @@
+using Construction.Application.Common.Behaviours;
 using System.Linq.Expressions;
 using Construction.Domain.Entities;
 
 namespace Construction.Application.Features.Tools.Models;
 
-public class ToolDto
+public class ToolDto : IHidesMoney
 {
     public Guid Id { get; init; }
 
@@ -31,19 +32,19 @@ public class ToolDto
     public string OwnershipType { get; init; } = null!;
 
     /// <summary>Set when a rental/lease rate is currently in force (EndDate null). Null for an owned tool, or one with no rate on file.</summary>
-    public decimal? CurrentRentalMonthlyAmount { get; init; }
+    public decimal? CurrentRentalMonthlyAmount { get; set; }
 
-    public string? CurrentRentalProvider { get; init; }
+    public string? CurrentRentalProvider { get; set; }
 
     /// <summary>Set when this tool is currently loaned out to another company (EndDate null on the rental-out row). Null otherwise.</summary>
-    public string? CurrentRentalOutRenterName { get; init; }
+    public string? CurrentRentalOutRenterName { get; set; }
 
-    public decimal? CurrentRentalOutDailyRate { get; init; }
+    public decimal? CurrentRentalOutDailyRate { get; set; }
 
     public DateOnly? CurrentRentalOutStartDate { get; init; }
 
     /// <summary>Renter on the most recently closed rental-out loan (EndDate not null). Null if never loaned out.</summary>
-    public string? LastRentalOutRenterName { get; init; }
+    public string? LastRentalOutRenterName { get; set; }
 
     public DateOnly? LastRentalOutEndDate { get; init; }
 
@@ -63,6 +64,20 @@ public class ToolDto
     public Guid? AssignedProjectId { get; init; }
 
     public string? AssignedProjectName { get; init; }
+
+    public void HideMoney(bool seesSpending, bool seesFines)
+    {
+        if (!seesSpending)
+        {
+            CurrentRentalMonthlyAmount = null;
+            CurrentRentalProvider = null;
+            CurrentRentalOutDailyRate = null;
+            LastRentalOutRenterName = null;
+
+            // Still says that it is out, not to whom: the panel and the app read "has a renter" as "loaned".
+            CurrentRentalOutRenterName = CurrentRentalOutRenterName is null ? null : "—";
+        }
+    }
 
     public DateTime CreatedAt { get; init; }
 

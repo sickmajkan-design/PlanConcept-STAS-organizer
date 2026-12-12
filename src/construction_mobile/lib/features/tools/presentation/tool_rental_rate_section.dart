@@ -1,3 +1,4 @@
+import '../../../core/widgets/no_right_dialog.dart';
 import '../../../core/theme/sheet_motion.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -54,11 +55,13 @@ class ToolRentalRateSection extends ConsumerWidget {
               ),
               if (canRecord)
                 TextButton.icon(
-                  onPressed: () => showToolRentalRateFormSheet(
-                    context,
-                    ref,
-                    toolId: toolId,
-                  ),
+                  onPressed: () => isRefused(rates.error)
+                      ? showNoRightDialog(context, l10n.noRightToolRates)
+                      : showToolRentalRateFormSheet(
+                        context,
+                        ref,
+                        toolId: toolId,
+                      ),
                   icon: const Icon(Icons.add, size: 18),
                   label: Text(l10n.rentalRatesAdd),
                 ),

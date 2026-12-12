@@ -35,7 +35,7 @@ public class AuditEntryDto
     /// so the API emits a real object and the client is not left parsing JSON
     /// out of a JSON string.
     /// </remarks>
-    public IReadOnlyDictionary<string, AuditChangeDto> Changes { get; init; } =
+    public IReadOnlyDictionary<string, AuditChangeDto> Changes { get; set; } =
         new Dictionary<string, AuditChangeDto>();
 }
 
