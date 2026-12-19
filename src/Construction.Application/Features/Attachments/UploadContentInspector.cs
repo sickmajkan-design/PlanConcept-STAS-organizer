@@ -245,7 +245,7 @@ public static partial class UploadContentInspector
 
         if (kind.SequenceEqual("VP8L"u8) && h[20] == 0x2F)
         {
-            var bits = h[21] | (h[22] << 8) | (h[23] << 16) | ((uint)h[24] << 24);
+            var bits = (uint)(h[21] | (h[22] << 8) | (h[23] << 16)) | ((uint)h[24] << 24);
             return (1 + (int)(bits & 0x3FFF), 1 + (int)((bits >> 14) & 0x3FFF));
         }
 

@@ -16,7 +16,7 @@ public class AnthropicSettings
     /// <summary>Never in a committed file — supplied as <c>Anthropic__ApiKey</c>.</summary>
     public string? ApiKey { get; set; }
 
-    public string Model { get; set; } = "claude-opus-5";
+    public string Model { get; set; } = "claude-opus-5-5";
 
     /// <summary>
     /// Ceiling on one answer. The office asks for a number or a short list, so

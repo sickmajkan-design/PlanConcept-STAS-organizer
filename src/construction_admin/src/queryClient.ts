@@ -27,6 +27,32 @@ function retryDelay(failureCount: number, error: unknown): number {
   return Math.min(1000 * 2 ** failureCount, 30_000);
 }
 
+/** After one refresh, further changes within this time are folded into a single closing refresh. */
+const REFRESH_QUIET_MS = 1_000;
+
+let quietTimer: ReturnType<typeof setTimeout> | null = null;
+let changedWhileQuiet = false;
+
+/**
+ * Refreshes what is on screen after a change. The first change refreshes at once, as before; a burst (a bulk approval,
+ * a row of clicks) would otherwise reload the whole page, home board included, once per change, so the rest of the
+ * burst waits and is answered by one refresh at the end.
+ */
+export function refreshAfterChange(): void {
+  if (quietTimer !== null) {
+    changedWhileQuiet = true;
+    return;
+  }
+  void queryClient.invalidateQueries();
+  quietTimer = setTimeout(() => {
+    quietTimer = null;
+    if (changedWhileQuiet) {
+      changedWhileQuiet = false;
+      refreshAfterChange();
+    }
+  }, REFRESH_QUIET_MS);
+}
+
 export const queryClient: QueryClient = new QueryClient({
   // Any successful change — an approval, a deletion, a notification read —
   // can alter what the sidebar badges, the notification bell and the open
@@ -34,9 +60,7 @@ export const queryClient: QueryClient = new QueryClient({
   // screen, so the platform follows an action live without each mutation
   // having to list every place its effect shows up.
   mutationCache: new MutationCache({
-    onSuccess: () => {
-      void queryClient.invalidateQueries();
-    },
+    onSuccess: refreshAfterChange,
   }),
   defaultOptions: {
     queries: {

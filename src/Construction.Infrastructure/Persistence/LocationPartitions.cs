@@ -123,7 +123,7 @@ public class LocationPartitions : ILocationPartitions
             }
 
             await _context.Database.ExecuteSqlRawAsync(
-                $"DROP TABLE IF EXISTS \"{name}\"", cancellationToken);
+                $"DROP TABLE IF EXISTS \"{name.Replace("\"", "\"\"")}\"", cancellationToken);
 
             dropped.Add(name);
 
