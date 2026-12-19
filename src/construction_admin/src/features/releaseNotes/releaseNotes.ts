@@ -11,7 +11,7 @@ import type { MessageKey } from '../../i18n/en';
  * what changed recently, not a changelog: when a release is added, drop the
  * sections older than the fifth (and their `releaseNotes.*` keys in i18n).
  */
-export const RELEASE_ID = '2026-12-19.116';
+export const RELEASE_ID = '2026-12-19.117';
 
 /** The day of the release, `YYYY-MM-DD`, read from {@link RELEASE_ID}. */
 export const RELEASE_DATE = RELEASE_ID.slice(0, 10);
@@ -25,6 +25,12 @@ export interface ReleaseSection {
 }
 
 export const releaseSections: ReleaseSection[] = [
+  {
+    id: 'lists1219',
+    titleKey: 'releaseNotes.lists1219.title',
+    itemKeys: ['releaseNotes.lists1219.pickers', 'releaseNotes.lists1219.reminder', 'releaseNotes.lists1219.release', 'releaseNotes.lists1219.app'],
+    audience: (user) => user.role !== 'Worker',
+  },
   {
     id: 'hours1219',
     titleKey: 'releaseNotes.hours1219.title',
@@ -47,12 +53,6 @@ export const releaseSections: ReleaseSection[] = [
     id: 'diary1212',
     titleKey: 'releaseNotes.diary1212.title',
     itemKeys: ['releaseNotes.diary1212.entry', 'releaseNotes.diary1212.filled', 'releaseNotes.diary1212.lock', 'releaseNotes.diary1212.phone'],
-    audience: (user) => canManageAssignments(user) || user.role === 'Foreman' || user.role === 'ProjectManager',
-  },
-  {
-    id: 'app1143',
-    titleKey: 'releaseNotes.app1143.title',
-    itemKeys: ['releaseNotes.app1143.sheets', 'releaseNotes.app1143.rent'],
     audience: (user) => canManageAssignments(user) || user.role === 'Foreman' || user.role === 'ProjectManager',
   },
 ];

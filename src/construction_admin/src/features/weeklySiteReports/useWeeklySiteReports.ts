@@ -10,9 +10,9 @@ import { createResourceKeys, useResourceList, useResourceMutation } from '../res
 
 export const weeklySiteReportKeys = createResourceKeys<WeeklySiteReportListQuery>('weeklySiteReports');
 
-export function useWeeklySiteReportsQuery(query: WeeklySiteReportListQuery) {
+export function useWeeklySiteReportsQuery(query: WeeklySiteReportListQuery, enabled = true) {
   const scoped = useBranchScoped(query);
-  return useResourceList(weeklySiteReportKeys, weeklySiteReportsApi.list, scoped);
+  return useResourceList(weeklySiteReportKeys, weeklySiteReportsApi.list, scoped, { enabled });
 }
 
 export function useReportableProjectsQuery() {

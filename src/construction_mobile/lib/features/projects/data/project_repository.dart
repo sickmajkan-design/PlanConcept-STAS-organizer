@@ -39,13 +39,13 @@ class ProjectRepository extends ApiRepository {
   /// Project's own Parent-Project field (client-filtered to `kind == 'Main'`
   /// by the caller, since a sub-project cannot itself be a parent).
   Future<List<Project>> fetchAll() async {
-    final page = await getPaged(
-      '/api/v1/projects',
-      Project.fromJson,
-      query: pagedQuery(pageNumber: 1, pageSize: 200),
+    return loadAllPages(
+      (pageNumber) => getPaged(
+        '/api/v1/projects',
+        Project.fromJson,
+        query: pagedQuery(pageNumber: pageNumber, pageSize: maxServerPageSize),
+      ),
     );
-
-    return page.items;
   }
 
   Future<ProjectDetail> create({

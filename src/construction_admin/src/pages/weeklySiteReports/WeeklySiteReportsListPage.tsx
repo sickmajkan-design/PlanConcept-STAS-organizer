@@ -155,7 +155,7 @@ export function WeeklySiteReportsListPage() {
     ...list.query,
     status: view === 'all' || view === 'overdue' ? '' : view,
     search: undefined,
-  });
+  }, canReview); // the inbox is for the office; asking as a foreman only collects a refusal
 
   const columns: GridColDef<WeeklySiteReport>[] = useMemo(
     () => [

@@ -1,3 +1,4 @@
+import { listAllPages } from '../../api/allPages';
 import { useQuery } from '@tanstack/react-query';
 
 import {
@@ -33,7 +34,7 @@ export function useNotificationGroupQuery(id: string | undefined) {
 export function useAllNotificationGroupsQuery() {
   return useQuery({
     queryKey: notificationGroupKeys.list(PICKER_QUERY),
-    queryFn: () => notificationGroupsApi.list(PICKER_QUERY),
+    queryFn: () => listAllPages((pageNumber) => notificationGroupsApi.list({ ...PICKER_QUERY, pageNumber })),
     staleTime: 60_000,
   });
 }

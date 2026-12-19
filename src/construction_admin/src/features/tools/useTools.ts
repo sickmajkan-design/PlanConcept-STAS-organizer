@@ -1,3 +1,4 @@
+import { listAllPages } from '../../api/allPages';
 import { useBranchFilter } from '../branches/BranchContext';
 import { useQuery } from '@tanstack/react-query';
 
@@ -49,7 +50,7 @@ export function useToolQuery(id: string | undefined) {
 export function useAllToolsQuery() {
   return useQuery({
     queryKey: toolKeys.list(PICKER_QUERY),
-    queryFn: () => toolsApi.list(PICKER_QUERY),
+    queryFn: () => listAllPages((pageNumber) => toolsApi.list({ ...PICKER_QUERY, pageNumber })),
     staleTime: 60_000,
   });
 }

@@ -511,16 +511,19 @@ public class DeleteBranchCommandHandler : IRequestHandler<DeleteBranchCommand>
             throw new ConflictException("This business unit has projects and can only be switched off, not deleted.");
         }
 
-        foreach (var key in new[] { branch.LogoStorageKey, branch.LogoDarkStorageKey, branch.LogoRasterStorageKey })
+        var logoKeys = new[] { branch.LogoStorageKey, branch.LogoDarkStorageKey, branch.LogoRasterStorageKey };
+
+        _context.Branches.Remove(branch);
+        await _context.SaveChangesAsync(cancellationToken);
+
+        // The files go only once the unit is really gone: a refused delete used to leave a unit with no logo.
+        foreach (var key in logoKeys)
         {
             if (key is not null)
             {
                 await _storage.DeleteAsync(key, cancellationToken);
             }
         }
-
-        _context.Branches.Remove(branch);
-        await _context.SaveChangesAsync(cancellationToken);
     }
 }
 

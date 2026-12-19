@@ -535,4 +535,20 @@ public class NotificationTests : IntegrationTestBase
 
         Assert.False(await InScope(scope => scope.Db.Users.Where(u => u.Id == user.Id).Select(u => u.IsActive).SingleAsync()));
     }
+
+    [Fact]
+    public async Task A_title_longer_than_the_column_is_shortened_instead_of_losing_the_notification()
+    {
+        var user = await InScope(scope => TestData.SeedUserAsync(scope));
+        var longTitle = new string('x', 256);
+
+        var told = await InScope(scope => scope.Get<INotificationService>().NotifyUsersAsync(
+            [user.Id], NotificationType.GeneralAnnouncement, "Podsjetnik: " + longTitle, "Body", isReminder: true));
+
+        Assert.Equal(1, told);
+
+        var stored = await InScope(scope => scope.Db.Notifications.Where(n => n.UserId == user.Id).Select(n => n.Title).SingleAsync());
+        Assert.Equal(256, stored.Length);
+        Assert.StartsWith("Podsjetnik: xxx", stored);
+    }
 }

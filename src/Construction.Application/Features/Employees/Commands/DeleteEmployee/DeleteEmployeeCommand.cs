@@ -1,6 +1,8 @@
 using Construction.Application.Common.Exceptions;
 using Construction.Application.Common.Interfaces;
+using Construction.Application.Features.Tools.Commands;
 using Construction.Domain.Entities;
+using Construction.Domain.Enums;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 
@@ -34,6 +36,30 @@ public class DeleteEmployeeCommandHandler : IRequestHandler<DeleteEmployeeComman
             ?? throw new NotFoundException(nameof(Employee), request.Id);
 
         _context.Employees.Remove(employee);
+
+        // What the person was holding goes back to the pool. Left alone, the tool or vehicle would stay "assigned" to
+        // somebody who no longer exists, and nobody could be given it.
+        var tools = await _context.Tools.Where(t => t.AssignedEmployeeId == employee.Id).ToListAsync(cancellationToken);
+
+        foreach (var tool in tools)
+        {
+            tool.AssignedEmployeeId = null;
+            tool.AssignedEmployee = null;
+            ToolRules.RecomputeStatus(tool);
+        }
+
+        var vehicles = await _context.Vehicles.Where(v => v.AssignedEmployeeId == employee.Id).ToListAsync(cancellationToken);
+
+        foreach (var vehicle in vehicles)
+        {
+            vehicle.AssignedEmployeeId = null;
+            vehicle.AssignedEmployee = null;
+
+            if (vehicle.Status == VehicleStatus.Assigned)
+            {
+                vehicle.Status = VehicleStatus.Available;
+            }
+        }
 
         if (employee.User is { } user)
         {

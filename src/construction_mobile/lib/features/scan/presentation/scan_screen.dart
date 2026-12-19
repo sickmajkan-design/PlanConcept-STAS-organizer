@@ -1,3 +1,4 @@
+import '../../../core/models/paged_list.dart';
 import '../../../core/theme/sheet_motion.dart';
 import 'dart:async';
 
@@ -570,21 +571,29 @@ class _ScanResultCard extends ConsumerWidget {
 final _employeeOptionsProvider = FutureProvider<List<Employee>>((ref) async {
   ref.watch(currentUserProvider.select((user) => user?.id));
 
-  final page = await ref
-      .read(employeeRepositoryProvider)
-      .fetchEmployees(pageSize: 200, sortBy: 'lastName');
+  final repository = ref.read(employeeRepositoryProvider);
 
-  return page.items;
+  return loadAllPages(
+    (pageNumber) => repository.fetchEmployees(
+      pageNumber: pageNumber,
+      pageSize: maxServerPageSize,
+      sortBy: 'lastName',
+    ),
+  );
 });
 
 final _projectOptionsProvider = FutureProvider<List<Project>>((ref) async {
   ref.watch(currentUserProvider.select((user) => user?.id));
 
-  final page = await ref
-      .read(projectRepositoryProvider)
-      .fetchProjects(pageSize: 200, sortBy: 'name');
+  final repository = ref.read(projectRepositoryProvider);
 
-  return page.items;
+  return loadAllPages(
+    (pageNumber) => repository.fetchProjects(
+      pageNumber: pageNumber,
+      pageSize: maxServerPageSize,
+      sortBy: 'name',
+    ),
+  );
 });
 
 class _EmployeePickerSheet extends ConsumerStatefulWidget {

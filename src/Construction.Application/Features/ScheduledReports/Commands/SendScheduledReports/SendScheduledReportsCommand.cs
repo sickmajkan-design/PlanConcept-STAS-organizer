@@ -63,13 +63,14 @@ public class SendScheduledReportsCommandHandler : IRequestHandler<SendScheduledR
                 var creator = await _context.Users
                     .AsNoTracking()
                     .Where(u => u.Id == subscription.CreatedByUserId)
-                    .Select(u => new { u.Email, u.Role, u.EmployeeId })
+                    .Select(u => new { u.Email, u.Role, u.EmployeeId, u.IsActive })
                     .FirstOrDefaultAsync(cancellationToken);
 
-                if (creator is null)
+                // A switched-off account must not keep receiving data through a report it set up earlier.
+                if (creator is null || !creator.IsActive)
                 {
                     _logger.LogWarning(
-                        "Scheduled report {Id} has no creator account left; skipping.",
+                        "Scheduled report {Id} has no active creator account; skipping.",
                         subscription.Id);
                     continue;
                 }

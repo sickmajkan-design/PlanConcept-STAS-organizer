@@ -1,3 +1,4 @@
+import { listAllPages } from '../../api/allPages';
 import { useBranchFilter, useBranchScoped } from '../branches/BranchContext';
 import { useQuery } from '@tanstack/react-query';
 
@@ -53,7 +54,7 @@ export function useEmployeeQuery(id: string | undefined) {
 export function useAllEmployeesQuery() {
   return useQuery({
     queryKey: employeeKeys.list(PICKER_QUERY),
-    queryFn: () => employeesApi.list(PICKER_QUERY),
+    queryFn: () => listAllPages((pageNumber) => employeesApi.list({ ...PICKER_QUERY, pageNumber })),
     staleTime: 60_000,
   });
 }

@@ -50,6 +50,11 @@ public class NotificationService : INotificationService
             return 0;
         }
 
+        // The columns are 256 and 4000 long. A reminder puts a prefix in front of a title that may already be at its
+        // limit, and a row that does not fit is refused by the database, so nobody would be reminded at all.
+        title = Shorten(title, 256);
+        body = Shorten(body, 4000);
+
         var added = new List<object>();
 
         try
@@ -116,4 +121,7 @@ public class NotificationService : INotificationService
             return 0;
         }
     }
+
+    private static string Shorten(string text, int max) =>
+        text.Length <= max ? text : text[..(max - 1)] + "…";
 }

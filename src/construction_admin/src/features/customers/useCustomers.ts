@@ -1,3 +1,4 @@
+import { listAllPages } from '../../api/allPages';
 import { useQuery } from '@tanstack/react-query';
 
 import { customersApi, type CustomerListQuery } from '../../api/customers';
@@ -34,7 +35,7 @@ export function useCustomerQuery(id: string | undefined) {
 export function useAllCustomersQuery() {
   return useQuery({
     queryKey: customerKeys.list(PICKER_QUERY),
-    queryFn: () => customersApi.list(PICKER_QUERY),
+    queryFn: () => listAllPages((pageNumber) => customersApi.list({ ...PICKER_QUERY, pageNumber })),
     staleTime: 60_000,
   });
 }

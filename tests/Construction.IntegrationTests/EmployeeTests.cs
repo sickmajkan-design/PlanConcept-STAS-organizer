@@ -8,6 +8,7 @@ using Construction.Application.Features.Employees.Queries.GetEmployeeById;
 using Construction.Application.Features.Employees.Queries.GetEmployees;
 using Construction.Application.Features.Employees.Queries.GetOrganizationHierarchy;
 using Construction.Domain.Enums;
+using Microsoft.EntityFrameworkCore;
 
 namespace Construction.IntegrationTests;
 
@@ -580,5 +581,33 @@ public class EmployeeTests : IntegrationTestBase
     {
         await Assert.ThrowsAsync<NotFoundException>(() => InScope(scope => scope.Send(
             new SetEmployeeRankCommand { Id = Guid.NewGuid(), Rank = OrganizationRank.Worker })));
+    }
+
+    [Fact]
+    public async Task Deleting_an_employee_gives_back_the_tool_and_vehicle_they_held()
+    {
+        var employee = await InScope(scope => TestData.SeedEmployeeAsync(scope));
+        var tool = await InScope(scope => TestData.SeedToolAsync(scope));
+        var vehicle = await InScope(scope => TestData.SeedVehicleAsync(scope));
+
+        await InScope(async scope =>
+        {
+            await scope.Db.Tools.Where(t => t.Id == tool.Id)
+                .ExecuteUpdateAsync(t => t.SetProperty(x => x.AssignedEmployeeId, employee.Id).SetProperty(x => x.Status, ToolStatus.Assigned));
+            await scope.Db.Vehicles.Where(v => v.Id == vehicle.Id)
+                .ExecuteUpdateAsync(v => v.SetProperty(x => x.AssignedEmployeeId, employee.Id).SetProperty(x => x.Status, VehicleStatus.Assigned));
+            return 0;
+        });
+
+        await InScope(scope => scope.Send(new DeleteEmployeeCommand(employee.Id)));
+
+        var (toolAfter, vehicleAfter) = await InScope(async scope => (
+            await scope.Db.Tools.AsNoTracking().SingleAsync(t => t.Id == tool.Id),
+            await scope.Db.Vehicles.AsNoTracking().SingleAsync(v => v.Id == vehicle.Id)));
+
+        Assert.Null(toolAfter.AssignedEmployeeId);
+        Assert.NotEqual(ToolStatus.Assigned, toolAfter.Status);
+        Assert.Null(vehicleAfter.AssignedEmployeeId);
+        Assert.Equal(VehicleStatus.Available, vehicleAfter.Status);
     }
 }

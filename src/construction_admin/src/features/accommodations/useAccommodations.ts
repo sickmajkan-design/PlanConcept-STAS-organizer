@@ -1,3 +1,4 @@
+import { listAllPages } from '../../api/allPages';
 import { useBranchScoped } from '../branches/BranchContext';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
@@ -54,7 +55,7 @@ export function useAccommodationQuery(id: string | undefined) {
 export function useAllAccommodationsQuery() {
   return useQuery({
     queryKey: accommodationKeys.list(PICKER_QUERY),
-    queryFn: () => accommodationsApi.list(PICKER_QUERY),
+    queryFn: () => listAllPages((pageNumber) => accommodationsApi.list({ ...PICKER_QUERY, pageNumber })),
     staleTime: 60_000,
   });
 }

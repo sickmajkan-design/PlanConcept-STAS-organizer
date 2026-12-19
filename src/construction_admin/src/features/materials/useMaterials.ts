@@ -1,3 +1,4 @@
+import { listAllPages } from '../../api/allPages';
 import { useBranchScoped } from '../branches/BranchContext';
 import { useQuery } from '@tanstack/react-query';
 
@@ -62,7 +63,7 @@ export function useMaterialQuery(id: string | undefined) {
 export function useAllMaterialsQuery() {
   return useQuery({
     queryKey: materialKeys.list(PICKER_QUERY),
-    queryFn: () => materialsApi.list(PICKER_QUERY),
+    queryFn: () => listAllPages((pageNumber) => materialsApi.list({ ...PICKER_QUERY, pageNumber })),
     staleTime: 60_000,
   });
 }

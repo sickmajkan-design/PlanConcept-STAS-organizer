@@ -1,3 +1,4 @@
+import { listAllPages } from '../../api/allPages';
 import { useBranchFilter } from '../branches/BranchContext';
 import { useQuery } from '@tanstack/react-query';
 
@@ -43,7 +44,7 @@ export function useVehicleQuery(id: string | undefined) {
 export function useAllVehiclesQuery() {
   return useQuery({
     queryKey: vehicleKeys.list(PICKER_QUERY),
-    queryFn: () => vehiclesApi.list(PICKER_QUERY),
+    queryFn: () => listAllPages((pageNumber) => vehiclesApi.list({ ...PICKER_QUERY, pageNumber })),
     staleTime: 60_000,
   });
 }

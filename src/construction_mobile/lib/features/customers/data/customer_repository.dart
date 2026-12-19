@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/models/paged_list.dart';
 import '../../../core/network/api_repository.dart';
 import '../../../core/network/network_providers.dart';
 import 'models/customer.dart';
@@ -11,13 +12,13 @@ class CustomerRepository extends ApiRepository {
   /// company-wide that a single generously-sized page beats building search
   /// into a dropdown nobody will scroll far in.
   Future<List<Customer>> fetchAll() async {
-    final page = await getPaged(
-      '/api/v1/customers',
-      Customer.fromJson,
-      query: pagedQuery(pageNumber: 1, pageSize: 200),
+    return loadAllPages(
+      (pageNumber) => getPaged(
+        '/api/v1/customers',
+        Customer.fromJson,
+        query: pagedQuery(pageNumber: pageNumber, pageSize: maxServerPageSize),
+      ),
     );
-
-    return page.items;
   }
 }
 

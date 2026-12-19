@@ -1,3 +1,4 @@
+import { listAllPages } from '../../api/allPages';
 import { useBranchFilter } from '../branches/BranchContext';
 import { useQuery } from '@tanstack/react-query';
 
@@ -48,7 +49,7 @@ export function useProjectQuery(id: string | undefined) {
 export function useAllProjectsQuery() {
   return useQuery({
     queryKey: projectKeys.list(PICKER_QUERY),
-    queryFn: () => projectsApi.list(PICKER_QUERY),
+    queryFn: () => listAllPages((pageNumber) => projectsApi.list({ ...PICKER_QUERY, pageNumber })),
     staleTime: 60_000,
   });
 }
@@ -59,7 +60,7 @@ const MAIN_PROJECTS_PICKER_QUERY: ProjectListQuery = { ...PICKER_QUERY, kind: 'M
 export function useAllMainProjectsQuery() {
   return useQuery({
     queryKey: projectKeys.list(MAIN_PROJECTS_PICKER_QUERY),
-    queryFn: () => projectsApi.list(MAIN_PROJECTS_PICKER_QUERY),
+    queryFn: () => listAllPages((pageNumber) => projectsApi.list({ ...MAIN_PROJECTS_PICKER_QUERY, pageNumber })),
     staleTime: 60_000,
   });
 }
