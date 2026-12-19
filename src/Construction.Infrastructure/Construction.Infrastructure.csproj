@@ -24,8 +24,9 @@
       one version instead of leaving a downgrade conflict for consumers.
     -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="9.0.23" />
-    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="9.0.23" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Abstractions" Version="10.0.16" />
     <PackageReference Include="Microsoft.Extensions.Http" Version="9.0.23" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.16" />
     <PackageReference Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="9.0.23" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="9.0.4" />
     <!-- Pulled in by MimeKit at 8.0.1, which carries two published advisories (one High).
