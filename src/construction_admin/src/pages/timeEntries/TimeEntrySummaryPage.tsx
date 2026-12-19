@@ -442,7 +442,15 @@ function EmployeeShiftDetail({
     );
   }
 
+  const capped = data !== undefined && data.totalCount > data.items.length;
+
   return (
+    <>
+    {capped && (
+      <Typography variant="body2" color="text.secondary" sx={{ py: 1, px: 1 }}>
+        {t('timeEntries.summaryCapped', { shown: data.items.length, total: data.totalCount })}
+      </Typography>
+    )}
     <Table size="small" sx={{ bgcolor: 'action.hover' }}>
       <TableHead>
         <TableRow>
@@ -475,6 +483,7 @@ function EmployeeShiftDetail({
         ))}
       </TableBody>
     </Table>
+    </>
   );
 }
 

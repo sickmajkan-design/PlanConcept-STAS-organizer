@@ -191,9 +191,16 @@ public class GetAssignmentScheduleQueryHandler
 
         // Today on the company's clock, from its own midnight to the next: a day is 23 or 25 hours long when the clocks change.
         var (dayStart, dayEnd) = CompanyTime.Window(today, today);
+        // A rejected shift is not presence. A shift still open that began before today's midnight (a night shift past
+        // 00:00) is: the person is on site now, whichever day the hours will be counted on. Anything open longer than
+        // the automatic closing limit is a forgotten clock-out, not somebody at work.
+        var openSince = now.AddHours(-16);
         var entries = await _context.TimeEntries
             .AsNoTracking()
-            .Where(t => ids.Contains(t.EmployeeId) && t.StartedAt >= dayStart && t.StartedAt < dayEnd)
+            .Where(t => ids.Contains(t.EmployeeId)
+                && t.Status != TimeEntryStatus.Rejected
+                && ((t.StartedAt >= dayStart && t.StartedAt < dayEnd)
+                    || (t.EndedAt == null && t.StartedAt < dayStart && t.StartedAt >= openSince)))
             .Select(t => new { t.EmployeeId, t.ProjectId, t.StartedAt })
             .ToListAsync(cancellationToken);
 
@@ -245,6 +252,7 @@ public class GetAssignmentScheduleQueryHandler
             {
                 var shift = projectId is { } pid && shiftByProject.TryGetValue(pid, out var s) ? s : null;
                 status = shift is { } start
+                    && entry.StartedAt >= dayStart
                     && CompanyTime.LocalTimeOfDay(entry.StartedAt) > start.Add(LateTolerance)
                     ? ScheduleDayStatus.Late
                     : ScheduleDayStatus.OnSite;
