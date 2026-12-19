@@ -1,3 +1,4 @@
+using Construction.Application.Common.Interfaces;
 using Construction.Application.Common.Exceptions;
 using Construction.Application.Features.Notifications.Commands.MarkAllNotificationsRead;
 using Construction.Application.Features.Notifications.Commands.MarkNotificationRead;
@@ -506,5 +507,32 @@ public class NotificationTests : IntegrationTestBase
                 Role = (UserRole)42
             });
         }));
+    }
+
+    [Fact]
+    public async Task A_notification_that_cannot_be_saved_does_not_take_the_callers_changes_with_it()
+    {
+        var user = await InScope(scope => TestData.SeedUserAsync(scope));
+
+        var settingBefore = await InScope(scope => scope.Db.Users.Where(u => u.Id == user.Id).Select(u => u.IsActive).SingleAsync());
+        Assert.True(settingBefore);
+
+        await InScope(async scope =>
+        {
+            // A change the caller has made and not yet saved...
+            var tracked = await scope.Db.Users.SingleAsync(u => u.Id == user.Id);
+            tracked.IsActive = false;
+
+            // ...then a notification that cannot be written (nobody has this id)...
+            var told = await scope.Get<INotificationService>().NotifyUsersAsync(
+                [Guid.NewGuid()], NotificationType.EmployeeClockedOut, "Title", "Body");
+
+            Assert.Equal(0, told);
+
+            // ...must leave the caller able to save what it did.
+            await scope.Db.SaveChangesAsync();
+        });
+
+        Assert.False(await InScope(scope => scope.Db.Users.Where(u => u.Id == user.Id).Select(u => u.IsActive).SingleAsync()));
     }
 }

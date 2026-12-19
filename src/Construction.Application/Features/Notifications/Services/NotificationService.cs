@@ -50,6 +50,8 @@ public class NotificationService : INotificationService
             return 0;
         }
 
+        var added = new List<object>();
+
         try
         {
             var payload = data ?? new Dictionary<string, string>();
@@ -59,7 +61,7 @@ public class NotificationService : INotificationService
 
             foreach (var userId in recipients)
             {
-                _context.Notifications.Add(new Notification
+                var notification = new Notification
                 {
                     UserId = userId,
                     Type = type,
@@ -69,7 +71,10 @@ public class NotificationService : INotificationService
                     RequiresAcknowledgment = requiresAcknowledgment,
                     BroadcastId = broadcastId,
                     IsReminder = isReminder
-                });
+                };
+
+                _context.Notifications.Add(notification);
+                added.Add(notification);
             }
 
             // The inbox row is written here and the push is queued; both
@@ -81,15 +86,30 @@ public class NotificationService : INotificationService
             // a notification that exists only as a queued push has not
             // happened yet as far as anyone looking at their inbox is
             // concerned.
+            var queuedBefore = _context.OutboxMessages.Local.ToHashSet();
+
             _outbox.Enqueue(new PushPayload(recipients, type, title, body, payload));
+
+            added.AddRange(_context.OutboxMessages.Local.Where(message => !queuedBefore.Contains(message)));
 
             await _context.SaveChangesAsync(cancellationToken);
 
             return recipients.Count;
         }
+        catch (OperationCanceledException)
+        {
+            throw;
+        }
         catch (Exception ex)
         {
-            // Notifications are best-effort; the triggering operation already succeeded.
+            // Notifications are best-effort. What this method added is let go: left tracked, the rows that just failed
+            // would fail again in the caller's next save and take its own changes with them, which the caller
+            // (told 0 notified, nothing else) could not see coming. The caller's own pending changes stay as they were.
+            foreach (var entity in added)
+            {
+                _context.Detach(entity);
+            }
+
             _logger.LogError(ex,
                 "Failed to deliver {Type} notification '{Title}' to {Count} user(s)",
                 type, title, userIds.Count);

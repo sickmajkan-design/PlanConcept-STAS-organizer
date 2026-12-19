@@ -224,6 +224,12 @@ public interface IApplicationDbContext
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Stops tracking an entity that was added but never saved, so a failed save does not leave it to fail again in
+    /// whatever saves next.
+    /// </summary>
+    void Detach(object entity);
+
+    /// <summary>
     /// Runs <paramref name="action"/> so that everything it writes lands
     /// together or not at all.
     /// </summary>

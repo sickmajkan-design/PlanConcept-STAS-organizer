@@ -218,6 +218,8 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext
 
     public DbSet<IdempotencyRecord> IdempotencyRecords => Set<IdempotencyRecord>();
 
+    public void Detach(object entity) => Entry(entity).State = EntityState.Detached;
+
     public async Task ExecuteInTransactionAsync(
         Func<CancellationToken, Task> action,
         CancellationToken cancellationToken = default)
