@@ -139,6 +139,10 @@ class ClockQueue {
 
   Future<void> _turn = Future<void>.value();
 
+  /// Owners of the actions [_prune] gave up on, until they are told. Silence here would be somebody's hours gone
+  /// without a word.
+  final List<String?> _dropped = <String?>[];
+
   /// One sender at a time. A resume, the retry timer and a press of the button can arrive together, and two of them
   /// working the same queue would take off an action that was never sent.
   Future<T> exclusive<T>(Future<T> Function() action) {
@@ -250,12 +254,27 @@ class ClockQueue {
     await _persist();
   }
 
+  /// How many of this person's actions were given up on since last asked, so the screen can say so once.
+  int takeDropped() {
+    final mine = _dropped.where((owner) => owner == _owner).length;
+
+    _dropped.removeWhere((owner) => owner == _owner);
+
+    return mine;
+  }
+
   Future<void> _prune({DateTime? now}) async {
     final cutoff = (now ?? DateTime.now().toUtc()).subtract(maxAge);
 
     // Older than the API will accept. Keeping it would trade a refusal today
     // for the same refusal tomorrow, with nobody any wiser in between.
-    _actions.removeWhere((action) => action.occurredAt.isBefore(cutoff));
+    _actions.removeWhere((action) {
+      final expired = action.occurredAt.isBefore(cutoff);
+
+      if (expired) _dropped.add(action.ownerId);
+
+      return expired;
+    });
 
     // Per person: one worker's backlog must not push out another's.
     final owners = _actions.map((action) => action.ownerId).toSet();
@@ -264,9 +283,10 @@ class ClockQueue {
       final theirs = _actions.where((a) => a.ownerId == owner).toList();
 
       if (theirs.length > maxActions) {
-        theirs
-            .take(theirs.length - maxActions)
-            .forEach(_actions.remove);
+        for (final surplus in theirs.take(theirs.length - maxActions)) {
+          _actions.remove(surplus);
+          _dropped.add(surplus.ownerId);
+        }
       }
     }
 

@@ -24,6 +24,9 @@ enum ApiFailureKind {
   notFound,
   conflict,
   server,
+
+  /// Not a response at all: the handset gave up on a queued clock action that waited too long, and says so.
+  clockDropped,
   unknown,
 }
 

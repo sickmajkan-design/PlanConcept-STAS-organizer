@@ -137,7 +137,13 @@ class ShiftController extends AsyncNotifier<ShiftState> {
     // Anything the last run recorded and could not send goes first, so the
     // screen is built from an up-to-date server rather than showing a shift
     // as unsent that has in fact just been accepted.
-    final rejected = await queue.exclusive(() => _flush(queue));
+    final flushed = await queue.exclusive(() => _flush(queue));
+
+    // What the queue gave up on while it was being read or filled is told once, in the place a refusal is shown.
+    final rejected = flushed ??
+        (queue.takeDropped() > 0
+            ? ApiException('A queued clock action was given up on.', kind: ApiFailureKind.clockDropped)
+            : null);
 
     if (queue.last != null) {
       // Still stuck. Show what this handset knows and say it is unsent.

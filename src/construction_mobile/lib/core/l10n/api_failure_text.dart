@@ -34,6 +34,7 @@ extension ApiFailureKindText on ApiFailureKind {
         ApiFailureKind.notFound => l10n.failureNotFound,
         ApiFailureKind.conflict => l10n.failureConflict,
         ApiFailureKind.server => l10n.failureServer,
+        ApiFailureKind.clockDropped => l10n.failureClockDropped,
         ApiFailureKind.unknown => l10n.failureUnknown,
       };
 

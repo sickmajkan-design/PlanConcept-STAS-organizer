@@ -1619,6 +1619,8 @@ export const en = {
   'releaseNotes.signin1219.title': 'More reliable sign-in and sending from the phone',
   'releaseNotes.signin1219.refresh': 'When the reply to a sign-in refresh is lost on a weak signal, the user is no longer signed out of every device.',
   'releaseNotes.signin1219.retry': 'An action from the phone, such as clocking in, that got stuck because the server restarted now goes through when it is sent again, instead of waiting out the day.',
+  'releaseNotes.signin1219.unsent': 'New Android app 1.1.45: when a clock-in or clock-out waits too long without signal and can no longer be sent, the worker now sees it on the shift screen and tells their supervisor, instead of it being lost silently.',
+  'releaseNotes.signin1219.diary': 'The site diary no longer says somebody else changed the day when the real cause is a different error.',
   'releaseNotes.diary1212.title': 'Site diary',
   'releaseNotes.diary1212.entry': 'Every site has a diary: one entry a day with the work done, weather, stoppages and pictures. Open it with the Diary button on the project page.',
   'releaseNotes.diary1212.filled': 'Workers, hours and equipment fill in by themselves, and you see who is scheduled but has no shift.',

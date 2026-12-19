@@ -2974,6 +2974,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'The server encountered an error. Please try again later.';
 
   @override
+  String get failureClockDropped =>
+      'A clock-in or clock-out was not sent because it waited too long without signal. Tell your supervisor so the correct time can be recorded.';
+
+  @override
   String get failureUnknown => 'Something went wrong. Please try again.';
 
   @override

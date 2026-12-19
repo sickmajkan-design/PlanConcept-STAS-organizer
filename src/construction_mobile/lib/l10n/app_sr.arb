@@ -1062,6 +1062,7 @@
   "failureNotFound": "Traženi podatak nije pronađen.",
   "failureConflict": "Radnja je u sukobu sa trenutnim podacima.",
   "failureServer": "Greška na serveru. Pokušajte kasnije.",
+  "failureClockDropped": "Prijava ili odjava sa smjene nije poslata jer je predugo čekala bez signala. Javite se nadređenom da upiše tačno vrijeme.",
   "failureUnknown": "Došlo je do greške. Pokušajte ponovo.",
   "crashTitle": "Ovaj ekran ne može da se prikaže",
   "crashBody": "Nešto na ovom ekranu je otkazalo pri iscrtavanju. Vratite se nazad i pokušajte ponovo.",

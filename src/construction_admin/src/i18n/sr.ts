@@ -1654,6 +1654,8 @@ export const sr: Record<MessageKey, Message> = {
   'releaseNotes.signin1219.title': 'Stabilnija prijava i slanje s telefona',
   'releaseNotes.signin1219.refresh': 'Kad se na slabom signalu izgubi odgovor servera pri osvježavanju prijave, korisnik se više ne odjavljuje sa svih uređaja.',
   'releaseNotes.signin1219.retry': 'Radnja s telefona, na primjer prijava smjene, koja je zapela zbog restarta servera, sada se pri ponovnom slanju izvrši, umjesto da čeka do isteka dana.',
+  'releaseNotes.signin1219.unsent': 'Nova Android aplikacija 1.1.45: ako prijava ili odjava sa smjene predugo čeka bez signala i ne može više da se pošalje, radnik to sada vidi na ekranu smjene i javlja se nadređenom, umjesto da se tiho izgubi.',
+  'releaseNotes.signin1219.diary': 'Dnevnik gradilišta više ne piše „neko je već izmijenio dan“ kad je stvarni uzrok druga greška.',
   'releaseNotes.diary1212.title': 'Dnevnik gradilišta',
   'releaseNotes.diary1212.entry': 'Svako gradilište ima dnevnik: jedan unos po danu s izvedenim radovima, vremenom, zastojima i slikama. Otvara se dugmetom Dnevnik na stranici projekta.',
   'releaseNotes.diary1212.filled': 'Radnici, sati i oprema popunjavaju se sami, a vidi se i ko je na rasporedu bez smjene.',

@@ -74,9 +74,11 @@ public static class SiteDiaryRules
         {
             await context.SaveChangesAsync(cancellationToken);
         }
-        catch (DbUpdateException)
+        catch (Exception exception) when (exception is DbUpdateConcurrencyException
+            || exception is DbUpdateException { InnerException: System.Data.Common.DbException { SqlState: "23505" } })
         {
-            // The row version or the one-day-per-site index: somebody else got there first.
+            // The row version or the one-day-per-site index: somebody else got there first. Any other database
+            // failure (a too-long text, a deleted project) is not that and goes on as the error it is.
             throw new ConflictException("The day was changed by someone else in the meantime. Open it again.");
         }
     }

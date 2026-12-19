@@ -5288,6 +5288,12 @@ abstract class AppLocalizations {
   /// **'The server encountered an error. Please try again later.'**
   String get failureServer;
 
+  /// No description provided for @failureClockDropped.
+  ///
+  /// In en, this message translates to:
+  /// **'A clock-in or clock-out was not sent because it waited too long without signal. Tell your supervisor so the correct time can be recorded.'**
+  String get failureClockDropped;
+
   /// No description provided for @failureUnknown.
   ///
   /// In en, this message translates to:

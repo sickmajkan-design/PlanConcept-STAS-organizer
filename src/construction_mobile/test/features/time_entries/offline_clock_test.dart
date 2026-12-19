@@ -42,6 +42,22 @@ PendingClockAction _action({
 }
 
 void main() {
+  test('actions the queue gives up on are counted once for their owner, not lost silently', () async {
+    final queue = ClockQueue(_MemoryStore());
+
+    await queue.bindTo('worker-a');
+
+    await queue.add(_action(key: 'old', occurredAt: DateTime.now().toUtc().subtract(const Duration(hours: 30))));
+
+    for (var i = 0; i < ClockQueue.maxActions + 2; i++) {
+      await queue.add(_action(key: 'key-$i'));
+    }
+
+    // One aged out, two pushed out by the cap.
+    expect(queue.takeDropped(), 3);
+    expect(queue.takeDropped(), 0);
+  });
+
   test('an action survives the app being killed', () async {
     // Android reclaims the process during a shift; that is the ordinary case,
     // not a rare one, and it is why this queue is on disk at all.

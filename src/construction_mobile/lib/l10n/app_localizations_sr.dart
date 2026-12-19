@@ -2973,6 +2973,10 @@ class AppLocalizationsSr extends AppLocalizations {
   String get failureServer => 'Greška na serveru. Pokušajte kasnije.';
 
   @override
+  String get failureClockDropped =>
+      'Prijava ili odjava sa smjene nije poslata jer je predugo čekala bez signala. Javite se nadređenom da upiše tačno vrijeme.';
+
+  @override
   String get failureUnknown => 'Došlo je do greške. Pokušajte ponovo.';
 
   @override

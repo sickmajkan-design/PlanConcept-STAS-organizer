@@ -15,6 +15,15 @@ updates:
       day: monday
       time: '06:00'
     open-pull-requests-limit: 5
+    # The projects target net9.0, so these stay on 9.x until the target moves. A major bump (11.x) in the group made
+    # the integration tests fail in CI and the pull request could not be merged.
+    ignore:
+      - dependency-name: 'Microsoft.AspNetCore.*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'Microsoft.EntityFrameworkCore*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'Microsoft.Extensions.*'
+        update-types: ['version-update:semver-major']
     groups:
       # These ship as a set and are version-locked to each other; splitting them
       # produces pull requests that cannot build on their own.
