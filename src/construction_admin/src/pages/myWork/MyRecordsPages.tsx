@@ -39,8 +39,12 @@ function Header({ title }: { title: string }) {
 /** The signed-in person's own shifts, the last two weeks. The API serves a worker only their own rows. */
 export function MyTimePage() {
   const t = useT();
+  const { user } = useAuth();
   const from = `${dateOnlyOffset(-14)}T00:00:00.000Z`;
-  const query = useTimeEntriesQuery({ from, pageSize: 100, pageNumber: 1 });
+  // The API gives a worker only their own rows but an office role every row, so the person is named here; with no
+  // employee record behind the account nothing is asked for, rather than everybody's shifts.
+  const employeeId = user?.employeeId ?? undefined;
+  const query = useTimeEntriesQuery({ from, employeeId, pageSize: 100, pageNumber: 1 }, employeeId !== undefined);
   const items = query.data?.items ?? [];
 
   return (

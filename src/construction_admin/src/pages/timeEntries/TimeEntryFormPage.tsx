@@ -65,6 +65,17 @@ function toIso(localValue: string): string {
   return fromDateTimeInput(localValue);
 }
 
+/**
+ * The value to send for a time the person may or may not have touched. The input shows minutes only, so a shift the
+ * phone recorded as 08:00:30 reads 08:00; sending that back would cut the seconds off just by opening and saving the
+ * form, and a shift of 479 minutes and 29 seconds would count as 480. An untouched time goes back exactly as it came.
+ */
+export function timeToSend(inputValue: string, original: string | null | undefined): string | null {
+  if (!inputValue) return null;
+  if (original && toLocalInput(original) === inputValue) return original;
+  return toIso(inputValue);
+}
+
 /** `45.81234, 15.98123`, matching the format the project detail screen uses. */
 function formatCoordinates(latitude: number | null, longitude: number | null): string | null {
   if (latitude === null || longitude === null) return null;
@@ -133,8 +144,8 @@ export function TimeEntryFormPage() {
     const input: TimeEntryInput = {
       employeeId: values.employeeId,
       projectId: values.projectId || null,
-      startedAt: toIso(values.startedAt),
-      endedAt: values.endedAt ? toIso(values.endedAt) : null,
+      startedAt: timeToSend(values.startedAt, existing?.startedAt) ?? toIso(values.startedAt),
+      endedAt: timeToSend(values.endedAt ?? '', existing?.endedAt),
       breakMinutes: Number(values.breakMinutes || 0),
       workType: values.workType,
       note: values.note || null,

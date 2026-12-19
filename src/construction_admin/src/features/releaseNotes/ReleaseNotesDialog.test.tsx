@@ -55,7 +55,7 @@ describe('ReleaseNotesDialog', () => {
   it('tells an administrator about everything meant for administrators', async () => {
     renderScreen(<ReleaseNotesDialog />, { user: signedIn('SuperAdmin') });
 
-    await screen.findByText('Tighter access rights');
+    await screen.findByText('More exact hours in the panel');
     expect(screen.getByText('Android app 1.1.43')).toBeDefined();
   }, SCREEN_TIMEOUT);
 
