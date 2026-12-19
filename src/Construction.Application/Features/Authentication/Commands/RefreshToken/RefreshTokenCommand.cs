@@ -30,6 +30,12 @@ public class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenCommand, A
 {
     private const string InvalidTokenMessage = "Invalid or expired refresh token.";
 
+    /// <summary>
+    /// How long after a rotation the old token may still be presented once more. A phone whose reply was lost on a weak
+    /// signal sends the old token again; that is a retry, not theft, and must not sign the user out everywhere.
+    /// </summary>
+    private static readonly TimeSpan RotationGrace = TimeSpan.FromSeconds(30);
+
     private readonly IApplicationDbContext _context;
     private readonly IAuthTokenService _authTokenService;
     private readonly IDateTimeProvider _dateTimeProvider;
@@ -59,7 +65,11 @@ public class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenCommand, A
             throw new UnauthorizedException(InvalidTokenMessage);
         }
 
-        if (storedToken.RevokedAt is not null)
+        var retriedRotation = storedToken.RevokedAt is { } revokedAt
+            && storedToken.ReplacedByTokenHash is not null
+            && utcNow - revokedAt <= RotationGrace;
+
+        if (storedToken.RevokedAt is not null && !retriedRotation)
         {
             await TreatAsReuseAsync(storedToken.UserId, request.IpAddress, utcNow, cancellationToken);
         }
@@ -74,8 +84,12 @@ public class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenCommand, A
         // revoking it later let every one of them through, each with a fresh pair. The clients refresh one request at a
         // time (the panel across tabs too), so a second request with the same token is the same thing as a replay of a
         // rotated one, and gets the same answer.
+        // In the grace case the old token is already revoked, so what is claimed is its successor, whose reply never
+        // arrived. It is retired in the same way, so still exactly one live token comes out.
         var claimed = await _context.RefreshTokens
-            .Where(rt => rt.Id == storedToken.Id && rt.RevokedAt == null)
+            .Where(rt => retriedRotation
+                ? rt.TokenHash == storedToken.ReplacedByTokenHash && rt.UserId == storedToken.UserId && rt.RevokedAt == null
+                : rt.Id == storedToken.Id && rt.RevokedAt == null)
             .ExecuteUpdateAsync(
                 set => set
                     .SetProperty(rt => rt.RevokedAt, utcNow)
@@ -89,7 +103,12 @@ public class RefreshTokenCommandHandler : IRequestHandler<RefreshTokenCommand, A
 
         var response = _authTokenService.IssueTokens(storedToken.User, request.IpAddress, out var newToken);
 
-        storedToken.ReplacedByTokenHash = newToken.TokenHash;
+        // Left alone on a retry: the pointer stays at the token that was retired, so a second retry with the same old
+        // token finds it revoked and is treated as a replay. One lost reply is forgiven, not an open door.
+        if (!retriedRotation)
+        {
+            storedToken.ReplacedByTokenHash = newToken.TokenHash;
+        }
 
         await _context.SaveChangesAsync(cancellationToken);
 

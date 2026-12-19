@@ -233,6 +233,28 @@ public class IdempotencyTests
     }
 
     [Fact]
+    public async Task A_claim_left_open_by_a_dead_process_does_not_block_the_retry()
+    {
+        using var client = _api.ClientAs(UserRole.SuperAdmin);
+
+        var materialId = await SeedMaterialAsync(client, 100m);
+        var key = NewKey();
+
+        (await client.SendAsync(Adjust(materialId, -40m, key))).Dispose();
+
+        // What a restart in the middle of the request leaves behind: the claim, never completed, long ago.
+        await _api.InScope(context => context.IdempotencyRecords
+            .Where(r => r.Key == key)
+            .ExecuteUpdateAsync(s => s
+                .SetProperty(r => r.CompletedAt, (DateTime?)null)
+                .SetProperty(r => r.CreatedAt, DateTime.UtcNow.AddMinutes(-10))));
+
+        using var retry = await client.SendAsync(Adjust(materialId, -40m, key));
+
+        Assert.Equal(HttpStatusCode.OK, retry.StatusCode);
+    }
+
+    [Fact]
     public async Task A_too_short_key_is_refused_rather_than_ignored()
     {
         // Ignoring it would be the dangerous failure: the client believes it

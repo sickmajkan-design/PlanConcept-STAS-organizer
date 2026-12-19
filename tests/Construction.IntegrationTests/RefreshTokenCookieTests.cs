@@ -223,7 +223,7 @@ public class RefreshTokenCookieTests
     }
 
     [Fact]
-    public async Task One_refresh_token_presented_many_times_at_once_rotates_only_once()
+    public async Task One_refresh_token_presented_many_times_at_once_never_fails_with_a_server_error()
     {
         var (email, _) = await _api.SeedSignInAccountAsync(UserRole.Worker);
 
@@ -235,9 +235,9 @@ public class RefreshTokenCookieTests
         var responses = await Task.WhenAll(Enumerable.Range(0, 12).Select(_ =>
             client.PostAsJsonAsync("/api/v1/auth/refresh", new { refreshToken = token })));
 
-        // Exactly one request rotates the token. The others are what a replay of a rotated token is: refused (the
-        // clients never send two at once).
-        Assert.Equal(1, responses.Count(r => r.StatusCode == HttpStatusCode.OK));
+        // At least one request rotates the token. A later one is either a retry inside the grace period (answered
+        // with a new pair) or a replay (refused); nothing else, and never a 500 from two requests racing.
+        Assert.Contains(responses, r => r.StatusCode == HttpStatusCode.OK);
         Assert.All(
             responses.Where(r => r.StatusCode != HttpStatusCode.OK),
             r => Assert.Equal(HttpStatusCode.Unauthorized, r.StatusCode));
@@ -378,6 +378,11 @@ public class RefreshTokenCookieTests
         }
 
         Assert.Equal(HttpStatusCode.OK, await RefreshAsync());
+
+        // One lost reply is forgiven: the same cookie once more answers with a new pair...
+        Assert.Equal(HttpStatusCode.OK, await RefreshAsync());
+
+        // ...and a third use is a replay.
         Assert.Equal(HttpStatusCode.Unauthorized, await RefreshAsync());
     }
 

@@ -129,7 +129,12 @@ public class AuthenticationTests : IntegrationTestBase
         var second = await RefreshAsync(first.RefreshToken);
         var otherDevice = await LoginAsync(user.Email);
 
-        await Assert.ThrowsAsync<UnauthorizedException>(() => RefreshAsync(first.RefreshToken));
+        // Past the grace period for a lost reply; inside it the same call is a retry, not a theft.
+        await InScope(scope => { scope.Clock.FreezeAt(DateTime.UtcNow.AddMinutes(1)); return Task.FromResult(0); });
+
+        try
+        {
+            await Assert.ThrowsAsync<UnauthorizedException>(() => RefreshAsync(first.RefreshToken));
 
         // The token issued by the legitimate rotation is now dead too...
         await Assert.ThrowsAsync<UnauthorizedException>(() => RefreshAsync(second.RefreshToken));
@@ -140,6 +145,36 @@ public class AuthenticationTests : IntegrationTestBase
             .CountAsync(rt => rt.UserId == user.Id && rt.RevokedAt == null));
 
         Assert.Equal(0, live);
+        }
+        finally
+        {
+            await InScope(scope => { scope.Clock.Reset(); return Task.FromResult(0); });
+        }
+    }
+
+    [Fact]
+    public async Task A_rotated_token_sent_again_at_once_is_a_retry_and_signs_nobody_out()
+    {
+        // The phone's reply was lost, so it asks again with the token it still holds.
+        var user = await InScope(scope => TestData.SeedUserAsync(scope));
+
+        var first = await LoginAsync(user.Email);
+        var lost = await RefreshAsync(first.RefreshToken);
+        var otherDevice = await LoginAsync(user.Email);
+
+        var retry = await RefreshAsync(first.RefreshToken);
+
+        Assert.NotEqual(lost.RefreshToken, retry.RefreshToken);
+
+        // The reply that never arrived is retired, so one live token comes out of the pair, and the other device
+        // and the new token both still work.
+        var lostIsRevoked = await InScope(scope => scope.Db.RefreshTokens
+            .AnyAsync(rt => rt.TokenHash == TokenHasher.Sha256(lost.RefreshToken) && rt.RevokedAt != null));
+
+        Assert.True(lostIsRevoked);
+
+        await RefreshAsync(otherDevice.RefreshToken);
+        await RefreshAsync(retry.RefreshToken);
     }
 
     [Fact]

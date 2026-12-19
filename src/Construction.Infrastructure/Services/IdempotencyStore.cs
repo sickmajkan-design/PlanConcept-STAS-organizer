@@ -25,6 +25,12 @@ namespace Construction.Infrastructure.Services;
 /// </remarks>
 public class IdempotencyStore : IIdempotencyStore
 {
+    /// <summary>
+    /// A request normally finishes in seconds. A claim still open after this was left by a process that died (a deploy,
+    /// a crash), and refusing its retries until the record is purged would drop the phone's queued action.
+    /// </summary>
+    private static readonly TimeSpan AbandonedAfter = TimeSpan.FromMinutes(2);
+
     private readonly ApplicationDbContext _context;
     private readonly IDateTimeProvider _dateTime;
 
@@ -40,6 +46,15 @@ public class IdempotencyStore : IIdempotencyStore
         string endpoint,
         string requestHash,
         CancellationToken cancellationToken = default)
+        => await ClaimAsync(userId, key, endpoint, requestHash, retryAfterAbandoned: true, cancellationToken);
+
+    private async Task<IdempotencyClaim> ClaimAsync(
+        Guid userId,
+        string key,
+        string endpoint,
+        string requestHash,
+        bool retryAfterAbandoned,
+        CancellationToken cancellationToken)
     {
         var record = new IdempotencyRecord
         {
@@ -77,6 +92,20 @@ public class IdempotencyStore : IIdempotencyStore
             // a record old enough to be purged is old enough that this is a
             // new request rather than a retry.
             return new IdempotencyClaim(IdempotencyOutcome.Proceed);
+        }
+
+        if (retryAfterAbandoned
+            && existing.CompletedAt is null
+            && existing.CreatedAt < _dateTime.UtcNow - AbandonedAfter)
+        {
+            var removed = await _context.IdempotencyRecords
+                .Where(r => r.UserId == userId && r.Key == key && r.CompletedAt == null)
+                .ExecuteDeleteAsync(cancellationToken);
+
+            if (removed > 0)
+            {
+                return await ClaimAsync(userId, key, endpoint, requestHash, retryAfterAbandoned: false, cancellationToken);
+            }
         }
 
         if (existing.RequestHash != requestHash)
